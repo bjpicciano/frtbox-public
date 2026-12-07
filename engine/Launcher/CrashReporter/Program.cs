@@ -16,7 +16,6 @@ class Program
 		using var stream = File.OpenRead( args[0] );
 		var envelope = await Envelope.FromFileStreamAsync( stream );
 
-		var dsn = envelope.TryGetDsn();
 		var eventId = envelope.TryGetEventId();
 
 		// Attach NVIDIA Aftermath GPU crash dump files if available
@@ -31,60 +30,14 @@ class Program
 		// Attach managed stack traces from minidump (ClrMD)
 		AttachManagedStacks( envelope );
 
-		// Submit to Sentry
-		var sentrySubmitted = false;
-		string? sentryError = null;
-		try
+		// There is no crash reporting service: the enriched report stays on this machine, next to the original.
+		var reportPath = Path.ChangeExtension( args[0], ".report.envelope" );
+		await using ( var output = File.Create( reportPath ) )
 		{
-			await SentryClient.SubmitEnvelopeAsync( dsn!, envelope );
-			sentrySubmitted = true;
-		}
-		catch ( Exception ex )
-		{
-			sentryError = ex.Message;
-			Console.WriteLine( $"Failed to submit to Sentry: {ex.Message}" );
+			await envelope.SerializeAsync( output );
 		}
 
-		// Submit to our own API
-		var sentryEvent = envelope.TryGetEvent()?.TryParseAsJson();
-		var tags = sentryEvent?["tags"];
-		var processName = sentryEvent?["contexts"]?["process"]?["name"]?.GetValue<string>();
-
-		var shutdownCrash = tags?["shutdown_crash"]?.GetValue<string>() == "true";
-
-		var payload = new
-		{
-			sentry_event_id = eventId,
-			sentry_submitted = sentrySubmitted,
-			sentry_error = sentryError,
-			timestamp = sentryEvent?["timestamp"],
-			version = sentryEvent?["release"],
-			session_id = tags?["session_id"],
-			activity_session_id = tags?["activity_session_id"],
-			launch_guid = tags?["launch_guid"],
-			gpu = tags?["gpu"],
-			cpu = tags?["cpu"],
-			mode = tags?["mode"],
-			process_name = processName,
-			shutdown_crash = shutdownCrash,
-		};
-
-		try
-		{
-			using var client = new HttpClient();
-			await client.PostAsJsonAsync( "https://public.facepunch.com/sbox/event/crash/1/", payload );
-		}
-		catch ( Exception ex )
-		{
-			Console.WriteLine( $"Failed to submit to Facepunch: {ex.Message}" );
-		}
-
-		// Open browser to crash report page (only if Sentry has the data)
-		var isBenchmark = Environment.GetEnvironmentVariable( "SBOX_MODE" ) == "BENCHMARK";
-		if ( sentrySubmitted && !shutdownCrash && !isBenchmark )
-		{
-			Process.Start( new ProcessStartInfo( $"https://sbox.game/crashes/{eventId}" ) { UseShellExecute = true } );
-		}
+		Console.WriteLine( $"Crash report {eventId} written to {reportPath}" );
 
 		return 0;
 	}
@@ -245,7 +198,7 @@ class Program
 			// Each process logs to logs/<process name>.log, another process's log would only mislead
 			var processName = envelope.TryGetEvent()?.TryParseAsJson()?["contexts"]?["process"]?["name"]?.GetValue<string>();
 			var logNames = string.IsNullOrEmpty( processName )
-				? new[] { "sbox.log", "sbox-dev.log" }
+				? new[] { "frtbox.log", "frtbox-dev.log" }
 				: new[] { $"{processName.Split( '.' )[0]}.log" };
 
 			var candidates = logNames
@@ -311,7 +264,7 @@ class Program
 		var dir = Path.GetDirectoryName( startPath );
 		while ( !string.IsNullOrEmpty( dir ) )
 		{
-			var isRoot = File.Exists( Path.Combine( dir, Executable( "sbox" ) ) ) || File.Exists( Path.Combine( dir, Executable( "sbox-dev" ) ) );
+			var isRoot = File.Exists( Path.Combine( dir, Executable( "frtbox" ) ) ) || File.Exists( Path.Combine( dir, Executable( "frtbox-dev" ) ) );
 			var hasSubdir = requiredSubdirectory is null || Directory.Exists( Path.Combine( dir, requiredSubdirectory ) );
 
 			if ( isRoot && hasSubdir )

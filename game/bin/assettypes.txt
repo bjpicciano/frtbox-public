@@ -1,0 +1,28 @@
+// The engine's own asset types, which the editor's asset system (engine/Frtbox.Backend.Tools/AssetSystem/AssetTypes.cs)
+// and the resource system (engine/Frtbox.Backend/Resources/ResourceSystem.cs) read. Game resources (scenes, prefabs,
+// sound events and the project's own types) are registered from C# and are not listed here.
+// A type: extension (its primary one), extensions (other source extensions it takes), title (what the editor calls it;
+// Sandbox.Tools' AssetType binds Model, Material, Texture, Sound File and Image by it), category and color (the asset
+// browser's grouping), icon (core/tools/images/assettypes/<icon>_lg.png and _sm.png), simple (a file used as it is, with no
+// resource made from it), text (its source is text).
+{
+	types =
+	[
+		{ extension = "vmdl" icon = "model" title = "Model" category = "Models" color = "#4fa3e0" text = true },
+		{ extension = "vmat" icon = "material" title = "Material" category = "Materials" color = "#d4904a" text = true },
+		{ extension = "vtex" icon = "texture" title = "Texture" category = "Textures" color = "#b45fd6" text = true },
+		{ extension = "shader" icon = "shader" title = "Shader" category = "Shaders" color = "#7c8a99" text = true },
+		{ extension = "shdrgrph" icon = "shadergraph" title = "Shader Graph" category = "Shaders" color = "#8f9cab" text = true },
+		{ extension = "shdrfunc" icon = "shaderfunction" title = "Shader Graph Function" category = "Shaders" color = "#a2aebb" text = true },
+		{ extension = "vsnd" icon = "sound" extensions = [ "wav", "mp3", "ogg", "flac" ] title = "Sound File" category = "Sounds" color = "#5fc46a" },
+		{ extension = "ag" icon = "animgraph" title = "Animation Graph" category = "Animation" color = "#e0c84f" text = true },
+		{ extension = "vanmgrph" icon = "animgraph" title = "Legacy Animation Graph" category = "Animation" color = "#c4b04f" text = true },
+		{ extension = "vpcf" icon = "particles" title = "Particle System" category = "Particles" color = "#e05f8a" text = true },
+		{ extension = "vphys" icon = "physics" title = "Physics Data" category = "Models" color = "#4fc4c4" text = true },
+		{ extension = "vmap" icon = "map" title = "Map" category = "Maps" color = "#8a7ce0" },
+		{ extension = "png" icon = "image" extensions = [ "tga", "jpg", "jpeg", "psd", "bmp", "tif", "tiff", "exr", "hdr", "webp", "ies" ] title = "Image" category = "Images" color = "#c46a5f" simple = true },
+		{ extension = "fbx" icon = "mesh" title = "Mesh" category = "Meshes" color = "#6a8fc4" simple = true },
+		{ extension = "obj" icon = "mesh" title = "OBJ Mesh" category = "Meshes" color = "#6a8fc4" simple = true },
+		{ extension = "txt" icon = "text" title = "Text" category = "Text" color = "#9a9a9a" simple = true text = true },
+	]
+}

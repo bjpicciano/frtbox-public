@@ -68,7 +68,8 @@ public class FilterPage : GalleryPage
 		{
 			Style.Width = Length.Percent( 100 );
 			Style.Height = Length.Percent( 100 );
-			Style.Set( "background-image", "url( https://cdn.sbox.game/org/facepunch/sandbox/video/42714/medium.webm )" );
+			// No sample video ships with the gallery: a generated still stands in.
+			Style.Set( "background-image", $"url( {GalleryMedia.Photo} )" );
 			Style.Set( "background-size", "cover" );
 			Style.Set( "filter", "blur(6px)" );
 		}

@@ -2,7 +2,7 @@
 
 namespace Editor;
 
-public class ExportConfig
+public partial class ExportConfig // f&rtbox: our export choices are in Frtbox/ExportConfig.cs
 {
 	public Project Project { get; set; }
 
@@ -42,7 +42,8 @@ public class ExportConfig
 	public string StartupImage { get; set; }
 
 	/// <summary>
-	/// The Steam AppID for the target .exe
+	/// The Steam AppID for the target .exe. 0 for a game that isn't on Steam: the export then ships without the
+	/// Steamworks redistributable and the game runs without Steam.
 	/// </summary>
 	[Title( "Steam App ID" )]
 	public uint AppId { get; set; }

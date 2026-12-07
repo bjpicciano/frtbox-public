@@ -4,13 +4,8 @@ namespace Editor.Widgets;
 
 public class VideoGallery : Widget
 {
-	static readonly (string Label, string Url, bool Muted)[] s_testVideos =
-	[
-		( "AV1 + Opus (MP4)",                                         "https://files.facepunch.com/lolleko/2026/April/17_20-18-AntiquewhiteBedlingtonterrier.mp4",       false ),
-		( "VP9 + Opus (WebM)",                                        "https://files.facepunch.com/lolleko/2026/April/17_18-19-AgreeableZebradove.webm",                 true  ),
-		( "MP3: The s&box Song by Mungus (Gone but not forgotten)", "https://files.facepunch.com/lolleko/2026/April/18_17-01-ThriftyAsiaticgreaterfreshwaterclam.mp3",   true ),
-		( "WebP (animated)",                                          "https://files.facepunch.com/lolleko/2026/April/18_12-02-EmotionalZooplankton.webp",               true  ),
-	];
+	// No sample media ships with the engine, and the gallery fetches nothing from the network.
+	static readonly (string Label, string Url, bool Muted)[] s_testVideos = [];
 
 	public VideoGallery( Widget parent ) : base( parent )
 	{

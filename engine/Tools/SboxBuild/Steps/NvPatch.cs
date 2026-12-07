@@ -17,13 +17,13 @@ internal class NvPatch
 				return ExitCode.Failure;
 			}
 
-			Log.Info( "Step 1: Running nvpatch on sbox.exe" );
-			string sboxPath = Path.Combine( rootDir, "game", "sbox.exe" );
+			Log.Info( "Step 1: Running nvpatch on frtbox.exe" );
+			string sboxPath = Path.Combine( rootDir, "game", "frtbox.exe" );
 			if ( !RunNvPatch( nvpatchPath, sboxPath ) )
 				return ExitCode.Failure;
 
-			Log.Info( "Step 2: Running nvpatch on sbox-dev.exe" );
-			string sboxDevPath = Path.Combine( rootDir, "game", "sbox-dev.exe" );
+			Log.Info( "Step 2: Running nvpatch on frtbox-dev.exe" );
+			string sboxDevPath = Path.Combine( rootDir, "game", "frtbox-dev.exe" );
 			if ( !RunNvPatch( nvpatchPath, sboxDevPath ) )
 				return ExitCode.Failure;
 

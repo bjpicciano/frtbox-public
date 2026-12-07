@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<RootNamespace>Frtbox.Test.Editor</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<VSTestResultsDirectory>$(MSBuildThisFileDirectory)obj\TestResults</VSTestResultsDirectory>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="$(MSBuildThisFileDirectory)..\Shared\Allocations.cs" />
+	</ItemGroup>
+</Project>

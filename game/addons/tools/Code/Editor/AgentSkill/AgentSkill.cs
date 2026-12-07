@@ -19,7 +19,7 @@ internal static class AgentSkill
 		public string Message => $"{Output}{Error}".Trim();
 	}
 
-	static string Cli => System.IO.Path.Combine( Environment.CurrentDirectory, "bin", "managed", OperatingSystem.IsWindows() ? "sbox-cli.exe" : "sbox-cli" );
+	static string Cli => System.IO.Path.Combine( Environment.CurrentDirectory, "bin", "managed", OperatingSystem.IsWindows() ? "frtbox-cli.exe" : "frtbox-cli" );
 
 	/// <summary>
 	/// Set when the user declines the startup prompt or removes the skill, so the editor stops asking.
@@ -84,6 +84,10 @@ internal static class AgentSkill
 	[Event( "editor.created" )]
 	static async void OnEditorCreated( EditorMainWindow window )
 	{
+		// Installs are user state (frtbox-cli skips them under FRTBOX_NO_USER_STATE), so there is nothing to offer
+		if ( Environment.GetEnvironmentVariable( "FRTBOX_NO_USER_STATE" ) == "1" )
+			return;
+
 		// Let the editor finish restoring its layout.
 		await Task.Delay( 3000 );
 
@@ -110,8 +114,8 @@ internal static class AgentSkill
 		var popup = new PopupDialogWidget( "smart_toy" );
 		popup.WindowTitle = "AI Agents";
 		popup.MessageLabel.Text = $"{agents} {(missing.Length == 1 ? "is" : "are")} installed on this computer. " +
-			"Install the s&box skill so it knows how to work with s&box projects and drive the editor?\n\n" +
-			"It's installed for your user, not into your projects, and stays current as s&box updates. " +
+			"Install the f&rtbox skill so it knows how to work with f&rtbox projects and drive the editor?\n\n" +
+			"It's installed for your user, not into your projects, and stays current as f&rtbox updates. " +
 			"You can change this later in Preferences › AI Agents.";
 
 		popup.ButtonLayout.Add( new Button( "Don't ask again" ) { Clicked = () => { NeverAsk = true; popup.Destroy(); } } );

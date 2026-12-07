@@ -14,6 +14,8 @@ public class Variable
 	public Arg Return { get; set; }
 	public string MangledName { get; set; }
 
+	public string DefLine { get; set; }
+
 	internal static Variable Parse( string line )
 	{
 		Match m = Regex.Match( line.Split( "//", 2 )[0].Trim(), @"^(?:(static)\s+)?(.+?)\s+(\w+);$", RegexOptions.IgnoreCase );

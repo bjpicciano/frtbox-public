@@ -483,42 +483,7 @@ public class SceneLoadSaveTest : SceneTest
 		Assert.AreEqual( sceneFile.Id, sourceSnapshot.Id );
 		Assert.AreEqual( sceneFile.ResourcePath, sourceSnapshot.ResourcePath );
 		Assert.AreSame( sceneFile, ResourceLibrary.Get<SceneFile>( sceneFile.ResourcePath ), "Editing source must not replace the runtime resource" );
-		var compiledJson = sceneFile.Serialize();
-		var writer = new ResourceWriter();
-		writer.SetDataBlock( Encoding.UTF8.GetBytes( compiledJson.ToJsonString() ) );
-		var compiled = SceneFile.FromCompiled( sceneFile.ResourcePath, sceneFile.Guid, writer.ToArray() );
-		var compiledData = writer.ToArray();
-		Assert.AreEqual( sceneFile.Id, compiled.Id );
-
-		foreach ( var length in new[] { 0, 1, 15, 20, compiledData.Length - 1 } )
-		{
-			Assert.ThrowsException<InvalidDataException>( () => Game.Resources.ReadCompiledResourceJson( compiledData[..length] ) );
-			fixed ( byte* header = compiledData )
-			{
-				var context = new ResourceLoadContext( "truncated.scene", (IntPtr)header, length );
-				Assert.IsTrue( context.ReadData( "DATA" ).IsEmpty );
-			}
-		}
-
-		fixed ( byte* header = compiledData )
-		{
-			var context = new ResourceLoadContext( "valid.scene", (IntPtr)header, compiledData.Length );
-			CollectionAssert.AreEqual( Game.Resources.ReadCompiledResourceBlock( "DATA", compiledData ), context.ReadData( "DATA" ).ToArray() );
-			Assert.IsTrue( context.ReadData( "NONE" ).IsEmpty );
-		}
-
-		foreach ( var (offset, value) in new[] { (8, int.MaxValue), (8, -16), (12, int.MaxValue), (20, int.MinValue), (24, int.MaxValue) } )
-		{
-			var corrupt = (byte[])compiledData.Clone();
-			BinaryPrimitives.WriteInt32LittleEndian( corrupt.AsSpan( offset ), value );
-			Assert.ThrowsException<InvalidDataException>( () => Game.Resources.ReadCompiledResourceJson( corrupt ) );
-			Assert.IsNull( Game.Resources.ReadCompiledResourceBlock( "DATA", corrupt ) );
-			fixed ( byte* header = corrupt )
-			{
-				var context = new ResourceLoadContext( "corrupt.scene", (IntPtr)header, corrupt.Length );
-				Assert.IsTrue( context.ReadData( "DATA" ).IsEmpty );
-			}
-		}
+		// f&rtbox: no compiled form: a scene loads from its source JSON, and this engine reads no compiled resource container
 
 		sceneFile.GameObjects[0]["Name"] = "Runtime Object";
 

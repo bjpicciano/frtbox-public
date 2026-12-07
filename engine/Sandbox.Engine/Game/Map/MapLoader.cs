@@ -20,23 +20,6 @@ public abstract class MapLoader
 
 		private readonly Dictionary<uint, string> values;
 
-		/// <summary>
-		/// An entity read from the map's entity lump by Borealis.Source2, its values as the strings native's key values give
-		/// (<see cref="Borealis.Source2.World.MapEntity.Format"/>).
-		/// </summary>
-		internal ObjectEntry( Borealis.Source2.World.MapEntity entity, Vector3 origin ) : this( ValuesOf( entity ), origin )
-		{
-		}
-
-		static Dictionary<uint, string> ValuesOf( Borealis.Source2.World.MapEntity entity )
-		{
-			var values = new Dictionary<uint, string>( entity.Count );
-			foreach ( var (key, value) in entity.Values )
-				values[key] = Borealis.Source2.World.MapEntity.Format( value );
-
-			return values;
-		}
-
 		/// <summary>An entity from its values alone, placed at the world's origin.</summary>
 		internal ObjectEntry( Dictionary<uint, string> keyValues ) : this( keyValues, Vector3.Zero )
 		{
@@ -111,21 +94,6 @@ public abstract class MapLoader
 	/// Create an object from a serialized object entry
 	/// </summary>
 	protected abstract void CreateObject( ObjectEntry kv );
-
-	/// <summary>
-	/// Create the objects for a map's entities read from its entity lump by Borealis.Source2.
-	/// </summary>
-	internal void CreateEntities( IReadOnlyList<Borealis.Source2.World.MapEntity> entities )
-	{
-		if ( entities.Count == 0 )
-			return;
-
-		var entries = new List<ObjectEntry>( entities.Count );
-		foreach ( var entity in entities )
-			entries.Add( new ObjectEntry( entity, WorldOrigin ) );
-
-		CreateEntities( entries );
-	}
 
 	void CreateEntities( List<ObjectEntry> entries )
 	{

@@ -20,6 +20,8 @@ internal class TcpChannel : Connection
 
 	public bool IsConnected => client?.Connected ?? false;
 
+	internal bool IsLoopback => client?.Client?.RemoteEndPoint is global::System.Net.IPEndPoint end && global::System.Net.IPAddress.IsLoopback( end.Address );
+
 	bool _wasConnected;
 	internal override bool IsConnectionLost => _wasConnected && !IsConnected;
 

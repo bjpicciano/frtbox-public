@@ -12,9 +12,6 @@ internal static class FormatAll
 		if ( new Format( Solutions.Toolbase, Format.Mode.Whitespace, verifyOnly ).Run() != ExitCode.Success )
 			return ExitCode.Failure;
 
-		if ( new Format( Solutions.Menu, Format.Mode.Whitespace, verifyOnly ).Run() != ExitCode.Success )
-			return ExitCode.Failure;
-
 		if ( new Format( Solutions.BuildTools, Format.Mode.Full, verifyOnly ).Run() != ExitCode.Success )
 			return ExitCode.Failure;
 

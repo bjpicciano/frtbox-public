@@ -10,8 +10,11 @@ namespace Borealis.Source2.Shaders;
 /// Loads compiled shaders and selects variants on a <see cref="Device"/>. The thread-safe cache shares one module
 /// per SPIR-V byte array instance and one binding layout per distinct set.
 /// </summary>
-public sealed class ShaderLibrary : IDisposable
+public sealed partial class ShaderLibrary : IDisposable
 {
+	// f&rtbox: partial for SearchChanged (ShaderLibrary.SearchChanged.cs). Without what loaded a compiled shader's programs (Add,
+	// LoadCompiled, the recorded module manifest's replay, a .gpudriven.shader_c, static combos): every shader here is a
+	// module's (ShaderFile.ModuleOnly).
 	readonly Device gpu;
 	readonly record struct LookedIn( (int Lists, long Sources) Files, long Written );
 
@@ -74,7 +77,8 @@ public sealed class ShaderLibrary : IDisposable
 	/// <summary>
 	/// Version of the shader files. Retry cached misses when this changes.
 	/// </summary>
-	public long FilesGeneration => System.Threading.Interlocked.Read( ref written );
+	// f&rtbox: and a change to where shader includes are searched for (SearchChanged)
+	public long FilesGeneration => System.Threading.Interlocked.Read( ref written ) + System.Threading.Interlocked.Read( ref searchesChanged );
 
 	/// <summary>
 	/// Whether a file is a shader's or one a shader is made from: a <c>.shader</c> or its compile (<c>.shader_c</c>), a Slang
@@ -127,46 +131,6 @@ public sealed class ShaderLibrary : IDisposable
 	internal void Remember( ShaderProgram program, ulong staticCombo, ulong dynamicCombo )
 	{
 		if ( moduleManifest is { } m && program.Shader?.Name is { Length: > 0 } file ) m.Use( file, new ShaderModuleManifest.Entry( program.Type, staticCombo, dynamicCombo ) );
-	}
-
-	/// <summary>Preload recorded modules for this compiled file on a worker.</summary>
-	void MakeRecordedModules( ShaderFile shader )
-	{
-		if ( shader is null || moduleManifest?.Take( shader.Name ) is not { } entries ) return;
-		var task = Task.Run( () =>
-		{
-			foreach ( var entry in entries )
-			{
-				try
-				{
-					var program = shader[entry.Type];
-					var bytecode = program?.LoadCombo( entry.Static ).Dynamic( entry.Dynamic )?.Shader;
-					if ( bytecode is null )
-					{
-						moduleManifest.Drop( shader.Name, entry );
-						continue;
-					}
-
-					Module( bytecode, $"{shader.Name} {entry.Type}" );
-					System.Threading.Interlocked.Increment( ref moduleManifest.Made );
-				}
-				catch ( Exception e ) when ( e is KeyNotFoundException or InvalidDataException or IndexOutOfRangeException )
-				{
-					moduleManifest.Drop( shader.Name, entry );
-				}
-				catch ( Exception e ) when ( e is GpuException or ArgumentException or ObjectDisposedException )
-				{
-					// Disposal can race the worker.
-					return;
-				}
-			}
-		} );
-
-		lock ( modulesAhead )
-		{
-			modulesAhead.RemoveAll( t => t.IsCompleted );
-			modulesAhead.Add( task );
-		}
 	}
 
 	/// <summary>
@@ -254,7 +218,6 @@ public sealed class ShaderLibrary : IDisposable
 				}
 
 				if ( again ) continue;
-				MakeRecordedModules( shader );
 				mountDependent = dependent;
 				retry = look.Transient;
 				return shader;
@@ -270,31 +233,6 @@ public sealed class ShaderLibrary : IDisposable
 	}
 
 	readonly Dictionary<string, byte[]> added = new( StringComparer.OrdinalIgnoreCase );
-
-	/// <summary>
-	/// Replace the shader at <paramref name="path"/>. Returns false if its compiled hash is unchanged.
-	/// </summary>
-	public bool Add( string path, byte[] compiled )
-	{
-		ArgumentNullException.ThrowIfNull( compiled );
-		var key = path.Replace( '\\', '/' );
-		if ( key.EndsWith( "_c", StringComparison.OrdinalIgnoreCase ) ) key = key[..^2];
-		var hash = System.Security.Cryptography.SHA256.HashData( compiled );
-		lock ( files )
-		{
-			if ( added.TryGetValue( key, out var known ) && known.AsSpan().SequenceEqual( hash ) ) return false;
-		}
-
-		var shader = ShaderFile.Read( compiled, key );
-		lock ( files )
-		{
-			files[key] = new Found( shader, false, default );
-			added[key] = hash;
-			missing.Remove( key );
-		}
-
-		return true;
-	}
 
 	Look LoadUncached( string key, Found before )
 	{
@@ -339,7 +277,8 @@ public sealed class ShaderLibrary : IDisposable
 			if ( IsSlangCompiled( full ) ) shader = Modules?.Describe( full );
 
 			// A standalone module can sit beside a binary intended for the Source 2 renderer.
-			else shader = (!CompiledFirst ? Modules?.DescribeStandalone( full ) : null) ?? LoadCompiled( full );
+			// f&rtbox: the binary itself is never loaded, CompiledFirst or not
+			else shader = Modules?.DescribeStandalone( full );
 			return new( shader, shader is null || !fromRoot, full, stamp );
 		}
 
@@ -436,41 +375,11 @@ public sealed class ShaderLibrary : IDisposable
 		return null;
 	}
 
-	ShaderFile LoadCompiled( string path )
-	{
-		try
-		{
-			return ShaderFile.Load( path );
-		}
-		catch ( ShaderOutdatedException outdated )
-		{
-			// Its stages from a module made from the source embedded in it, compiled here: nothing recompiles the file
-			if ( Modules is { } modules )
-			{
-				ShaderFile old = null;
-				try
-				{
-					old = ShaderFile.LoadOutdated( path );
-				}
-				catch ( InvalidDataException )
-				{
-				}
-
-				if ( old is not null && modules.Has( old ) ) return old;
-			}
-
-			return NotLoaded( path, $"{outdated.Message}, and its embedded source makes no module here" );
-		}
-	}
-
 	/// <summary>
 	/// A GPU-driven variant's material textures are texture variables at this register plus their word in the material
 	/// record (<c>BOREALIS_GPU_DRIVEN_TEXTURE_REGISTER</c>, <c>src/vfx/vfx_vulkan/borealis_gpu_driven.h</c>).
 	/// </summary>
 	public const int GpuDrivenTextureRegister = 1024;
-
-	// Each shader's GPU-driven file; none, with the generation it wasn't found in (FilesGeneration)
-	readonly Dictionary<ShaderFile, (ShaderFile Variant, long Generation)> gpuDriven = new( ReferenceEqualityComparer.Instance );
 
 	/// <summary>
 	/// A shader's GPU-driven variant: its module's GPU-driven form (<see cref="IShaderModules.HasGpuDriven"/>) for a shader with
@@ -485,30 +394,8 @@ public sealed class ShaderLibrary : IDisposable
 		// compile's, unread like its .shader_c); so does an outdated one, from the module made from its embedded source
 		if ( shader.ModuleOnly || shader.Outdated is not null ) return Modules?.HasGpuDriven( shader ) == true ? shader : null;
 
-		var generation = FilesGeneration;
-		lock ( gpuDriven )
-		{
-			if ( gpuDriven.TryGetValue( shader, out var cached ) && (cached.Variant is not null || cached.Generation == generation) ) return cached.Variant;
-		}
-
-		ShaderFile variant = null;
-		const string suffix = ".shader_c";
-		if ( shader.Name.EndsWith( suffix, StringComparison.OrdinalIgnoreCase ) )
-		{
-			var path = shader.Name[..^suffix.Length] + ".gpudriven" + suffix;
-			try
-			{
-				if ( File.Exists( path ) ) variant = ShaderFile.Load( path );
-			}
-			catch ( Exception e ) when ( e is ShaderOutdatedException or InvalidDataException )
-			{
-				// Use CPU-driven draws if the optional variant is outdated or invalid.
-			}
-		}
-
-		lock ( gpuDriven ) gpuDriven[shader] = (variant, generation);
-		MakeRecordedModules( variant );
-		return variant;
+		// f&rtbox: a .gpudriven.shader_c beside it is never read
+		return null;
 	}
 
 	const int MaxFallbackFeatures = 64;
@@ -613,6 +500,14 @@ public sealed class ShaderLibrary : IDisposable
 
 		if ( shader.ModuleOnly || shader.Outdated is not null )
 		{
+			// f&rtbox: a project's own shader whose module doesn't compile here has nothing else to draw from: the error
+			// shader, as for one that won't load (its compile errors were logged where it failed)
+			if ( !gpuDriven )
+			{
+				NotLoaded( shader.Name, "it doesn't compile and has no compiled programs" );
+				return ErrorVariant( dynamicCombos, attributes, requested );
+			}
+
 			if ( !gpuDriven || Modules is not { } own || (CompiledFirst && !shader.ModuleOnly) || !own.HasGpuDriven( shader ) ) return null;
 			var form = own.CompileGpuDriven( shader, drawMode, selectedFeatures, dynamicCombos, attributes );
 			if ( ReferenceEquals( form, ModuleProgram.Pending ) )
@@ -624,40 +519,8 @@ public sealed class ShaderLibrary : IDisposable
 			return form is null ? null : ModuleVariant( shader, drawMode, form );
 		}
 
-		if ( gpuDriven )
-		{
-			shader = GpuDriven( shader );
-			if ( shader is null ) return null;
-			drawMode = shader.Mode( mode );
-			if ( drawMode is null ) return null;
-		}
-
-		// Without a geometry stage the compiled programs would draw unexpanded primitives.
-		if ( shader[ShaderProgramType.Geometry] is not null && !GeometryPrograms ) return null;
-
-		ShaderStage Stage( ShaderProgramType type, ReadOnlySpan<int> features )
-		{
-			var program = shader[type];
-			if ( program is null ) return null;
-
-			var (combo, dynamic) = Combos( shader, drawMode, program, features, dynamicCombos );
-			return new ShaderStage( this, type, program, combo, dynamic, attributes, features );
-		}
-
-		var vertex = Stage( ShaderProgramType.Vertex, selectedFeatures );
-		var pixel = Stage( ShaderProgramType.Pixel, selectedFeatures );
-		var compute = Stage( ShaderProgramType.Compute, selectedFeatures );
-
-		// GPU-driven materials always share variants so their draws can share a multi-draw.
-		if ( !ShareVariants && !gpuDriven ) return new ShaderVariant( this, shader, drawMode, vertex, pixel, compute );
-		var key = new VariantKey( drawMode, vertex?.Dynamic, pixel?.Dynamic, compute?.Dynamic, ConstantsKey( vertex, pixel, compute ) );
-		lock ( variants )
-		{
-			if ( variants.TryGetValue( key, out var shared ) ) return shared;
-			var variant = new ShaderVariant( this, shader, drawMode, vertex, pixel, compute );
-			variants[key] = variant;
-			return variant;
-		}
+		// f&rtbox: no compiled programs to make its stages from
+		return null;
 	}
 
 	/// <summary>
@@ -712,42 +575,6 @@ public sealed class ShaderLibrary : IDisposable
 	readonly System.Collections.Concurrent.ConcurrentDictionary<ShaderFile, byte> madeAhead = new();
 
 	/// <summary>
-	/// A static and dynamic combo of one of <paramref name="shader"/>'s programs for a mode and feature values; with
-	/// <paramref name="statesOnly"/>, without their shaders (<see cref="ShaderProgram.LoadComboStates"/>). Throws if the
-	/// static combo was never compiled.
-	/// </summary>
-	static (StaticCombo Static, DynamicCombo Dynamic) Combos( ShaderFile shader, ShaderMode drawMode, ShaderProgram program, ReadOnlySpan<int> features, Func<string, int?> dynamicCombos, bool statesOnly = false )
-	{
-		var staticId = shader.StaticComboId( program, drawMode, features );
-		if ( !program.HasCombo( staticId ) ) staticId = Allowed( shader, drawMode, program, features, staticId );
-		if ( !program.HasCombo( staticId ) ) throw new InvalidDataException( $"{shader.Name}: {program.Type} static combo {staticId} for mode {drawMode.Name} wasn't compiled (skipped by its rules)" );
-		var combo = statesOnly ? program.LoadComboStates( staticId ) : program.LoadCombo( staticId );
-
-		var dynamicId = ShaderFile.DynamicComboId( program, dynamicCombos, features );
-		var dynamic = combo.Dynamic( dynamicId ) ?? combo.Dynamic( 0 ) ?? throw new InvalidDataException( $"{shader.Name}: {program.Type} has no dynamic combo {dynamicId}" );
-		return (combo, dynamic);
-	}
-
-	/// <summary>
-	/// Try disabling active feature combos in reverse order until the compiler rules allow the combination.
-	/// </summary>
-	static ulong Allowed( ShaderFile shader, ShaderMode drawMode, ShaderProgram program, ReadOnlySpan<int> features, ulong id )
-	{
-		var values = features.ToArray();
-		var combos = program.StaticCombos;
-		for ( int c = combos.Length - 1; c >= 0; c-- )
-		{
-			var feature = combos[c].FeatureIndex;
-			if ( combos[c].Source != 0 || feature < 0 || feature >= values.Length || values[feature] == 0 ) continue;
-			values[feature] = 0;
-			var allowed = shader.StaticComboId( program, drawMode, values );
-			if ( program.HasCombo( allowed ) ) return allowed;
-		}
-
-		return id;
-	}
-
-	/// <summary>
 	/// The render state of <see cref="Variant(ShaderFile, string, ReadOnlySpan{int}, Func{string, int?}, Func{string, int?}, bool)"/>'s
 	/// variant for <paramref name="mode"/> with these feature values and no dynamic combos set (<see cref="ShaderVariant.State"/>),
 	/// read without making it: no shaders read (the shared modules they reference stay compressed), no shader modules,
@@ -785,10 +612,8 @@ public sealed class ShaderLibrary : IDisposable
 		if ( shader.Outdated is not null ) return ErrorVariant( null, null )?.State;
 		if ( shader.ModuleOnly ) return null;
 
-		var program = shader[ShaderProgramType.Pixel];
-		if ( program is null ) return ShaderPipelineState.Resolve( null );
-		var (combo, dynamic) = Combos( shader, drawMode, program, selectedFeatures, null, statesOnly: true );
-		return ShaderStage.PixelState( program, combo, dynamic, selectedFeatures );
+		// f&rtbox: no compiled pixel program to read the state from
+		return null;
 	}
 
 	/// <summary>
@@ -861,20 +686,6 @@ public sealed class ShaderLibrary : IDisposable
 		{
 			lock ( variants ) return variants.Count;
 		}
-	}
-
-	static string ConstantsKey( ShaderStage vertex, ShaderStage pixel, ShaderStage compute )
-	{
-		var key = new System.Text.StringBuilder();
-		foreach ( var stage in (ReadOnlySpan<ShaderStage>)[vertex, pixel, compute] )
-		{
-			key.Append( '|' );
-			if ( stage is null ) continue;
-			foreach ( var constant in stage.Constants ) key.Append( constant.Id ).Append( '=' ).Append( constant.Value ).Append( ',' );
-			key.Append( stage.ExpressionStates );
-		}
-
-		return key.ToString();
 	}
 
 	/// <summary>The device module for a shader's SPIR-V, made once per distinct module.</summary>

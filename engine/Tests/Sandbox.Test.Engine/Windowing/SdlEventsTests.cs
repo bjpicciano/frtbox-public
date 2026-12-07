@@ -134,12 +134,12 @@ public unsafe class SdlEventsTests
 		ThreadSafe.MarkMainThread();
 		try
 		{
-			Sdl.__N.globalSdl_PollEvent = (delegate* unmanaged< out Sdl.Event, int >)(delegate* unmanaged< Sdl.Event*, int >)&Poll;
+			Sdl.__N.globalSdl_PollEvent = &Poll;
 			Sdl.__N.globalSdl_GetWindowFromEvent = &GetWindow;
 			Sdl.__N.globalSdl_AddEventWatch = &Accept;
 			Sdl.__N.globalSdl_RemoveEventWatch = &RemoveWatch;
 			Sdl.__N.globalSdl_StartTextInput = &StartText;
-			Sdl.__N.globalSdl_SetHint = &Accept;
+			Sdl.__N.globalSdl_SetHint = &AcceptHint;
 			Sdl.__N.globalSdl_SetWindowExternalDropTarget = &Accept;
 			Application.WantsExit = false;
 			polls = 0;
@@ -159,18 +159,19 @@ public unsafe class SdlEventsTests
 		}
 	}
 
-	[UnmanagedCallersOnly]
-	static int Poll( Sdl.Event* e )
+	static bool Poll( out Sdl.Event e )
 	{
 		polls++;
-		if ( polls > 1 ) return 0;
+		e = default;
+		if ( polls > 1 ) return false;
 		SdlEvents.Poll();
-		*e = new Sdl.Event { Type = Sdl.EventType.Quit };
-		return 1;
+		e = new Sdl.Event { Type = Sdl.EventType.Quit };
+		return true;
 	}
 
-	[UnmanagedCallersOnly] static IntPtr GetWindow( IntPtr e ) => (IntPtr)1234;
-	[UnmanagedCallersOnly] static int Accept( IntPtr first, IntPtr second ) => 1;
-	[UnmanagedCallersOnly] static void RemoveWatch( IntPtr filter, IntPtr userdata ) { }
-	[UnmanagedCallersOnly] static int StartText( IntPtr window ) => 1;
+	static IntPtr GetWindow( IntPtr e ) => (IntPtr)1234;
+	static bool Accept( IntPtr first, IntPtr second ) => true;
+	static bool AcceptHint( string name, string value ) => true;
+	static void RemoveWatch( IntPtr filter, IntPtr userdata ) { }
+	static bool StartText( IntPtr window ) => true;
 }

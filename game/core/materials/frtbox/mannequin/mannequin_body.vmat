@@ -1,0 +1,14 @@
+Layer0
+{
+	shader "shaders/complex.shader"
+
+	TextureColor "materials/dev/white_color.tga"
+	g_vColorTint "[0.780000 0.800000 0.820000 0.000000]"
+	g_flModelTintAmount "1.000"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureRoughness "[0.550000 0.550000 0.550000 0.000000]"
+	g_flMetalness "0.000"
+
+	g_vTexCoordScale "[1.000 1.000]"
+}

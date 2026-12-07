@@ -11,13 +11,13 @@ namespace Sandbox.Cli;
 /// </summary>
 internal static class Skills
 {
-	const string BootstrapName = "sbox";
+	const string BootstrapName = "frtbox";
 
 	/// <summary>
 	/// Every copy of the bootstrap carries this frontmatter key. Only copies with it are ever
 	/// replaced or removed, so a skill someone else put at the same path is never touched.
 	/// </summary>
-	const string BootstrapMarker = "sbox-bootstrap:";
+	const string BootstrapMarker = "frtbox-bootstrap:";
 
 	static readonly StringComparison PathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
@@ -49,8 +49,8 @@ internal static class Skills
 
 		if ( string.IsNullOrWhiteSpace( target ) )
 		{
-			output.WriteLine( $"Agent skills for this s&box installation, in {root}" );
-			output.WriteLine( "Read one with: sbox-cli --skill <name>" );
+			output.WriteLine( $"Agent skills for this f&rtbox installation, in {root}" );
+			output.WriteLine( "Read one with: frtbox-cli --skill <name>" );
 			output.WriteLine();
 
 			foreach ( var directory in Directory.GetDirectories( root ).Order( StringComparer.Ordinal ) )
@@ -74,7 +74,7 @@ internal static class Skills
 			throw new FileNotFoundException( $"No skill file '{target}'. Run --skill to list skills.", path );
 
 		var skill = Path.GetRelativePath( root, path ).Split( Path.DirectorySeparatorChar )[0];
-		output.WriteLine( $"<!-- {path}. Read files it links to with: sbox-cli --skill {skill}/<relative path> -->" );
+		output.WriteLine( $"<!-- {path}. Read files it links to with: frtbox-cli --skill {skill}/<relative path> -->" );
 		output.Write( File.ReadAllText( path ) );
 		return 0;
 	}
@@ -110,6 +110,9 @@ internal static class Skills
 	/// </summary>
 	internal static int Install( string target )
 	{
+		if ( !Frtbox.UserState.Allows( "installing the agent skill under the user profile", Console.Error.WriteLine ) )
+			return 0;
+
 		var bootstrap = Bootstrap();
 		var failed = false;
 		var targets = Select( target, detectedOnly: true ).ToArray();
@@ -131,7 +134,7 @@ internal static class Skills
 					Console.WriteLine( $"{name}: already up to date at {file}" );
 					break;
 				case "foreign":
-					Console.Error.WriteLine( $"{name}: skipped, {file} wasn't installed by s&box. Remove it to install the s&box skill there." );
+					Console.Error.WriteLine( $"{name}: skipped, {file} wasn't installed by f&rtbox. Remove it to install the f&rtbox skill there." );
 					failed = true;
 					break;
 				default:
@@ -150,6 +153,9 @@ internal static class Skills
 	/// </summary>
 	internal static int Uninstall( string target )
 	{
+		if ( !Frtbox.UserState.Allows( "removing the agent skill from the user profile", Console.Error.WriteLine ) )
+			return 0;
+
 		var failed = false;
 
 		foreach ( var (name, _, directory, _) in Select( target, detectedOnly: false ) )
@@ -163,7 +169,7 @@ internal static class Skills
 					Console.WriteLine( $"{name}: not installed" );
 					break;
 				case "foreign":
-					Console.Error.WriteLine( $"{name}: skipped, {file} wasn't installed by s&box." );
+					Console.Error.WriteLine( $"{name}: skipped, {file} wasn't installed by f&rtbox." );
 					failed = true;
 					break;
 				default:
@@ -219,7 +225,7 @@ internal static class Skills
 
 	static string Bootstrap()
 	{
-		using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream( "sbox-bootstrap.md" )
+		using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream( "frtbox-bootstrap.md" )
 			?? throw new InvalidOperationException( "The bootstrap skill isn't embedded in this build." );
 		using var reader = new StreamReader( stream, Encoding.UTF8 );
 		return reader.ReadToEnd();

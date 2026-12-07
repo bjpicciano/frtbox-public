@@ -1,0 +1,174 @@
+{
+	"Comment": "Fonts shipped in game/core/fonts, fetched by fetch_fonts.py. Each source is pinned to a release or commit; Sha256 is checked for every download and every file written. Files land flat in game/core/fonts because the editor's Qt font loader does not recurse. LicenseFile names the license text written to game/thirdpartylegalnotices/licenses, which dependency_index.json lists.",
+	"Sources": [
+		{
+			"Family": "Roboto",
+			"License": "Apache-2.0",
+			"Author": "Google LLC (Christian Robertson)",
+			"Url": "https://github.com/googlefonts/roboto-2/releases/download/v2.138/roboto-unhinted.zip",
+			"Sha256": "70f64c718510a601fbcf752aafe644314dacaeb85474dc689c89787c4a72a728",
+			"LicenseMember": "LICENSE",
+			"LicenseFile": "roboto",
+			"Files": [
+				{
+					"Member": "Roboto-Light.ttf",
+					"Sha256": "a08729d794801eaa158c53b1558f4cc351c3b1791eb3d22faf7058b2b7df9c8c"
+				},
+				{
+					"Member": "Roboto-Regular.ttf",
+					"Sha256": "f3edb8058e523f5612bfd99d0745e661568ad85e1b6217bc62f786fabae624c6"
+				},
+				{
+					"Member": "Roboto-Italic.ttf",
+					"Sha256": "2b4076dd3f5a7fadfca760ef45557a0d437af983284652fc149535c5bd93d493"
+				},
+				{
+					"Member": "Roboto-Medium.ttf",
+					"Sha256": "b398bb9c791ddb08f1063d9c874f98e8aadb99132043b2d272a9276cf90c465a"
+				},
+				{
+					"Member": "Roboto-Bold.ttf",
+					"Sha256": "2ca2b3bfc2c2d43fa8f2b7227982d735fd537ecf113a4c56cc2d292bcc3106c8"
+				},
+				{
+					"Member": "RobotoCondensed-Regular.ttf",
+					"Sha256": "c462dd3947f0ea2645d797515bb88a68ba3c64695aeed2316eadab285882fec8"
+				}
+			]
+		},
+		{
+			"Family": "Roboto Mono",
+			"License": "OFL-1.1",
+			"Author": "The Roboto Mono Project Authors",
+			"Url": "https://raw.githubusercontent.com/googlefonts/RobotoMono/7bf0b33178844cc7d0c9915b746ece1be7f46bea/",
+			"LicenseMember": "OFL.txt",
+			"LicenseFile": "roboto-mono",
+			"Files": [
+				{
+					"Member": "fonts/ttf/RobotoMono-Thin.ttf",
+					"Sha256": "77c06a7cca40839e7e98f08837bb2a9510690472ad156b32f663c05ceff13186"
+				},
+				{
+					"Member": "fonts/ttf/RobotoMono-ThinItalic.ttf",
+					"Sha256": "78b05d06047962c6ba4cb6a8301acca3986ca7d51e4d34a67e4fd82e6e515617"
+				},
+				{
+					"Member": "fonts/ttf/RobotoMono-Light.ttf",
+					"Sha256": "8045de2596189296c6ac8aaa76316a7b8289ee8b20a66d3d58122a0b8fc4391d"
+				},
+				{
+					"Member": "fonts/ttf/RobotoMono-Regular.ttf",
+					"Sha256": "af0bff7599c3df3831755c16e39b3c496df74b8c8d8a1161b14dc8461be17cb4"
+				},
+				{
+					"Member": "fonts/ttf/RobotoMono-Italic.ttf",
+					"Sha256": "4549325cd2d10938d37d63eba2aaca7c2e16e48322dc767576eab45e512b6ad2"
+				},
+				{
+					"Member": "fonts/ttf/RobotoMono-Medium.ttf",
+					"Sha256": "4acbb2725a260eafff1bcaade3501204ca774e56346e259ee1b61d56996d2611"
+				},
+				{
+					"Member": "fonts/ttf/RobotoMono-Bold.ttf",
+					"Sha256": "3ecf35e5e87accc7578b605d1f5f0bc30d88b195d6807bec8a0c57f6aa95c4db"
+				},
+				{
+					"Member": "fonts/ttf/RobotoMono-BoldItalic.ttf",
+					"Sha256": "a0f16567447311eaf42a35f6c50eb64b911694b42f1b01038e3b7e92c20f131d"
+				}
+			]
+		},
+		{
+			"Family": "Inter",
+			"License": "OFL-1.1",
+			"Author": "The Inter Project Authors (Rasmus Andersson)",
+			"Url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+			"Sha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+			"LicenseMember": "LICENSE.txt",
+			"LicenseFile": "inter",
+			"Files": [
+				{
+					"Member": "extras/ttf/Inter-Regular.ttf",
+					"Sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82"
+				},
+				{
+					"Member": "extras/ttf/Inter-Italic.ttf",
+					"Sha256": "bbc051dd204b5019a1aa0bc0ae2aa8a05ab13e7a3f979fa357631dc7feb6833a"
+				},
+				{
+					"Member": "extras/ttf/Inter-Medium.ttf",
+					"Sha256": "97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872"
+				},
+				{
+					"Member": "extras/ttf/Inter-SemiBold.ttf",
+					"Sha256": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3"
+				},
+				{
+					"Member": "extras/ttf/Inter-Bold.ttf",
+					"Sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f"
+				},
+				{
+					"Member": "extras/ttf/Inter-ExtraBold.ttf",
+					"Sha256": "e6756ad5690b77606aa62249a7b420d9902d45cae4b0048a24911fd4324b0a22"
+				}
+			]
+		},
+		{
+			"Family": "Poppins",
+			"License": "OFL-1.1",
+			"Author": "Indian Type Foundry",
+			"Url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/poppins/",
+			"LicenseMember": "OFL.txt",
+			"LicenseFile": "poppins",
+			"Files": [
+				{
+					"Member": "Poppins-Light.ttf",
+					"Sha256": "650ba57fa99d12ec40c31ccfb680be656be4497fbe14164617d67e32ffe9cd46"
+				},
+				{
+					"Member": "Poppins-Regular.ttf",
+					"Sha256": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba"
+				},
+				{
+					"Member": "Poppins-Italic.ttf",
+					"Sha256": "4fa76ae75b40f926420514044722cb97f32186cafd3b38263cc34dad7174d46d"
+				},
+				{
+					"Member": "Poppins-Medium.ttf",
+					"Sha256": "90373e7d838d32468438fc3e152dca0bdb12edcab99ea639f158790b1ba1fd05"
+				},
+				{
+					"Member": "Poppins-SemiBold.ttf",
+					"Sha256": "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286"
+				},
+				{
+					"Member": "Poppins-Bold.ttf",
+					"Sha256": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c"
+				},
+				{
+					"Member": "Poppins-ExtraBold.ttf",
+					"Sha256": "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+				},
+				{
+					"Member": "Poppins-Black.ttf",
+					"Sha256": "d82aaaf98a9283f9a8edd24e51173337d8eaf09e25cd3d98831f8ec8461748a1"
+				}
+			]
+		},
+		{
+			"Family": "Material Symbols Outlined",
+			"License": "Apache-2.0",
+			"Author": "Google LLC",
+			"Url": "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/",
+			"LicenseMember": "LICENSE",
+			"LicenseFile": "material-design-icons",
+			"Files": [
+				{
+					"Member": "variablefont/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].ttf",
+					"Name": "MaterialSymbolsOutlined-Regular.ttf",
+					"Sha256": "f7837ba8573d9a7a74931618ced8307bc81f96d49af296bf6c8052c772ed5282"
+				}
+			]
+		}
+	]
+}

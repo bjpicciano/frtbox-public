@@ -45,7 +45,7 @@ internal class DedicatedServerConsole
 		// us with a negative width. Nothing sensible to draw, so skip the status bar.
 		if ( width < 1 ) return;
 
-		var name = string.IsNullOrEmpty( Networking.ServerName ) ? "s&box server" : Networking.ServerName;
+		var name = string.IsNullOrEmpty( Networking.ServerName ) ? "f&rtbox server" : Networking.ServerName;
 		var status = Networking.IsActive ? $"{Connection.All.Count}/{Networking.MaxPlayers}" : "OFFLINE";
 
 		var topLeft = $"{name} ({status}) [{uptimeString}]";

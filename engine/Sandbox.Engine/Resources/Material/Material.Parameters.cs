@@ -38,7 +38,7 @@ public partial class Material
 		string shader = null;
 		try
 		{
-			if ( content.TryRead( path ) is { } data ) shader = Borealis.Source2.Materials.MaterialFile.Read( data ).Shader;
+			shader = content.Source?.LoadMaterial( path )?.Shader;
 		}
 		catch ( Exception e ) when ( e is System.IO.InvalidDataException or System.IO.IOException )
 		{

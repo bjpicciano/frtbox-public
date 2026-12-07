@@ -128,7 +128,7 @@ internal class ShaderStats( string[] asics, string[] shaders )
 	static string RgaFor( string asic ) => asic.StartsWith( "gfx10", StringComparison.Ordinal ) ? Gfx10RgaVersion : RgaVersion;
 
 	/// <summary>
-	/// RGA_PATH for the main release, else the pinned release under src/thirdparty, downloaded the first time.
+	/// RGA_PATH for the main release, else the pinned release extracted under src/thirdparty.
 	/// </summary>
 	static string FindRga( string root, string version )
 	{
@@ -145,51 +145,8 @@ internal class ShaderStats( string[] asics, string[] shaders )
 		var dir = Path.Combine( root, "src", "thirdparty", "rga", version );
 		if ( FindRgaIn( dir ) is { } found ) return found;
 
-		BuildDisplay.Status( $"Download Radeon GPU Analyzer {version}" );
-		var zip = Path.Combine( Path.GetTempPath(), archive );
-		try
-		{
-			using ( var http = new HttpClient { Timeout = TimeSpan.FromMinutes( 30 ) } )
-			using ( var response = http.GetAsync( url, HttpCompletionOption.ResponseHeadersRead ).GetAwaiter().GetResult() )
-			{
-				response.EnsureSuccessStatusCode();
-				var total = response.Content.Headers.ContentLength ?? 0;
-				using var source = response.Content.ReadAsStream();
-				using var target = File.Create( zip );
-				var buffer = new byte[1 << 20];
-				long read = 0;
-				for ( int n; (n = source.Read( buffer )) > 0; )
-				{
-					target.Write( buffer, 0, n );
-					read += n;
-					BuildDisplay.Progress( read, total, $"{Utility.FormatSize( read )} / {Utility.FormatSize( total )}" );
-				}
-			}
-
-			BuildDisplay.Status( "Extract Radeon GPU Analyzer" );
-			if ( zip.EndsWith( ".zip", StringComparison.Ordinal ) )
-			{
-				ZipFile.ExtractToDirectory( zip, dir, true );
-			}
-			else
-			{
-				Directory.CreateDirectory( dir );
-				using var tgz = new GZipStream( File.OpenRead( zip ), CompressionMode.Decompress );
-				System.Formats.Tar.TarFile.ExtractToDirectory( tgz, dir, true );
-			}
-		}
-		catch ( Exception e )
-		{
-			Log.Error( $"Couldn't fetch RGA from {url}: {e.Message}. Install it and set RGA_PATH to rga.exe instead." );
-			return null;
-		}
-		finally
-		{
-			File.Delete( zip );
-		}
-
-		if ( FindRgaIn( dir ) is { } extracted ) return extracted;
-		Log.Error( $"{url} didn't contain rga{Exe}" );
+		// f&rtbox: nothing is downloaded unverified, so RGA is installed by hand: RGA_PATH, or the release extracted here
+		Log.Error( $"Radeon GPU Analyzer {version} isn't installed: set RGA_PATH to its rga{Exe}, or extract {url} into {dir}" );
 		return null;
 	}
 

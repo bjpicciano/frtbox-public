@@ -163,7 +163,7 @@ public partial class Package
 		// split ident into parts
 		if ( !TryParseIdentParts( identString, out var ident ) )
 		{
-			Log.Warning( $"Unable to fetch package info for {identString}: invalid ident." );
+			Log.Trace( $"Unable to fetch package info for {identString}: invalid ident." );
 			return null;
 		}
 
@@ -179,7 +179,7 @@ public partial class Package
 			if ( FetchOffline( $"{ident.org}.{ident.package}" ) is { } installed )
 				return installed;
 
-			Log.Warning( $"Unable to fetch package info for {identString}: backend not available." );
+			Log.Trace( $"Unable to fetch package info for {identString}: backend not available." );
 			return null;
 		}
 

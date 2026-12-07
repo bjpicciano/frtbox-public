@@ -79,7 +79,7 @@ public partial class SceneObject
 		if ( _boundsKind != BoundsKind.Rigid || Model is not { } model || model.native.IsNull ) return;
 
 		var transform = Transform;
-		var mask = MeshGroupMask;
+		var mask = Frtbox.ModelPartsStandIn.Drawn( model, MeshGroupMask );
 		BBox? total = null;
 		foreach ( var (instanceMask, local) in ModelDraws.For( model ).Instances )
 		{

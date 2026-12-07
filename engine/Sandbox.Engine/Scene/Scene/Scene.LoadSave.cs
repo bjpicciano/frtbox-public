@@ -133,6 +133,9 @@ public partial class Scene : GameObject
 			using var optionsScope = ActionGraph.PushSerializationOptions( sceneFile.SerializationOptions with { ForceUpdateCached = IsEditor } );
 			using var sceneScope = Push();
 
+			// f&rtbox: the scene's models load together on workers, ahead of the objects that each wait for theirs
+			Frtbox.ScenePrefetch.Start( sceneFile );
+
 			// Depending on if we load a scene from file or from memory, we need to account for that here
 			using var blobs = BlobDataSerializer.Load( sceneFile.BinaryData, sceneFile.ResourcePath );
 			using var batchGroup = CallbackBatch.Batch();
@@ -476,5 +479,6 @@ public partial class Scene : GameObject
 		target.GameObjects = Children.Select( x => x.Serialize() ).Where( x => x is not null ).ToArray();
 		target.SceneProperties = SerializeProperties();
 		target.BinaryData = blobs.ToByteArray();
+		if ( Source is SceneFile source && source != target ) target.Kept = source.Kept;
 	}
 }

@@ -104,14 +104,11 @@ public class SerializeBlobDataTest
 		var file = scene.CreateSceneFile();
 		var json = file.Serialize().ToJsonString();
 		var source = SceneFile.FromSource( "blob_source.scene", scene.Id, json, file.BinaryData );
-		var writer = new ResourceWriter();
-		writer.SetDataBlock( Encoding.UTF8.GetBytes( json ) );
-		writer.RegisterAdditionalBlock( 0x4F4C4244, file.BinaryData ); // DBLO
-		var runtime = SceneFile.FromCompiled( "blob_runtime.scene", scene.Id, writer.ToArray() );
 		var reopened = Scene.CreateEditorScene();
 		try
 		{
-			foreach ( var representation in new[] { source, runtime } )
+			// f&rtbox: the source representation only, this engine never reads a compiled scene
+			foreach ( var representation in new[] { source } )
 			{
 				for ( int i = 0; i < 2; i++ )
 				{

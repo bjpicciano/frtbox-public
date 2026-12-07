@@ -92,6 +92,9 @@ public static partial class GameData
 			// Update our native class if it already exists, we never want to delete it since it's definitely referenced in 100 places
 			// We should also consider using smart pointers on the native side.
 			//
+			// Hammer's native gamedata, which only Hammer reads, isn't there (Hammer is unavailable): the managed list is all there is
+			if ( !NativeGameData.IsValid ) continue;
+
 			var nativeClass = NativeGameData.ClassForName( mapClass.Name, out int __ );
 			if ( !nativeClass.IsValid )
 			{

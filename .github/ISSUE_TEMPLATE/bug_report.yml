@@ -10,8 +10,8 @@ body:
     id: version
     attributes:
       label: Version / Commit
-      description: Exact game build number or short commit (e.g. 26-01-07 or 26-01-07-abcdef1).
-      placeholder: "e.g., 26-01-07 or 26-01-07-abcdef1"
+      description: The tag or short commit you built (e.g. v0.1.0 or abcdef1).
+      placeholder: "e.g., v0.1.0 or abcdef1"
     validations:
       required: true
   - type: textarea

@@ -694,8 +694,14 @@ internal sealed partial class SceneBridge
 			}
 		}
 
-		state.System.AfterSubmit( makeReadable, color );
+		// A child left to finish with its parent is submitted after the parent's draws that sample it are recorded
 		var depth = depthTarget is not null ? drawn.Depth : null;
+		if ( state.System.IsUnfinished )
+		{
+			MirrorContent.Gpu?.MakeReadableLater( color );
+			if ( depth is not null ) MirrorContent.Gpu?.MakeReadableLater( depth );
+		}
+		state.System.AfterSubmit( makeReadable, color );
 		if ( depth is not null ) state.System.AfterSubmit( makeReadable, depth );
 		output = new CaptureOutput( state, color, depth );
 		return true;

@@ -40,7 +40,7 @@ public unsafe class GameWindowModeTests
 			Sdl.__N.globalSdl_GetWindowFlags = &GetFlags;
 			Sdl.__N.globalSdl_SetWindowFullscreen = &SetFullscreen;
 			Sdl.__N.globalSdl_GetDisplayForWindow = &GetDisplay;
-			Sdl.__N.globalSdl_GetDisplayUsableBounds = (delegate* unmanaged< uint, out Sdl.Rect, int >)(delegate* unmanaged< uint, Sdl.Rect*, int >)&GetBounds;
+			Sdl.__N.globalSdl_GetDisplayUsableBounds = &GetBounds;
 			Sdl.__N.globalSdl_SetWindowFullscreenMode = &SetFullscreenMode;
 			Sdl.__N.globalSdl_SetWindowBordered = &SetFlag;
 			Sdl.__N.globalSdl_SetWindowResizable = &SetFlag;
@@ -116,56 +116,45 @@ public unsafe class GameWindowModeTests
 		}
 	}
 
-	[UnmanagedCallersOnly]
-	static int Sync( IntPtr window )
+	static bool Sync( IntPtr window )
 	{
-		if ( !waiting ) return 1;
-		if ( !canComplete ) return 0;
+		if ( !waiting ) return true;
+		if ( !canComplete ) return false;
 		waiting = fullscreen = false;
-		return 1;
+		return true;
 	}
 
-	[UnmanagedCallersOnly]
 	static void Destroy( IntPtr window ) { }
-	[UnmanagedCallersOnly]
-	static InteropData GetError() => default;
-	[UnmanagedCallersOnly]
-	static long GetFlags( IntPtr window ) => fullscreen ? (long)Sdl.WindowFlags.Fullscreen : 0;
-	[UnmanagedCallersOnly]
-	static int SetFullscreen( IntPtr window, int value )
+	static string GetError() => null;
+	static Sdl.WindowFlags GetFlags( IntPtr window ) => fullscreen ? Sdl.WindowFlags.Fullscreen : 0;
+	static bool SetFullscreen( IntPtr window, bool value )
 	{
-		if ( value != 0 )
+		if ( value )
 		{
 			fullscreen = true;
-			return 1;
+			return true;
 		}
 		exitRequests++;
 		waiting = true;
-		return 1;
+		return true;
 	}
-	[UnmanagedCallersOnly]
 	static uint GetDisplay( IntPtr window ) => 1;
-	[UnmanagedCallersOnly]
-	static int GetBounds( uint display, Sdl.Rect* bounds )
+	static bool GetBounds( uint display, out Sdl.Rect bounds )
 	{
 		boundsQueries++;
-		*bounds = new Sdl.Rect { X = 100, Y = 50, Width = fullscreen ? 1280 : 2560, Height = fullscreen ? 720 : 1440 };
-		return 1;
+		bounds = new Sdl.Rect { X = 100, Y = 50, Width = fullscreen ? 1280 : 2560, Height = fullscreen ? 720 : 1440 };
+		return true;
 	}
-	[UnmanagedCallersOnly]
-	static int SetFullscreenMode( IntPtr window, IntPtr mode ) { displayMode = mode; return 1; }
-	[UnmanagedCallersOnly]
-	static int SetFlag( IntPtr window, int value ) => 1;
-	[UnmanagedCallersOnly]
-	static int SetSize( IntPtr window, int width, int height )
+	static bool SetFullscreenMode( IntPtr window, IntPtr mode ) { displayMode = mode; return true; }
+	static bool SetFlag( IntPtr window, bool value ) => true;
+	static bool SetSize( IntPtr window, int width, int height )
 	{
 		size = new Vector2( width, height );
-		return 1;
+		return true;
 	}
-	[UnmanagedCallersOnly]
-	static int SetPosition( IntPtr window, int x, int y )
+	static bool SetPosition( IntPtr window, int x, int y )
 	{
 		position = new Vector2( x, y );
-		return 1;
+		return true;
 	}
 }

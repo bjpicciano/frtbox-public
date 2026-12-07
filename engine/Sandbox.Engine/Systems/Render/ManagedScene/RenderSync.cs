@@ -221,7 +221,7 @@ internal static class RenderSync
 				if ( !readbackSites.Add( $"{what} from {site}" ) ) return;
 			}
 
-			Log.Info( $"Synchronous readback ({what}) from {site}: waited {ticks * 1000.0 / Stopwatch.Frequency:F2} ms for the GPU" );
+			Frtbox.EngineDiagnostics.Info( Log, $"Synchronous readback ({what}) from {site}: waited {ticks * 1000.0 / Stopwatch.Frequency:F2} ms for the GPU" );
 		}
 	}
 
@@ -252,7 +252,7 @@ internal static class RenderSync
 				if ( !renderWaitSites.Add( site ) ) return;
 			}
 
-			Log.Info( $"The main thread waited {ticks * 1000.0 / Stopwatch.Frequency:F2} ms for the render thread at {site}" );
+			Frtbox.EngineDiagnostics.Info( Log, $"The main thread waited {ticks * 1000.0 / Stopwatch.Frequency:F2} ms for the render thread at {site}" );
 		}
 	}
 

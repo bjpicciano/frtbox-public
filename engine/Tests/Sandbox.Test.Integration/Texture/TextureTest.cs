@@ -67,7 +67,8 @@ public class TextureTest
 	/// Runtime uploads and generated textures both decode images stored only in memory.
 	/// </summary>
 	[TestMethod]
-	[DataRow( "exr", 16, 12 )]
+	// f&rtbox: core's env_cubemap_black.exr is our own black panorama, 32x16 (engine/Tools/CoreContent), not s&box's 16x12 cross
+	[DataRow( "exr", 32, 16 )]
 	[DataRow( "pfm", 2, 1 )]
 	public void HdrImagesLoadFromMemoryFileSystem( string extension, int width, int height )
 	{

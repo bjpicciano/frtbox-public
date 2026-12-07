@@ -8,7 +8,7 @@ namespace EngineTests;
 
 /// <summary>
 /// The compile every editor route goes through (the editor's, hotload, project load) compiles every <c>.shader</c> with
-/// Slang into an SLGC <c>.shader_c</c> beside it: a Slang one as it is, a VFX one as the standalone module it converts to,
+/// Slang into an SLGC <c>.shader_c</c> (beside it, or by its bytes in the shader cache: <see cref="SlangOutput.PathOf"/>): a Slang one as it is, a VFX one as the standalone module it converts to,
 /// and a VFX one the converter refuses fails with the reason. A <c>.slang</c> module compiles only through what imports it.
 /// </summary>
 [TestClass]
@@ -32,8 +32,9 @@ public class ShaderCompileRouteTest
 
 	static void Delete( string path )
 	{
+		var compiled = SlangOutput.PathOf( path );
 		File.Delete( path );
-		File.Delete( path + "_c" );
+		File.Delete( compiled );
 	}
 
 	[TestMethod]
@@ -44,7 +45,7 @@ public class ShaderCompileRouteTest
 		{
 			Assert.IsTrue( result.Success, Output( result ) );
 			Assert.IsNotNull( result.CompiledShader );
-			Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( path + "_c" ), "an SLGC .shader_c" );
+			Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( SlangOutput.PathOf( path ) ), "an SLGC .shader_c" );
 		}
 		finally
 		{
@@ -59,8 +60,8 @@ public class ShaderCompileRouteTest
 		try
 		{
 			Assert.IsTrue( result.Success, Output( result ) );
-			Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( path + "_c" ), "an SLGC .shader_c, not a vfx resource" );
-			var module = SlangOutput.At( path + "_c" ).Sources[0].Text;
+			Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( SlangOutput.PathOf( path ) ), "an SLGC .shader_c, not a vfx resource" );
+			var module = SlangOutput.At( SlangOutput.PathOf( path ) ).Sources[0].Text;
 			Assert.IsFalse( ShaderFormat.IsVfxSource( module ), "it embeds the converted module" );
 			Assert.IsTrue( module.Contains( "sbox/pass.slangh" ), module );
 		}

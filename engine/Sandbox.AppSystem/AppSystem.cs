@@ -246,7 +246,7 @@ public class AppSystem
 
 		Engine.InputRouter.Shutdown();
 		Diagnostics.Logging.ClearListeners();
-		MenuUtility.ClearLoggers();
+		// f&rtbox: an export leaves the menu assembly out (Sandbox.Tools/Frtbox/StandaloneExporter.cs), so nothing here names it; a process with a menu host exits after this
 
 		// Flush mount utility preview cache — holds strong refs to textures
 		Mounting.MountUtility.FlushCache();
@@ -484,7 +484,7 @@ public class AppSystem
 		Bootstrap.BeginResourceScan();
 		gameWindow?.UpdateStartupProgress( 0.22f, "Loading shaders" );
 		Bootstrap.Init();
-		gameWindow?.UpdateStartupProgress( 0.4f, Application.IsStandalone ? "Loading the game" : "Building the menu" );
+		gameWindow?.UpdateStartupProgress( 0.4f, Frtbox.GameClient.ShowsOnlyTheGame ? "Loading the game" : "Building the menu" );
 	}
 
 	protected void SetWindowTitle( string title )
@@ -502,13 +502,6 @@ public class AppSystem
 	/// </summary>
 	protected void LoadSteamDll()
 	{
-		if ( !OperatingSystem.IsWindows() )
-			return;
-
-		var dllName = $"{Environment.CurrentDirectory}\\bin\\win64\\steam_api64.dll";
-		if ( !NativeLibrary.TryLoad( dllName, out steamApiDll ) )
-		{
-			throw new System.Exception( "Couldn't load bin/win64/steam_api64.dll" );
-		}
+		// f&rtbox: not preloaded; Frtbox.Backend.Steam loads steam_api itself, only in a process that uses Steam
 	}
 }

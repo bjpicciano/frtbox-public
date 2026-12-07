@@ -109,7 +109,9 @@ public class ClothingBodyTests
 		// Named overrides have no public getter; inspect the renderer state consumed by ApplyMaterialOverrides.
 		var field = typeof( ModelRenderer ).GetField( "taggedMaterialOverrides", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic );
 		var overrides = (Dictionary<string, Material>)field.GetValue( garment );
-		var expected = explicitBodySkin || materialOnlyItem ? darkSkin : "models/citizen_human/bodies/male/body_male_light.vmat";
+		// The skin material of the body's selected group (Facepunch's human has body_male_light.vmat there; the placeholder its own tone)
+		var selectedSkin = body.Model.GetMaterials( body.Model.GetMaterialGroupIndex( "body_03" ) ).First( x => x.Flags.GetInt( "skin" ) != 0 ).Name;
+		var expected = explicitBodySkin || materialOnlyItem ? darkSkin : selectedSkin;
 		Assert.AreEqual( expected, overrides["skin"].Name );
 		if ( !explicitBodySkin && !materialOnlyItem )
 			Assert.IsNull( field.GetValue( body ), "Group-based bodies must not need skin overrides themselves" );

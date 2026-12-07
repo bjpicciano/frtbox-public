@@ -34,6 +34,15 @@ internal sealed class FramePacer
 
 		double startMs = clock.ElapsedMilliSeconds;
 		using var cpu = CpuWait.Start();
+
+		// f&rtbox: the editor's input ends the wait, so a press gets a frame of its own rather than one with its release
+		if ( Frtbox.FramePacing.InputPending is { } inputPending )
+		{
+			while ( clock.ElapsedMilliSeconds - startMs < waitMs && !inputPending() )
+				Sdl.DelayPrecise( (ulong)(Math.Min( 2.0, waitMs - (clock.ElapsedMilliSeconds - startMs) ) * 1_000_000) );
+			return clock.ElapsedMilliSeconds - startMs;
+		}
+
 		// SDL handles high-resolution sleeping and the final spin; our deadlines absorb any oversleep.
 		Sdl.DelayPrecise( (ulong)(waitMs * 1_000_000) );
 

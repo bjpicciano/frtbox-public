@@ -13,8 +13,8 @@ internal class PageAgents : Widget
 
 		Layout.Add( new Label.Subtitle( "AI Agents" ) );
 
-		Layout.Add( new InformationBox( "<p>The s&amp;box skill teaches coding agents like Claude Code and Codex to work with s&amp;box projects and drive the editor.</p>" +
-			"<p>It's installed for your user, not into your projects, and reads its instructions from this s&amp;box installation, so it stays current as s&amp;box updates.</p>" ) );
+		Layout.Add( new InformationBox( "<p>The f&amp;rtbox skill teaches coding agents like Claude Code and Codex to work with f&amp;rtbox projects and drive the editor.</p>" +
+			"<p>It's installed for your user, not into your projects, and reads its instructions from this f&amp;rtbox installation, so it stays current as f&amp;rtbox updates.</p>" ) );
 
 		Layout.Add( new AgentSkillRows( this ) );
 

@@ -1,0 +1,614 @@
+{
+	// Rules for the proprietary-content audit (engine/Tools/FrtboxAudit). Ids are stable: scripts and reviews refer to them.
+	// Globs: without a slash they match a file name anywhere, with a slash (or a leading one) they match from the root; ** spans directories; {a,b} alternates; case-insensitive.
+	// Content rules count a regex match only in the listed lexical contexts: code, string, comment, doc (whole Markdown/text files).
+	// Binary or text is git's verdict for every tracked file; only a UTF-16 byte order mark overrides it.
+
+	// The audit's own sources necessarily contain every pattern below, so no content rule reads them. Path, provenance and index rules still do.
+	"contentExclude": [ "engine/Tools/FrtboxAudit/**" ],
+
+	"dependencyIndex": "game/thirdpartylegalnotices/dependency_index.json",
+	"licensesDir": "game/thirdpartylegalnotices/licenses",
+	"provenanceManifest": "game/thirdpartylegalnotices/asset_provenance.json",
+	"assetRedirects": "game/core/asset_redirects.json",
+
+	"openLicenses": [
+		"MIT", "MIT License", "MIT-0", "X11", "ISC", "Zlib", "BSL-1.0", "Unlicense", "Public-Domain", "CC0-1.0", "CC-BY-4.0", "OFL-1.1",
+		"Apache-2.0", "Apache-2.0-with-LLVM-Exception",
+		"BSD-2-Clause", "BSD-3-Clause", "BSD-3-Clause-Clear",
+		"MPL-2.0", "LGPL-2.1", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0", "LGPL-3.0-only", "LGPL-3.0-or-later",
+		"libtiff", "curl", "SGI-B-2.0", "ZPL-2.1", "Unicode-DFS-2016", "ICU", "MS-PL"
+	],
+
+	"steamworksComponents": [ "Steamworks SDK", "Steamworks" ],
+
+	"languages": {
+		"csharp": [ ".cs", ".csx" ],
+		"razor": [ ".razor", ".cshtml" ],
+		"cfamily": [ ".hlsl", ".hlsli", ".slang", ".slangh", ".fxc", ".shader", ".h", ".hpp", ".c", ".cpp", ".cc", ".js", ".ts", ".scss", ".css", ".def", ".json", ".jsonc", ".sbproj", ".fgd", ".gameevents" ],
+		"xml": [ ".csproj", ".props", ".targets", ".xml", ".slnx", ".resx", ".nuspec", ".pubxml", ".runsettings", ".xaml", ".html", ".htm", ".svg", ".shproj", ".projitems", ".config", ".dotsettings" ],
+		"hash": [ ".yml", ".yaml", ".py", ".sh", ".ps1", ".gitignore", ".gitattributes", ".editorconfig", ".toml", ".cfg", ".ini" ],
+		"bat": [ ".bat", ".cmd" ],
+		"doc": [ ".md", ".txt", ".rst", "" ]
+	},
+
+	"rules": [
+		{
+			"id": "binary.executable",
+			"kind": "path",
+			"explanation": "Executables, libraries and object files must not be committed; native code comes from source or from the shared dependency cache. Binaries under other names (a DLL saved as data.json) are asset.no-provenance findings.",
+			"message": "binary matching {match}",
+			"onlyBinary": true,
+			"patterns": [ "*.{exe,dll,so,dylib,lib,a,o,obj,pdb,sys,ocx,drv,bin,node,pyd,ko,jar,class}", "*.so.*" ]
+		},
+		{
+			"id": "binary.compiled-asset",
+			"kind": "path",
+			"explanation": "Compiled Source 2 resources (*_c) and VPK packs are Valve formats we never load or ship; assets load from source files.",
+			"message": "compiled asset matching {match}",
+			"patterns": [ "*.*_c", "*.vpk" ]
+		},
+		{
+			"id": "binary.archive",
+			"kind": "path",
+			"explanation": "Archives hide their contents from review; commit the sources instead.",
+			"message": "archive matching {match}",
+			"onlyBinary": true,
+			"patterns": [ "*.{zip,7z,rar,tar,gz,tgz,bz2,xz,zst,lz4,cab,msi,nupkg,snupkg,apk,ipa,dmg,iso}" ]
+		},
+		{
+			"id": "art.facepunch-path",
+			"kind": "path",
+			"explanation": "Facepunch art (the citizen/human models, clothing and the content addon) is not open and must be replaced by our own placeholders.",
+			"message": "Facepunch art ({match})",
+			"patterns": [
+				"game/addons/citizen/**",
+				"game/addons/content/**",
+				"**/models/citizen/**",
+				"**/models/citizen_*/**",
+				"**/citizen_clothes/**",
+				"*.clothing",
+				"**/*citizen*.{png,tga,jpg,jpeg,webp,psd,xcf,fbx,obj,dmx,vmdl,vmat,vtex,wav,mp3,ogg}"
+			]
+		},
+		{
+			"id": "asset.no-provenance",
+			"kind": "provenance",
+			"explanation": "Art (images, audio, video, models, fonts) and any other binary data may be committed only with an entry in game/thirdpartylegalnotices/asset_provenance.json giving its origin, author and an open license.",
+			"skipIfFlaggedBy": [ "binary.executable", "binary.compiled-asset", "binary.archive", "art.facepunch-path" ],
+			"patterns": [
+				"*.{png,tga,jpg,jpeg,webp,psd,xcf,bmp,gif,tif,tiff,exr,hdr,pfm,dds,ktx,ktx2,ico,icns,svg}",
+				"*.{wav,mp3,ogg,flac,opus,aif,aiff,m4a,wma}",
+				"*.{mp4,webm,mov,avi,mkv}",
+				"*.{fbx,obj,dmx,blend,max,ma,mb,gltf,glb,dae,3ds,smd,abc}",
+				"*.{ttf,otf,woff,woff2,fnt}"
+			]
+		},
+		{
+			"id": "asset.provenance-invalid",
+			"kind": "provenance-manifest",
+			"explanation": "Every provenance entry needs Path, Origin, Author and an open License; entries that match no tracked file are stale (warning)."
+		},
+		{
+			"id": "copyright.valve",
+			"kind": "content",
+			"explanation": "Valve copyright headers mark Valve source (shaders, FGDs, resource files) that is not ours to ship; re-author it.",
+			"message": "Valve copyright header",
+			"ignoreCase": true,
+			"perFile": true,
+			"regex": [ "(?:\\bcopyright\\b|\\(c\\)|©)[^\\n]{0,80}\\bvalve\\b", "\\bproperty\\s+of\\s+valve\\b" ],
+			"exclude": [
+				"game/thirdpartylegalnotices/**",
+				// Upstream's build check that counts files with Valve's header, and says so in its comments
+				"engine/Tools/SboxBuild/Steps/ValveLines.cs"
+			],
+			"scopes": [ { "contexts": [ "code", "string", "comment", "doc" ] } ]
+		},
+		{
+			"id": "source2.vfx-dictionary",
+			"kind": "path",
+			"explanation": "vfx's Zstandard dictionary (VfxDictionary.zdict, from Valve's source) decompresses compiled Source 2 shaders, which nothing of ours may read: Borealis draws shaders compiled from source.",
+			"message": "Source 2 compression dictionary {match}",
+			"patterns": [ "*.zdict" ]
+		},
+
+		{
+			"id": "source2.compiled-reader",
+			"kind": "content",
+			"explanation": "Code that reads compiled Source 2 files (resource blocks, binary KV3, VCS shaders, VPK packages, vfx's Zstandard dictionary, a compiled file's prefix as texture streaming read it, vfx's compiled-expression stack machine): f&rtbox loads content from source only, and Borealis.Source2 is upstream's without its readers (RemovedUpstreamPaths names the files that were only readers). Matched by the formats' magic numbers and the readers' type and member names in code.",
+			"message": "compiled Source 2 reader: {match}",
+			"regex": [
+				"\\b0x4B563302\\b", "\\b0x55AA1234\\b", "\\b0xFFEEDD00\\b",
+				"\"vcs2\"", "\\bVfxDictionary\\b", "\\bZstdDictionary\\b",
+				"\\b(?:class|struct|record)\\s+(?:Kv3|ResourceFile|VpkFile|EntityLump|TextureHeader|SoundResource)\\b",
+				"\\b(?:TryReadPrefix|TryReadPrefixPooled|ReadCompiledPrefix)\\b",
+				"\\b(?:ShaderExpressionContext|CVfxStackMachineBuilder|LoadDynamicCombo)\\b"
+			],
+			"exclude": [
+				// A guard test that names the removed readers to check Borealis.Source2 has none of them
+				"engine/Tests/Frtbox.Test.Resources/CompiledContentTests.cs",
+				// The audio backend's own sound resource, made from source audio, named for the native interface it fills
+				"engine/Frtbox.Backend/Audio/SfxTable.cs",
+				// The list names vfx's dictionary by its path to keep it out of every merge
+				"engine/Tools/SboxBuild/RemovedUpstreamPaths.cs",
+				// Upstream tests that call the readers, kept as upstream wrote them: neither file is compiled here (engine/Directory.Build.targets removes them)
+				"engine/Tests/Borealis.Vulkan.Test/{ContentFilesTests,SurfaceTests}.cs"
+			],
+			"scopes": [ { "include": [ "*.cs", "*.cpp", "*.h", "*.py" ], "contexts": [ "code", "string" ] } ]
+		},
+
+		{
+			"id": "copyright.unlicensed",
+			"kind": "copyright-review",
+			"explanation": "Proprietary-looking wording in a file's header (\"All rights reserved\" in its variants, \"confidential and proprietary\", \"proprietary rights\", \"strictly prohibited\", \"express license agreement\", \"EULA\", \"evaluation license\") asks for a review. The file passes only when an entry in this rule's reviewed list records the open license a person found its header to be under: path (a rooted path or glob with literal folders), license (an SPDX id on openLicenses) and evidence (what was seen). The verdict never comes from reading the header; the hint in a finding's message is only a hint. An entry with a license that is not open is itself a finding, and one that covers no triggered file is an audit.unused-pattern error. Lines where Facepunch is the only holder are covered by the repo's MIT LICENSE.md and are no trigger; lines copyright.valve reports are not repeated.",
+			"message": "{match} with no reviewed license verdict{hint}: check the header and, if it is under an open license, add an entry to this rule's reviewed list in rules.json (path, SPDX license, evidence); otherwise replace the file",
+			"regex": [
+				"all\\s+rights\\s+(?:are\\s+)?reserved",
+				"confidential\\s+and\\s+proprietary",
+				"proprietary\\s+rights",
+				"strictly\\s+prohibited",
+				"express\\s+(?:written\\s+)?licen[cs]e\\s+agreement",
+				"\\beula\\b",
+				"evaluation\\s+licen[cs]e"
+			],
+			"headerLines": 80,
+			"skipIfFlaggedBy": [ "copyright.valve" ],
+			"skipLineIf": [ "^[\\s/*#;!<=\\-]*copyright\\s*(?:\\(c\\)|©)?\\s*(?:\\d{4}(?:\\s*-\\s*\\d{4})?,?\\s*)?facepunch(?:\\s+studios)?(?:\\s+(?:ltd|limited))?\\.?(?:\\s*,?\\s*all\\s+rights\\s+reserved\\.?)?[\\s=*/\\->]*$" ],
+			// Only for the finding's message.
+			"licenseHints": {
+				"SPDX-License-Identifier\\s*:\\s*(?<spdx>[A-Za-z0-9.+\\-]+(?:\\s+(?:AND|OR|WITH)\\s+[A-Za-z0-9.+\\-]+)*)": "",
+				"\\bpermission\\s+is\\s+hereby\\s+granted,\\s+free\\s+of\\s+charge": "MIT",
+				"\\blicensed\\s+under\\s+the\\s+mit\\s+license": "MIT",
+				"\\bredistribution\\s+and\\s+use\\s+in\\s+source\\s+and\\s+binary\\s+forms": "BSD",
+				"\\bapache\\s+license,?\\s+version\\s+2\\.0|apache\\.org/licenses/LICENSE-2\\.0": "Apache-2.0",
+				"\\bmozilla\\s+public\\s+license": "MPL-2.0",
+				"\\bgnu\\s+lesser\\s+general\\s+public\\s+license": "LGPL",
+				"\\bboost\\s+software\\s+license": "BSL-1.0"
+			},
+			// Each verdict was checked against the header and the upstream project's license file.
+			"reviewed": [
+				{ "path": "engine/ThirdParty/Topten.RichTextKit/{CaretInfo,CaretPosition,FontMapper,FontRun,FontRunKind,FontVariant,HitTestResult,IStyle,StrikeThroughStyle,Style,StyleRun,StyledText,TextAlignment,TextBlock,TextDirection,TextEffect,TextLine,TextOverflow,TextRange,UnderlineStyle}.cs", "license": "Apache-2.0", "evidence": "lines 1-14: RichTextKit's notice 'Copyright © 2019-2020 Topten Software. All Rights Reserved. Licensed under the Apache License, Version 2.0', the text of upstream's license.txt (github.com/toptensoftware/RichTextKit)" },
+				{ "path": "engine/ThirdParty/Topten.RichTextKit/BidiAlgorithm/{Bidi,BidiData,BidiRun}.cs", "license": "Apache-2.0", "evidence": "lines 1-14: the same RichTextKit Apache-2.0 notice" },
+				{ "path": "engine/ThirdParty/Topten.RichTextKit/FontFallback/FontFallback.cs", "license": "Apache-2.0", "evidence": "lines 1-14: the same RichTextKit Apache-2.0 notice" },
+				{ "path": "engine/ThirdParty/Topten.RichTextKit/LineBreakAlgorithm/{LineBreak,LineBreakPairTable,LineBreaker,WordBoundaryAlgorithm}.cs", "license": "Apache-2.0", "evidence": "lines 1-14: the same RichTextKit Apache-2.0 notice, then 'Ported from: https://github.com/foliojs/linebreak'" },
+				{ "path": "engine/ThirdParty/Topten.RichTextKit/TextShaping/TextShaper.cs", "license": "Apache-2.0", "evidence": "lines 1-14: the same RichTextKit Apache-2.0 notice" },
+				{ "path": "engine/ThirdParty/Topten.RichTextKit/Unicode/{Directionality,GraphemeClusterClass,LineBreakClass,PairedBracketType,UnicodeClasses,UnicodeTrie,UnicodeTrieBuilder,WordBoundaryClass}.cs", "license": "Apache-2.0", "evidence": "lines 1-14: the same RichTextKit Apache-2.0 notice" },
+				{ "path": "engine/ThirdParty/Topten.RichTextKit/Utils/{ArrayEnumerator,BiDictionary,BinaryReaderExtensions,BinarySearchExtension,Buffer,MappedSlice,ObjectPool,Slice,Utf32Buffer,Utf32Utils}.cs", "license": "Apache-2.0", "evidence": "lines 1-14: the same RichTextKit Apache-2.0 notice" },
+				{ "path": "engine/Sandbox.System/Html/{Document,Node,NodeType,ParseError,ParseErrorCode,TextNode}.cs", "license": "MIT", "evidence": "lines 1-6: Html Agility Pack header 'License: https://github.com/zzzprojects/html-agility-pack/blob/master/LICENSE', which is the MIT License" },
+				{ "path": "engine/Sandbox.Tools/MapEditor/Import/ConvexDecomposition/ConvexDecomposition.cs", "license": "BSD-3-Clause", "evidence": "lines 1-15: V-HACD's three-clause BSD notice (Copyright (c) 2011 Khaled Mamou), as in upstream's LICENSE and dependency_index.json's VHACD entry" },
+				{ "path": "game/core/shaders/passes/frame/ffx/{ffx_a,ffx_fsr1}.h", "license": "MIT", "evidence": "lines 1-29: AMD FSR1 v1.0.2's 'Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.' followed by the MIT permission notice, byte for byte the files of github.com/GPUOpen-Effects/FidelityFX-FSR (license.txt: MIT)" }
+			],
+			"exclude": [ "game/thirdpartylegalnotices/**", "LICENSE.md" ]
+		},
+		{
+			"id": "art.facepunch-reference",
+			"kind": "art-reference",
+			"explanation": "Code, scenes and prefabs that reference Facepunch art (citizen models and clothing, the content addon's models, materials and weapons), which the repo no longer carries, so the references are broken; point them at our placeholders. A reference in a folder our own assets share counts only when it does not resolve to one of our tracked files. A reference the engine's redirect table (assetRedirects) serves with a placeholder of ours is satisfied, and so is a folder it serves paths in (of the type a built path ends with: $\"models/citizen_clothes/{name}.clothing\" is not served); .clothing, .sound and other JSON resources are never redirected, so references to them still count. Satisfied means the table's contract (engine/Frtbox.Assets/Redirects/AssetRedirectTable.cs): the resource importer does not call AssetRedirectTable.Resolve yet, so until it does these references still load nothing.",
+			"message": "reference to Facepunch art: {match}",
+			"ignoreCase": true,
+			"prefixes": [
+				"models/citizen*", "models/sbox", "models/player", "models/first_person", "materials/sbox", "decals/graffiti", "textures/detail",
+				"weapons/1911", "weapons/ammo", "weapons/m700", "weapons/magnum", "weapons/shared",
+				"models/avatareditorscene.vmdl", "shaders/citizen_eye.shader", "maps/citizen_addon_map.vmap"
+			],
+			// A reference under a shared prefix that resolves nowhere counts, except to these source formats (art.untracked-source covers them).
+			"sourceExtensions": [ ".png", ".tga", ".jpg", ".jpeg", ".psd", ".tif", ".tiff", ".exr", ".hdr", ".bmp", ".fbx", ".obj", ".dmx", ".smd", ".wav", ".mp3", ".ogg", ".flac" ],
+			"aliases": { ".vsnd": [ ".wav", ".mp3", ".ogg", ".flac" ] },
+			"sharedPrefixes": [
+				"materials/default", "sounds/sbox",
+				"weapons/camera", "weapons/crowbar", "weapons/grenade", "weapons/m4a1", "weapons/mp5", "weapons/physgun", "weapons/rpg", "weapons/shotgun", "weapons/toolgun", "weapons/usp"
+			],
+			// The redirect table names the Facepunch paths on purpose.
+			"exclude": [
+				"game/thirdpartylegalnotices/**", "game/core/asset_redirects.json",
+				// The material compiler's fallback inputs, materials/default/default_<ending>.tga: game/core carries them
+				"engine/Borealis.Slang/Materials/MaterialCompile.cs",
+				// The citizen's and the human's graphs by name only: placeholders built in code answer them, and no Facepunch art is loaded
+				"engine/Frtbox.Backend.Animation/Citizen/CitizenGraph.cs", "engine/Frtbox.Backend.Animation/Citizen/HumanGraph.cs",
+				// The dresser's default underwear, added only when a project carries Facepunch's .clothing at that path: here it resolves to nothing and
+				// the dresser adds none (clothing models draw nothing anyway, see the redirect table), as in s&box without the citizen content
+				"engine/Sandbox.Engine/Scene/Components/Game/Dresser.Clothing.cs",
+				// Upstream tests that load Facepunch's human graph or skeleton, its body clothing, or the citizen addon's crate as test inputs: not shipped (the human graph's path is answered by
+				// HumanGraph), and where they fail for want of that art the expected-failure lists (engine/Tests/ExpectedFailures) judge them; the content-build
+				// suite doesn't run
+				"engine/Tests/Sandbox.Test.Integration/MovieMaker/Recording.cs", "engine/Tests/Sandbox.Test.Integration/Scene/Components/{ClothingBodyTests,SkinnedModelRendererTests}.cs", "engine/Tests/Sandbox.Test.Integration/Weapon/{NpcWeaponTests,WeaponHolderTests,WeaponWithoutHolderTests}.cs",
+				"engine/Tests/Sandbox.Test.Engine/ContentBuild/ContentBuildScenarios.cs",
+				// Upstream tests that name Facepunch's art without loading it: a shader's path asked whether it reads lightmaps, and generated textures tried only where the content has them
+				"engine/Tests/Borealis.Vulkan.Test/{BakedLightmapTests,SurfaceTests}.cs"
+			]
+		},
+		{
+			"id": "art.untracked-source",
+			"kind": "descriptor-sources",
+			"severity": "warning",
+			"explanation": "Asset descriptors (.vmat, .vtex, .vmdl, .sound) whose source images, meshes or audio are not tracked, so neither their provenance nor their license can be checked. Resolved against tracked files under any asset root (Assets/ folders and game/core) and next to the descriptor; .vsnd counts as its audio source, and a mesh named .dmx or .fbx counts as found when an .obj of the same name is tracked, which the importer loads in its place (ModelSource.MeshImports).",
+			"message": "references untracked source {match}",
+			"perFile": true,
+			"ignoreCase": true,
+			"sourceExtensions": [ ".png", ".tga", ".jpg", ".jpeg", ".psd", ".tif", ".tiff", ".exr", ".hdr", ".bmp", ".fbx", ".obj", ".dmx", ".smd", ".wav", ".mp3", ".ogg", ".flac" ],
+			"aliases": { ".vsnd": [ ".wav", ".mp3", ".ogg", ".flac" ], ".dmx": [ ".dmx", ".obj" ], ".fbx": [ ".fbx", ".obj" ] },
+			"scopes": [ { "include": [ "*.vmat", "*.vtex", "*.vmdl", "*.sound" ] } ]
+		},
+		{
+			"id": "art.facepunch-package",
+			"kind": "content",
+			"explanation": "Facepunch cloud package idents (facepunch.flatgrass, facepunch.sandbox, ...) in code and config: a default that launches, mounts or downloads one is dead configuration, since nothing can fetch it. Not counted: comments and documents; test projects and their data (listed by path in exclude), whose idents are data run against the offline services; and the namespace argument of Backend.Storage calls, which only names a folder of the local service store.",
+			"message": "Facepunch cloud package {match}",
+			"regex": [ "(?<![\\w.@/\\-])(?<!\\bBackend\\s*\\.\\s*Storage\\s*\\.\\s*\\w+\\s*\\([^,;\\n]*,\\s*\")facepunch\\.(?!(?:com|net|org|io|gg)\\b)[a-z0-9_]+(?:#[0-9]+)?(?![\\w(])" ],
+			"exclude": [ "game/thirdpartylegalnotices/**", "engine/Tests/**", "engine/Sandbox.Compiling.Test/**", "engine/Tools/FrtboxAudit/Tests/**", "game/unittest/**", "game/editor/*/UnitTests/**" ]
+		},
+		{
+			"id": "dependency.nuget",
+			"kind": "nuget",
+			"explanation": "NuGet packages without an open license. Verdicts record the license metadata found on nuget.org; an unreviewed Facepunch.* package is a violation until a verdict is added here.",
+			"scopes": [ { "include": [ "*.csproj", "*.props", "*.targets" ], "contexts": [ "code" ] } ],
+			"packages": [
+				{
+					"id": "Facepunch.ActionGraphs",
+					"verdict": "deny",
+					"license": "none declared",
+					"note": "nuget.org 1.9.27 declares no license expression, file or URL (copyright \u00a9 2023 Facepunch Studios Limited) and dependency_index.json lists it as Proprietary; drop it and leave ActionGraph parts inert."
+				},
+				{
+					"id": "Facepunch.AssemblySchema",
+					"verdict": "deny",
+					"license": "none declared",
+					"note": "nuget.org 1.0.11 to 1.0.13 declare no license expression, file or URL and no public repository URL; without a grant it is all rights reserved."
+				},
+				{
+					"id": "Facepunch.Breen",
+					"verdict": "allow",
+					"license": "MIT",
+					"versions": [ "1.0.9" ],
+					"note": "Facepunch's C#-like scripting language (.csx scripts, Sandbox.ScriptSystem). nuget.org 1.0.9 declares the license expression MIT and the package ships an MIT LICENSE file (Copyright (c) 2026 Garry Newman), so it may be shipped, changed and redistributed with that notice (dependency_index.json lists it); it is binary-only: no project URL, a repository element with a commit and no URL, and no public repository. Each new version is reviewed again before it is allowed (versions), and build.allow pins its Breen.dll by hash."
+				},
+				{
+					"id": "Facepunch.*",
+					"verdict": "deny",
+					"license": "unreviewed",
+					"note": "Facepunch package with no recorded license review; look up its nuget.org license metadata and add a verdict to rules.json."
+				}
+			]
+		},
+		{
+			"id": "dependency.hintpath",
+			"kind": "content",
+			"explanation": "A HintPath to a prebuilt DLL links a binary of unknown provenance; reference a package or a project instead.",
+			"message": "prebuilt binary reference {match}",
+			"ignoreCase": true,
+			"regex": [ "<HintPath>\\s*[^<]*\\.(?:dll|exe|so|dylib)\\s*</HintPath>" ],
+			"scopes": [ { "include": [ "*.csproj", "*.props", "*.targets" ], "contexts": [ "code" ] } ]
+		},
+		{
+			"id": "dependency.native",
+			"kind": "content",
+			"explanation": "Code and build files that link a proprietary native SDK (Oculus LipSync, NVIDIA Aftermath): a P/Invoke declaration or library load naming it, an extern declaration of its API (GFSDK_Aftermath_*, ovrLipSync_*), a string that is its library's name or names its library file (a const passed to DllImport, a copy step in a project), or a C/C++ #include of its headers. The SDK's name alone is no finding: a generated binding (engine/Definitions, whose plain include line names a header for native glue we do not build) is filled by our backend, so a binding with an inert implementation links nothing.",
+			"message": "links {match}",
+			"ignoreCase": true,
+			"perFile": true,
+			"regex": [
+				"\\[\\s*(?:DllImport|LibraryImport)\\s*\\(\\s*@?\"[^\"\\n]*(?:ovr_?lip_?sync|aftermath)",
+				"\\b(?:NativeLibrary\\s*\\.\\s*(?:Try)?Load|LoadLibrary(?:Ex)?[AW]?|dlopen)\\s*\\([^;\\n]*(?:ovr_?lip_?sync|aftermath)",
+				"(?<![\\w.\\-])(?:lib)?(?:ovr_?lip_?sync|gfsdk_aftermath)[\\w.\\-]*\\.(?:dll|so|dylib|lib)\\b",
+				"(?<=[\"'])(?:lib)?(?:ovr_?lip_?sync|gfsdk_aftermath)[\\w.\\-]*(?=[\"'])",
+				"\\bextern\\b[^;{\\n]*\\b(?:GFSDK_Aftermath_|ovrLipSync_)\\w*\\s*\\(",
+				"^[ \\t]*#[ \\t]*include[ \\t]*[<\"][^>\"\\n]*(?:ovr_?lip_?sync|gfsdk_aftermath)"
+			],
+			"exclude": [ "game/thirdpartylegalnotices/**", "*.gitignore" ]
+		},
+		{
+			"id": "service.host",
+			"kind": "content",
+			"explanation": "Live dependencies on Facepunch's online services (sbox.game backend and CDN, asset.party, facepunch.com, Facepunch's Azure storage) in code and config. Mentions in comments and documents are not counted, nor are test projects and their data (listed by path in exclude), which run against the offline services and name these hosts as data. Documentation links (sbox.game/dev, docs.facepunch.com) are service.doc-link.",
+			"message": "Facepunch online service {match}",
+			"ignoreCase": true,
+			"regex": [ "(?<![\\w.\\-])(?!docs\\.facepunch\\.com)(?:[a-z0-9\\-]+\\.)*(?:sbox\\.game|asset\\.party|facepunch\\.com|facepunchstudios\\.com|facepunchuploads\\.blob\\.core\\.windows\\.net)\\b(?!/dev(?:/doc\\b|/?(?=[\"'\\s)<]|$)))" ],
+			"exclude": [ "game/thirdpartylegalnotices/**", "engine/Tests/**", "engine/Sandbox.Compiling.Test/**", "engine/Tools/FrtboxAudit/Tests/**", "game/unittest/**", "game/editor/*/UnitTests/**",
+				// Inbound strings compared with the hosts, nothing sent: a launch's web referrer is dropped when it is Facepunch's own site (Api.Activity.NormalizeWebReferrer),
+				// and a pasted package page URL is cut down to its org/package ident (Package.TryParseIdentParts), which no package site answers here
+				"engine/Sandbox.Engine/Services/Api/Api.Activity.Loading.cs", "engine/Sandbox.Engine/Services/Packages/Package.Static.cs" ]
+		},
+		{
+			"id": "service.secret",
+			"kind": "content",
+			"explanation": "Hard-coded credentials for Facepunch's accounts: Sentry DSNs, Azure SAS tokens, Discord or Slack webhooks. Counted everywhere, comments included; evidence is redacted.",
+			"message": "hard-coded credential {match}",
+			"ignoreCase": true,
+			"redact": true,
+			"regex": [
+				"https?://[0-9a-f]{32}(?::[0-9a-f]{32})?@[a-z0-9.\\-]+/[0-9]+",
+				"[?&]sig=[a-z0-9%+/=]{20,}",
+				"discord(?:app)?\\.com/api/webhooks/[0-9]+/[a-z0-9_\\-]+",
+				"hooks\\.slack\\.com/services/[a-z0-9/]+"
+			],
+			"scopes": [ { "contexts": [ "code", "string", "comment", "doc" ] } ]
+		},
+		{
+			"id": "service.doc-link",
+			"kind": "content",
+			"explanation": "Links in code to Facepunch's online documentation (sbox.game/dev/doc, the bare sbox.game/dev/ landing page, docs.facepunch.com: help URLs, docs buttons, analyzer help links, a launcher's resource link). Not a runtime dependency, but they send our users to s&box's site as if it were ours. There is exactly one, the editor's Help menu entry labelled as upstream's (branding.text names its label). Anything else on sbox.game, other /dev/ paths and its API included, is service.host.",
+			"message": "link to Facepunch docs {match}",
+			"ignoreCase": true,
+			"regex": [ "(?<![\\w.\\-])(?:sbox\\.game/dev(?:/doc\\b|/?(?=[\"'\\s)<]|$))|docs\\.facepunch\\.com)" ],
+			"exclude": [ "game/thirdpartylegalnotices/**",
+				// The one documentation link: Help > Documentation (upstream s&box)
+				"engine/Sandbox.Tools/Editor/EditorMainWindow.cs",
+				// The issue chooser's link on GitHub, for people filing an issue about the API we share with s&box: not part of the product
+				".github/ISSUE_TEMPLATE/config.yml" ]
+		},
+		{
+			"id": "branding.text",
+			"kind": "content",
+			"explanation": "User-visible text (C# string literals, shader descriptions, Razor markup, JSON such as localization and the legal-notice index) that names s&box or Facepunch. Identifiers like Sandbox.*, Facepunch.* namespaces, github.com/Facepunch/... slugs, .sbproj and .sbox are not matched; tests are not user-visible. One or two ampersands count, plain or as an HTML entity, since Qt menu labels spell a literal one \"&&\". So does the \"s&\" monogram, s&box's logo: a whole string or element text of an s and one or two ampersands. Two wordings name them on purpose and pass, exactly as written: the one link to s&box's documentation (the editor's Help menu), whose whole label (the string or element text, nothing before or after) is \"Documentation (upstream s&box)\", and the credit \"based on s&box by Facepunch\". The string literal \"s&box.slnx\", the old engine solution file that the build deletes, is a file name, alone or at the end of a path (the upstream test step names \"../game/s&box.slnx\").",
+			"message": "branding {match}",
+			"regex": [ "(?<![\"/](?=s&box\\.slnx\"))(?i:s(?:&(?:amp;|#0*38;|#x0*26;)?){1,2}box)(?<!(?i:based on s(?:&(?:amp;|#0*38;|#x0*26;)?){1,2}box)(?= by Facepunch\\b))(?!(?<=(?:^|[\"'>])Documentation \\(upstream s(?:&(?:amp;|#0*38;|#x0*26;)?){1,2}box)\\)(?=[\"'<]|$))|(?<![/\\w])(?<!(?i:based on s(?:&(?:amp;|#0*38;|#x0*26;)?){1,2}box by ))Facepunch\\b(?![./\\w])|(?<=[\"'>])(?i:s)(?:&(?:amp;|#0*38;|#x0*26;)?){1,2}(?=[\"'<])" ],
+			// Test code is not user-visible. Listed folder by folder: shipped folders such as PanelGallery/UiTests have test-like names.
+			"exclude": [ "engine/Tests/**", "engine/Sandbox.Compiling.Test/**", "engine/Tools/FrtboxAudit/Tests/**", "game/unittest/**", "game/editor/*/UnitTests/**", "game/thirdpartylegalnotices/licenses/**", "game/core/asset_redirects.json" ],
+			"scopes": [
+				{ "include": [ "*.cs", "*.shader" ], "contexts": [ "string" ] },
+				// Legal attribution names the copyright holder and is not branding; the rest of these files is still read.
+				{ "include": [ "game/thirdpartylegalnotices/asset_provenance.json", "game/thirdpartylegalnotices/dependency_index.json" ], "contexts": [ "code", "string" ], "skipKeys": [ "Author", "Copyright" ] },
+				{ "include": [ "*.razor", "*.json", "*.sbproj" ], "contexts": [ "code", "string" ] }
+			]
+		},
+		{
+			"id": "branding.project",
+			"kind": "content",
+			"explanation": "Project metadata that brands executables and assemblies as s&box or Facepunch (assembly names, package ids, company, icons). Sandbox.* assembly names stay, and so does the assembly name Facepunch.ActionGraphs, which our stand-in for Facepunch's package keeps so code that references it compiles.",
+			"message": "branded project metadata",
+			"ignoreCase": true,
+			"regex": [ "<(AssemblyName|PackageId|Product|Company|Authors|Title|ApplicationIcon)>\\s*(?!Facepunch\\.ActionGraphs\\s*</AssemblyName>)(?:s&(?:amp;)?box|sbox|facepunch)[^<]*</\\1>" ],
+			"scopes": [ { "include": [ "*.csproj", "*.props", "*.targets" ], "contexts": [ "code" ] } ]
+		},
+		{
+			"id": "platform.editor-ui",
+			"kind": "content",
+			"explanation": "Editor, launcher and tool UI that offers the s&box platform: a menu option, button, page, tab, splash step, title, tooltip, label or icon (as the call or attribute that shows it, with its literal) about publishing, uploading, the cloud asset library, the Workshop, organisations, streaming, achievements, leaderboards, signing in, or mounting other installed games' content (read as 'mounts', 'mounting' and 'mount a game': 'mount' alone is also the file system's word). f&rtbox has no platform (README.md), so such UI can only fail or do nothing; remove it or don't register it. The project's own Organization Ident (part of its ident in .sbproj) is not the platform. Game-facing engine API (Steam lobbies, Networking, the server list) is not editor UI and is not read.",
+			"message": "platform UI {match}",
+			"ignoreCase": true,
+			"regex": [ "(?<!\\w)(?:AddOption|AddMenu|AddButton|AddToggleButton|AddPage|AddSectionHeader|AddTab|SetMessage|Step|Icon|StatusTip|WindowTitle|PlaceholderText|Label(?:\\.\\w+)?|Button(?:\\.\\w+)?|Checkbox|InformationBox|WarningBox|LinkItem|NavItem|Description|Copy|DisplayDialog|AskConfirm|\\w*(?:Tooltip|ToolTip|Text|Title|Message|Label|Description|Prompt|Hint))\\s*(?:=>|=|\\()\\s*(?:new\\s+[\\w.]*\\s*\\(\\s*)?\\$*@?\"(?!\"\")[^\"\\n]*?\\b(?:publish\\w*|cloud(?!_circle|_queue|y\\b)\\w*|workshop|upload\\w*|organi[sz]ation(?! ident)\\w*|mounts|mounting|mount (?:a |the |other )?games?|twitch|streamer\\w*|achievements?|leaderboards?|sign(?:ed)?[ -]in|log(?:ged)?[ -]in|offline|marketplace|play ?fund)\\b", "(?<!\\w)(?:AddOption|AddMenu|AddButton|AddToggleButton|AddPage|AddSectionHeader|AddTab|SetMessage|Step|Icon|StatusTip|WindowTitle|PlaceholderText|Label(?:\\.\\w+)?|Button(?:\\.\\w+)?|Checkbox|InformationBox|WarningBox|LinkItem|NavItem|Description|Copy|DisplayDialog|AskConfirm|\\w*(?:Tooltip|ToolTip|Text|Title|Message|Label|Description|Prompt|Hint))\\s*(?:=>|=|\\()\\s*(?:new\\s+[\\w.]*\\s*\\(\\s*)?\\$*\"\"\"(?:(?!\"\"\")[\\s\\S])*?\\b(?:publish\\w*|cloud(?!_circle|_queue|y\\b)\\w*|workshop|upload\\w*|organi[sz]ation(?! ident)\\w*|mounts|mounting|mount (?:a |the |other )?games?|twitch|streamer\\w*|achievements?|leaderboards?|sign(?:ed)?[ -]in|log(?:ged)?[ -]in|offline|marketplace|play ?fund)\\b" ],
+			"scopes": [ { "include": [ "engine/Sandbox.Tools/**", "game/addons/tools/**", "game/editor/**", "engine/Launcher/**" ], "contexts": [ "code" ] } ],
+			"exclude": [ "game/editor/*/UnitTests/**" ]
+		},
+		{
+			"id": "platform.asset-name",
+			"kind": "path",
+			"explanation": "An asset under game/core or the addons whose file name names the s&box platform (publishing, uploading, the Workshop, organisations, streaming, achievements, leaderboards, the marketplace, Play Fund): the editor and games load such files by name (a sound the export wizard plays, an icon a tool draws), so the platform word reaches what they show and log, as platform.editor-ui reads it in strings. Rename the asset and its references. Code files are read by the content rules instead; 'cloud' is not read, as skies and particles name clouds. Exceptions are names a project can reference, each with its reason.",
+			"message": "platform word in an asset name ({match})",
+			"patterns": [ "game/{core,addons}/**/*{publish,upload,workshop,organization,organisation,streamer,twitch,achievement,leaderboard,marketplace,playfund,play_fund}*" ],
+			"exclude": [ "**/*.{cs,razor,scss,csproj,sbproj}", "game/addons/*/Code/**",
+				// A workshop as a room: the workshop skybox and environment, which scenes and maps name as their sky
+				"game/core/materials/skybox/skybox_workshop*", "game/core/maps/prefabs/environments/environment_workshop.vmap.meta",
+				// Hammer's logic_achievement entity's editor sprite: entity definitions and maps name it by path
+				"game/core/materials/editor/logic_achievement*" ]
+		},
+		{
+			"id": "platform.property-summary",
+			"kind": "content",
+			"explanation": "The XML summary of a property in the editor's and tools' code (Sandbox.Tools, the tools addon, the editor addons) that names the s&box platform (the platform.editor-ui words) or s&box, Facepunch or sbox.game: Sandbox.Generator turns a property's summary into its [Description], which a control sheet shows as the row's tooltip, so it is user-visible text, read here as branding.text and platform.editor-ui read strings. Exceptions are files whose properties no control sheet shows (asset system, file system, picker options, MCP tool results, the inert publishing plumbing), each named with its reason.",
+			"message": "property summary {match}",
+			"ignoreCase": true,
+			"regex": [
+				"(?m)(?<=^[ \\t]*)///[^\\n]*?\\b(?:publish\\w*|cloud(?!_circle|_queue|y\\b)\\w*|workshop|upload\\w*|organi[sz]ation(?! ident)\\w*|twitch|streamer\\w*|achievements?|leaderboards?|sign(?:ed)?[ -]in|log(?:ged)?[ -]in|offline|marketplace|play ?fund|s(?:&(?:amp;|#0*38;|#x0*26;)?){1,2}box|facepunch|sbox\\.game)\\b[^\\n]*\\n(?:[ \\t]*///[^\\n]*\\n|[ \\t]*\\[[^\\n]*\\n)*[ \\t]*(?:(?:public|internal|protected|static|virtual|override|required|new)\\s+)+[^\\n(=;{]*\\{\\s*(?:get|set|init)\\b"
+			],
+			"scopes": [
+				{
+					"include": [
+						"engine/Sandbox.Tools/**/*.cs",
+						"game/addons/tools/**/*.cs",
+						"game/editor/**/*.cs"
+					],
+					"contexts": [
+						"comment"
+					]
+				}
+			],
+			"exclude": [ "game/editor/*/UnitTests/**",
+				// Properties no control sheet shows: the asset system's and file system's own state, a drag's payload, the asset
+				// picker's options and its unused cloud and Workshop browsers, the library manager's bookkeeping,
+				// and the publishing plumbing an export keeps for its file manifest (ProjectPublisher)
+				"engine/Sandbox.Tools/Assets/Asset.cs", "engine/Sandbox.Tools/Assets/Asset.Publishing.cs", "engine/Sandbox.Tools/FileSystem.cs",
+				"engine/Sandbox.Tools/GameData/GameData.cs", "engine/Sandbox.Tools/Qt/Drag.Assets.cs", "engine/Sandbox.Tools/Editor/LibrarySystem/LibrarySystem.cs",
+				"engine/Sandbox.Tools/Utility/ProjectPublisher/PackageManifest.cs",
+				"engine/Sandbox.Tools/Utility/ProjectPublisher/ProjectPublisher.Workshop.cs", "game/addons/tools/Code/Editor/AssetPicker/AssetPicker.cs",
+				"game/addons/tools/Code/Editor/AssetPicker/GenericPicker.cs", "game/addons/tools/Code/Editor/CloudBrowser/CloudLocations.cs",
+				// The editor's MCP results: upstream's example of a compiler's name is a package ident
+				"game/addons/tools/Code/Mcp/EditorTools.cs" ]
+		},
+		{
+			"id": "license.restricted-notice",
+			"kind": "content",
+			"explanation": "Notices and comments saying that some content is not under the repo's open license or may not be redistributed (the sandbox addon's Envato audio, for example). Whatever they cover must be removed or replaced. Third-party license texts are index rules' business.",
+			"message": "restricted-license notice: {match}",
+			"ignoreCase": true,
+			"perFile": true,
+			"regex": [
+				"not\\s+covered\\s+by\\s+the\\s+(?:MIT|open[\\w\\- ]{0,20})\\s+licen[sc]e",
+				"(?:may|must|shall)\\s+not\\s+be[\\s:\\-]*(?:re-?distributed|redistributable)",
+				"(?:may|must|shall)\\s+not\\s+re-?distribute",
+				"licensed\\s+exclusively\\s+to",
+				"not\\s+for\\s+(?:re-?)?distribution"
+			],
+			// LICENSE.md only points third-party components at game/thirdpartylegalnotices, which the index rules check.
+			"exclude": [ "game/thirdpartylegalnotices/**", "LICENSE.md" ],
+			"scopes": [ { "contexts": [ "doc", "comment" ] } ]
+		},
+		{
+			"id": "index.license",
+			"kind": "index-license",
+			"explanation": "Every component in dependency_index.json must have an open license (or be the Steamworks SDK)."
+		},
+		{
+			"id": "index.notice",
+			"kind": "index-notice",
+			"explanation": "Every component in dependency_index.json needs its license text in game/thirdpartylegalnotices/licenses/<name lowercased, spaces as dashes> (or the file its LicenseFile field names)."
+		},
+		{
+			"id": "index.ships",
+			"kind": "index-ships",
+			"explanation": "Every Ships glob in dependency_index.json names something an export can hold, or the component's notice stops shipping without anyone seeing it (an export carries a notice when it holds a path the component's Ships names): one over the game folder's content (core/...) matches a tracked file under game/, and one over binaries (bin/...) names, by its file name, an assembly one of our projects builds or a binary build.allow lists. Fix the glob to where the file is now, or drop it when the file is gone."
+		},
+		{
+			"id": "audit.unused-pattern",
+			"kind": "unused-pattern",
+			"explanation": "A selector in this file matches no tracked file, usually a typo. An unused scope include or art root is an error, since it switches a rule off for the files it meant; an unused exclude or contentExclude is a warning. Detection patterns are not checked, since matching nothing is their goal."
+		},
+
+		{
+			"id": "build.denied-binary",
+			"kind": "build-denied",
+			"explanation": "Known closed binaries: Source 2 engine modules, Oculus LipSync, NVIDIA Aftermath, proprietary Facepunch packages, anything whose version resource names Valve. A deny entry's except list spares the outputs of one of our own projects that keep a denied name (our ActionGraphs stand-in): named after the project's assembly, with that assembly's version resource giving the exact CompanyName and ProductName the project sets."
+		},
+		{
+			"id": "build.unlisted-binary",
+			"kind": "build-unlisted",
+			"explanation": "Every native binary and managed assembly in a build must be on the allowlist in rules.json (build.allow): an open component, one of our projects, the .NET runtime, Steamworks, or an exported game's executable (our launcher's apphost under the game's name)."
+		},
+		{
+			"id": "build.component-license",
+			"kind": "build-component",
+			"explanation": "An allowlisted binary maps to a component that dependency_index.json does not list, or lists with a license that is not open."
+		},
+		{
+			"id": "build.hash-mismatch",
+			"kind": "build-hash",
+			"explanation": "An allowlist entry pins SHA-256 hashes and this file has none of them."
+		},
+		{
+			"id": "build.compiled-asset",
+			"kind": "build-compiled",
+			"explanation": "Builds must not contain compiled Source 2 resources (*_c) or VPK packs.",
+			"message": "compiled asset matching {match}",
+			"patterns": [ "*.*_c", "*.vpk" ]
+		},
+		{
+			"id": "build.facepunch-art",
+			"kind": "build-art",
+			"explanation": "Builds must not contain Facepunch art (citizen models, clothing, the content addon).",
+			"message": "Facepunch art ({match})",
+			"patterns": [ "**/addons/citizen/**", "**/addons/content/**", "**/models/citizen/**", "**/models/citizen_*/**", "**/citizen_clothes/**", "*.clothing" ]
+		},
+		{
+			"id": "build.notice-missing",
+			"kind": "build-notice-missing",
+			"explanation": "An exported game carries the licence text of every third-party component it ships, in the folder this rule's pattern names: each component of game/thirdpartylegalnotices/dependency_index.json that an allowlisted binary in it belongs to, or whose Ships paths it has (code and art compiled into our own files, fonts, shaders). A build without that folder (the engine's own) isn't judged.",
+			"patterns": [ "bin/thirdpartylegalnotices/licenses" ]
+		},
+		{
+			"id": "build.notice-extra",
+			"kind": "build-notice-extra",
+			"explanation": "An exported game's licence notices name only components it ships (as build.notice-missing decides): a notice for one it doesn't carry claims a dependency the game hasn't got.",
+			"patterns": [ "bin/thirdpartylegalnotices/licenses" ]
+		},
+		{
+			"id": "build.opaque-container",
+			"kind": "build-opaque",
+			"explanation": "Containers whose contents the audit cannot check: archives other than zip, tar and gzip (7z, xz, rar, ...), encrypted or unreadable containers, .NET bundle markers that point nowhere, containers nested more than once, and entries past the audit's size bounds. Zip (also appended to or embedded in a file), tar (also inside gzip, or in an executable) and .NET single-file bundles are opened and their entries audited like files; entries show as container!/entry. In a PE or ELF file everything after the image is searched, so payloads that follow one another are all found."
+		}
+	],
+
+	"build": {
+		// Names that count as binaries even without a magic number the audit knows (every file's first bytes are checked as well).
+		"binaryPatterns": [ "*.{dll,exe,so,dylib,lib,a,sys,ocx,drv,node,pyd,pdb,wasm,zip,jar,nupkg,pck}", "*.so.*" ],
+
+		// Left out of a build's audit: the editor addon solution's development output (SboxBuild build-addons, an IDE): the addons
+		// compiled from their tracked source (one is hammer.dll, the Hammer addon, which shares a closed Source 2 module's name)
+		// and the unit-test SDK's packages. .vs/output is that solution's MSBuild output folder, which only an IDE and the addon
+		// unit tests read: the editor compiles the addons itself from source, and an export copies bin/ and the game's own files,
+		// never .vs. Each project's obj holds MSBuild's intermediates, which nothing reads after the build and no export copies
+		// (the export compiles the game's code itself). Each tool project's .sbox is the editor's own cache of what it compiled
+		// from that source (.sbox/bin, upstream's assembly cache, which only the next editor start reads). Only under addons/ and
+		// editor/, which an export doesn't have.
+		"devOutput": [ ".vs/output/**", "{addons,editor}/**/obj/**", "{addons,editor}/**/.sbox/**" ],
+
+		// Checked in order after Steamworks entries; the first match decides.
+		"deny": [
+			{
+				"reason": "closed Source 2 engine module (Valve, under the s&box EULA)",
+				"patterns": [ "{,lib}{engine2,tier0,vstdlib,toolframework2,filesystem_stdio,materialsystem2,rendersystemdx11,rendersystemvulkan,rendersystemempty,resourcesystem,scenesystem,schemasystem,soundsystem,inputsystem,networksystem,worldrenderer,animationsystem,meshsystem,particles,vphysics2,assetsystem,localize,panorama,panoramauiclient,imemanager,steamaudio,hammer,modeldoc_editor,animgraph_editor,vfx_vulkan,vfx_dx11,valve_avi,valve_wmf,tools,toolscene}{,.*}" ]
+			},
+			{ "reason": "Oculus LipSync (proprietary Oculus SDK license)", "patterns": [ "*ovrlipsync*" ] },
+			{ "reason": "NVIDIA Nsight Aftermath (proprietary NVIDIA license)", "patterns": [ "GFSDK_Aftermath*", "*aftermath*" ] },
+			{ "reason": "Facepunch's closed native libraries beside Borealis and its shader compiler, whose source isn't public: borealis_upscalers (FidelityFX and NVIDIA NGX behind it) and spirv_optimizer (their wrapper over SPIRV-Tools); neither is ever loaded (TemporalUpscaler, SpirvOptimizer)", "patterns": [ "{,lib}borealis_upscalers*", "{,lib}spirv_optimizer*" ] },
+			{ "reason": "proprietary Facepunch package (see dependency.nuget)", "patterns": [ "Facepunch.AssemblySchema*" ] },
+			{
+				"reason": "Facepunch's proprietary ActionGraphs package (see dependency.nuget)",
+				"patterns": [ "Facepunch.ActionGraphs*" ],
+				"except": [ { "project": "Frtbox.ActionGraphs", "company": "^f&rtbox$", "product": "^Frtbox\\.ActionGraphs$", "note": "the outputs (dll, pdb) of our inert stand-in engine/Frtbox.ActionGraphs, which keeps Facepunch's assembly name; its project sets this Company and Product" } ]
+			},
+			{ "reason": "version resource names Valve as the company", "company": "^\\s*Valve\\b" }
+		],
+
+		// First match wins. Kind "own" matches only names of our tracked projects, so it goes last.
+		// "company" narrows a broad name glob on PE files (Windows version resources); on other platforms only the name is checked.
+		"allow": [
+			// Exactly the Steamworks SDK 1.65 files engine/Frtbox.Backend.Steam/fetch_deps.py installs (hashes from its deps.json); any other Valve binary is denied by company or unlisted.
+			{ "kind": "steamworks", "patterns": [ "steam_api64.dll", "libsteam_api.so" ], "sha256": [ "e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d", "eb2dd015b84177cf4f4326fe578aab375fd8931bbbd719c7492420d9777007fe" ] },
+			{
+				"component": "dotnet",
+				"company": "^Microsoft",
+				"patterns": [
+					"System.dll", "System.*.dll", "mscorlib.dll", "netstandard.dll", "WindowsBase.dll", "Microsoft.CSharp.dll", "Microsoft.VisualBasic{,.*}.dll", "Microsoft.Win32.*.dll",
+					"Microsoft.Extensions.*.dll", "Microsoft.Diagnostics.*.dll", "Microsoft.Bcl.*.dll", "Microsoft.NETCore.*.dll", "Microsoft.CodeAnalysis{,.*}.dll", "mscordaccore_*.dll",
+					"{coreclr,clrjit,clrgc,clrgcexp,clretwrc,hostfxr,hostpolicy,mscordaccore,mscordbi,mscorrc,msquic,createdump,Microsoft.DiaSymReader.Native.*,System.*.Native}.{dll,exe}",
+					"lib{coreclr,coreclrtraceptprovider,clrjit,clrgc,clrgcexp,hostfxr,hostpolicy,mscordaccore,mscordbi,createdump,System.*}.{so,dylib}", "createdump"
+				]
+			},
+			{ "component": "SkiaSharp", "patterns": [ "SkiaSharp{,.*}.dll", "HarfBuzzSharp{,.*}.dll", "lib{SkiaSharp,HarfBuzzSharp}.{dll,pdb,so,dylib}" ] },
+			{ "component": "Svg.Skia", "patterns": [ "Svg.{Skia,Model}.dll", "ShimSkiaSharp.dll" ] },
+			{ "component": "SVG.NET", "patterns": [ "Svg.Custom.dll" ] },
+			{ "component": "ExCSS", "patterns": [ "ExCSS.dll" ] },
+			{ "component": "Fleck", "patterns": [ "Fleck.dll" ] },
+			{ "component": "LiteDB", "patterns": [ "LiteDB.dll" ] },
+			{ "component": "K4os.Compression.LZ4", "patterns": [ "K4os.Compression.LZ4{,.Streams}.dll" ] },
+			{ "component": "K4os.Hash.xxHash", "patterns": [ "K4os.Hash.xxHash.dll" ] },
+			// Before MonoMod.*: iced ships inside MonoMod under its own license.
+			{ "component": "iced", "patterns": [ "MonoMod.Iced.dll" ] },
+			{ "component": "MonoMod", "patterns": [ "MonoMod.*.dll" ] },
+			{ "component": "Azure SDK for dotnet", "patterns": [ "Azure.*.dll" ] },
+			{ "component": "Sentry", "patterns": [ "Sentry.dll" ] },
+			{ "component": "JetBrains.Annotations", "patterns": [ "JetBrains.Annotations.dll" ] },
+			{ "component": "Humanizer", "patterns": [ "Humanizer.dll" ] },
+			{ "component": "NLog", "patterns": [ "NLog.dll" ] },
+			{ "component": "Refit", "patterns": [ "Refit.dll" ] },
+			{ "component": "Zio", "patterns": [ "Zio.dll" ] },
+			{ "component": "protobuf-net", "patterns": [ "protobuf-net{,.Core}.dll" ] },
+			{ "component": "Mono.Cecil", "patterns": [ "Mono.Cecil{,.*}.dll" ] },
+			{ "component": "Vestris.ResourceLib", "patterns": [ "Vestris.ResourceLib.dll" ] },
+			{ "component": "Qt6", "patterns": [ "Qt6*.dll", "libQt6*.so*", "**/{platforms,imageformats,styles,iconengines,tls}/{,lib}q*.{dll,so}" ] },
+			// Qt-ADS names its Qt 6 build libqtadvanceddocking-qt6 (as engine/Native/qtglue installs it)
+			{ "component": "Qt Advanced Docking System", "patterns": [ "{,lib}qt{,5,6}advanceddocking{,d}{,-qt5,-qt6}.{dll,so,dylib}" ] },
+			// The llvm-mingw C++ runtime Qt and toolframework2 load on Windows, deployed beside them
+			{ "component": "LLVM C++ runtime", "patterns": [ "libc++.dll", "libunwind.dll" ] },
+			{ "component": "SDL3", "patterns": [ "SDL3.dll", "libSDL3.{so,so.0,dylib}" ] },
+			// The Linux server's app-local ICU (beside the .NET framework) and the ICU Qt 6's Linux libraries load
+			{ "component": "ICU", "patterns": [ "libicu{data,i18n,uc}.so*" ] },
+			// Native libraries engine/Tools/NativeDeps builds or fetches from their public sources
+			{ "component": "ufbx", "patterns": [ "{,lib}ufbx.{dll,so}" ] },
+			{ "component": "frtbox_assetlib", "patterns": [ "{,lib}frtbox_assetlib.{dll,so}" ] },
+			{ "component": "meshoptimizer", "patterns": [ "{,lib}meshopt.{dll,so}" ] },
+			{ "component": "SPIRV-Tools", "patterns": [ "{,lib}frtbox_spirvopt.{dll,so}" ] },
+			{ "component": "Box3D", "patterns": [ "{,lib}box3d.{dll,so}" ] },
+			{ "component": "Box2D", "patterns": [ "{,lib}box2d.{dll,so}" ] },
+			{ "component": "Slang", "patterns": [ "{,lib}slang{,-compiler,-glsl-module,-glslang,-llvm,-rt}.{dll,so}", "{,lib}gfx.{dll,so}" ] },
+			{ "component": "Mesa Lavapipe", "patterns": [ "vulkan_lvp.dll", "libvulkan_lvp.so" ] },
+			{ "component": "Concentus", "patterns": [ "Concentus.dll" ] },
+			{ "component": "NLayer", "patterns": [ "NLayer.dll" ] },
+			// Exactly lib/net10.0/Breen.dll of the reviewed Facepunch.Breen version (dependency.nuget's versions); a new version adds its hash
+			{ "component": "Facepunch.Breen", "company": "^Facepunch$", "patterns": [ "Breen.dll" ], "sha256": [ "f6770152274cc8a84bb317fa1869604473d2773a667a18b53c380b3d880b3b61" ] },
+			// Compatibility launchers under s&box's executable names (engine/Launcher/Forwarder): ours only with our version resource.
+			// FileVersionInfo reads it on Windows only, so elsewhere these names count as unlisted.
+			{ "kind": "forwarder", "company": "^f&rtbox contributors$", "product": "^f&rtbox$", "patterns": [ "sbox.exe", "sbox-dev.exe", "sbox-launcher.exe", "sbox-server.exe", "sbox-cli.exe" ] },
+			// Our Qt glue (engine/Native/qtglue) keeps the name of Valve's tool framework module, which tools.def loads: ours only
+			// with the version resource its version.rc sets, and then before build.deny, which names Valve's.
+			{ "kind": "forwarder", "company": "^f&rtbox contributors$", "product": "^f&rtbox$", "patterns": [ "toolframework2.dll" ] },
+			// An exported game's executable, named for the game: the standalone launcher's apphost (engine/Launcher/SboxStandalone, written by StandaloneExporter), which starts the launcher's assembly beside the engine's
+			{ "kind": "game", "launches": "bin/managed/frtbox-standalone.dll", "patterns": [ "*.exe" ] },
+			// An exported game's dedicated server: the same with the standalone server launcher (engine/Launcher/SboxStandaloneServer)
+			{ "kind": "game", "launches": "bin/managed/frtbox-standalone-server.dll", "patterns": [ "*.exe" ] },
+			// An exported game's compiled code (StandaloneExporter puts it in assets/.bin): the game's, not ours or anyone's closed binary, and only as a .NET assembly
+			{ "kind": "game-code", "patterns": [ "assets/.bin/*.dll" ] },
+			{ "kind": "own", "patterns": [ "*" ] }
+		]
+	}
+}

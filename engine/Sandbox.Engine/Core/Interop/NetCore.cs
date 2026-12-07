@@ -21,6 +21,9 @@
 	/// </summary>
 	internal static string GetExecutablePath( string baseName )
 	{
+		// f&rtbox: callers name upstream's executables; ours carry our name
+		if ( baseName == "sbox" || baseName.StartsWith( "sbox-", StringComparison.Ordinal ) ) baseName = "frtbox" + baseName["sbox".Length..];
+
 		var fileName = OperatingSystem.IsWindows() ? $"{baseName}.exe" : baseName;
 
 		return System.IO.Path.Combine( AppContext.BaseDirectory, fileName );

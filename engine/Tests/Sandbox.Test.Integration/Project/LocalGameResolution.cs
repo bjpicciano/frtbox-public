@@ -359,7 +359,8 @@ public class LocalGameResolutionTest
 			var mapFolder = Directory.CreateDirectory( Path.Combine( game.Root, "map" ) ).FullName;
 			File.WriteAllText( Path.Combine( mapFolder, "join-map-content.txt" ), "bundled asset" );
 			Directory.CreateDirectory( Path.Combine( mapFolder, "maps" ) );
-			File.Copy( Path.Combine( Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE" ), "core/maps/error.vpk" ), Path.Combine( mapFolder, "maps/error.vpk" ) );
+			// f&rtbox: a stand-in file where upstream copied core/maps/error.vpk, a compiled map that isn't shipped; nothing loads it
+			File.WriteAllText( Path.Combine( mapFolder, "maps/error.vpk" ), "map" );
 			using var installed = OpenWorkshopMap( mapFolder, mapId, "maps/error.vpk" );
 
 			var system = Networking.System = new NetworkSystem( "joining client", game.Dll.TypeLibrary );
@@ -425,7 +426,7 @@ public class LocalGameResolutionTest
 	[DataRow( "bundled-ident" )]
 	[DataRow( "workshop" )]
 	[DataRow( "game" )]
-	[DataRow( "workshop-vpk" )]
+	// f&rtbox: no "workshop-vpk", which loads core/maps/error.vpk, a compiled Hammer map: Hammer maps aren't supported
 	[DataRow( "workshop-missing-asset" )]
 	[DataRow( "workshop-no-asset" )]
 	[DataRow( "package-ident" )]
@@ -459,7 +460,7 @@ public class LocalGameResolutionTest
 		}
 
 		var folder = source == "game" || mounted ? "launchgame" : "map";
-		var assets = game.CopyAsset( folder, primaryAsset + "_c" );
+		var assets = game.CopyAsset( folder, primaryAsset );
 		if ( source == "workshop-vpk" ) game.CopyAsset( folder, "maps/error.vpk", "core/maps/error.vpk" );
 		Project.AddAddonPath( game.Root );
 
@@ -488,7 +489,7 @@ public class LocalGameResolutionTest
 		if ( bundled ) Assert.IsFalse( game.Dll.ServerPackages.StringTable.Entries.Keys.Any( x => x.StartsWith( "local.map", StringComparison.OrdinalIgnoreCase ) ) );
 		if ( byIdent ) Assert.AreEqual( bundled ? itemId.ToString() : "local.map", LaunchArguments.Map );
 		Assert.IsNotNull( Game.ActiveScene );
-		Assert.IsTrue( FileSystem.Mounted.FileExists( primaryAsset + "_c" ) );
+		Assert.IsTrue( FileSystem.Mounted.FileExists( primaryAsset ) );
 
 		if ( source is "workshop-vpk" or "mounted-uri" )
 		{
@@ -520,8 +521,8 @@ public class LocalGameResolutionTest
 	{
 		using var game = new TestGame();
 		WriteProject( game.Root, "menugame", "game", ".sbproj", configure: config => config.Metadata["MenuScene"] = "menu.scene" );
-		game.CopyAsset( "menugame", "menu.scene_c" );
-		game.CopyAsset( "menugame", "level.scene_c" );
+		game.CopyAsset( "menugame", "menu.scene" );
+		game.CopyAsset( "menugame", "level.scene" );
 		Project.AddAddonPath( game.Root );
 		LaunchArguments.Map = "level.scene";
 
@@ -542,14 +543,14 @@ public class LocalGameResolutionTest
 		const ulong itemId = 65432;
 
 		game.WriteMap( hasPrimaryAsset ? primaryAsset : "maps/missing.scene", itemId );
-		game.CopyAsset( "map", primaryAsset + "_c", "unittest/addons/glass_test/Assets/scenes/glass_test.scene_c" );
+		game.CopyAsset( "map", primaryAsset );
 		Project.AddAddonPath( game.Root );
-		Assert.IsFalse( FileSystem.Mounted.FileExists( primaryAsset + "_c" ) );
+		Assert.IsFalse( FileSystem.Mounted.FileExists( primaryAsset ) );
 
 		// A menu names the map after its project, without mounting it.
 		var info = SyncContext.RunBlocking( new MapReference( itemId.ToString() ).GetInfoAsync() );
 		Assert.AreEqual( "map", info.Title );
-		Assert.IsFalse( FileSystem.Mounted.FileExists( primaryAsset + "_c" ) );
+		Assert.IsFalse( FileSystem.Mounted.FileExists( primaryAsset ) );
 
 		var scene = new Scene();
 		using var cleanup = new DisposeAction( () => scene.Destroy() );
@@ -562,7 +563,7 @@ public class LocalGameResolutionTest
 		}
 
 		var second = OpenMap( scene, itemId.ToString() );
-		Assert.IsTrue( FileSystem.Mounted.FileExists( primaryAsset + "_c" ) );
+		Assert.IsTrue( FileSystem.Mounted.FileExists( primaryAsset ) );
 		Assert.AreEqual( 0, game.Dll.WorkshopItems.StringTable.Entries.Count );
 
 		// A map that isn't the launch map is required of clients for as long as it's loaded.
@@ -616,9 +617,9 @@ public class LocalGameResolutionTest
 
 		WriteProject( game.Root, "joingame", "game", ".sbproj" );
 		game.WriteMap( asset, itemId );
-		game.CopyAsset( "map", asset + "_c" );
+		game.CopyAsset( "map", asset );
 		Project.AddAddonPath( game.Root );
-		Assert.IsFalse( FileSystem.Mounted.FileExists( asset + "_c" ) );
+		Assert.IsFalse( FileSystem.Mounted.FileExists( asset ) );
 
 		var system = Networking.System = new NetworkSystem( "joining client", game.Dll.TypeLibrary );
 		system.Connect( new TestConnection( Guid.NewGuid(), isHost: true ) );
@@ -629,7 +630,7 @@ public class LocalGameResolutionTest
 		Assert.IsTrue( SyncContext.RunBlocking( game.Dll.LoadNetworkTables( system ).WaitAsync( TimeSpan.FromSeconds( 10 ) ) ) );
 
 		Assert.AreEqual( 0, game.Dll.WorkshopItems.StringTable.Entries.Count );
-		Assert.IsTrue( FileSystem.Mounted.FileExists( asset + "_c" ), "The client must be able to resolve assets from its bundled map." );
+		Assert.IsTrue( FileSystem.Mounted.FileExists( asset ), "The client must be able to resolve assets from its bundled map." );
 	}
 
 	static MapInstance OpenMap( Scene scene, string map = null, bool fromLaunch = false, bool expected = true )
@@ -673,7 +674,7 @@ public class LocalGameResolutionTest
 			} );
 		}
 
-		internal string CopyAsset( string folder, string asset, string fixture = "unittest/addons/resources/Assets/test.scene_c" )
+		internal string CopyAsset( string folder, string asset, string fixture = "unittest/addons/resources/Assets/test.scene" )
 		{
 			var assets = Path.Combine( Root, folder, "Assets" );
 			var destination = Path.Combine( assets, asset );

@@ -1,0 +1,2 @@
+# Sandbox.Test.Engine tests that fail because this engine has no platform (no menu, accounts, cloud assets or s&box services). One test per line, as the trx names it, then " # " and why, then " # message: " and the message it fails with.
+WebTests.HttpTest.IsResolvedAllowed ("http://cdn.sbox.game/","::1",True) # no platform: sbox.game isn't one of Http's TrustedProxiedHosts here (Steam's are), so a name under it that resolves to a local address is refused like any other # message: Assert.AreEqual failed. Expected:<True>. Actual:<False>.

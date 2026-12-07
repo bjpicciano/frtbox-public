@@ -8,10 +8,6 @@ Please follow these guidelines when reporting a bug or crash:
 * If you can recreate the bug give us a step by step.
 * Make sure your bug hasn't already been reported.
 
-### Proton
-
-For compatibility issues with Proton refer to [this issue](https://github.com/ValveSoftware/Proton/issues/4940).
-
 ## Feature Requests
 
 Please follow these guidelines when requesting a feature:
@@ -20,7 +16,7 @@ Please follow these guidelines when requesting a feature:
 
 ## Security Exploits
 
-If you've found a security exploit, please report it by visiting https://facepunch.com/security
+If you've found a security exploit, report it privately as SECURITY.md says.
 
 ## Making Changes
 

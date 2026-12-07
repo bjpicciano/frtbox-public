@@ -88,7 +88,6 @@ file class ProjectTitleButton : Widget
 
 		if ( ProjectPublisher.CanPublish( Project ) )
 		{
-			menu.AddOption( "Publish..", "backup", () => PublishWizard.Open( Project ) );
 			menu.AddOption( "Export..", "save_alt", () => StandaloneWizard.Open( Project ) );
 		}
 

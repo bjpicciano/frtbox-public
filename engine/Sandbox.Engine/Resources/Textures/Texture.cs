@@ -160,8 +160,6 @@ public partial class Texture : Resource, IDisposable
 		gotdesc = texture.gotdesc;
 		_desc = texture._desc;
 		describedAtCreation = texture.describedAtCreation;
-		fileHeader = texture.fileHeader;
-		fileHeaderRead = texture.fileHeaderRead;
 		madeSheet = texture.madeSheet;
 		sheetRead = false;
 
@@ -186,8 +184,6 @@ public partial class Texture : Resource, IDisposable
 		{
 			gotdesc = false;
 			_desc = default;
-			fileHeader = null;
-			fileHeaderRead = false;
 		}
 
 		sheetRead = false;
@@ -467,7 +463,8 @@ public partial class Texture : Resource, IDisposable
 	{
 		if ( sheetRead ) return;
 
-		var read = describedAtCreation ? madeSheet : TextureSheet.From( FileHeader?.Sheet );
+		// The sheet it was made with, else the one its source file gives it
+		var read = describedAtCreation ? madeSheet : FileHeader?.File.Sheet;
 		var animated = false;
 		SequenceInfo[] infos = null;
 		if ( read is { Sequences.Length: > 0 } )

@@ -1,5 +1,3 @@
-using Borealis.Source2.Compression;
-using Borealis.Source2.Resources;
 using System.Buffers.Binary;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -77,15 +75,15 @@ internal sealed class WorldVisibility
 
 	WorldVisibility( Dictionary<string, object> root, ReadOnlySpan<byte> payload )
 	{
-		var clusterCount = Number( root.Get( "m_nBaseClusterCount" ) );
-		var rowBytes = Number( root.Get( "m_nPVSBytesPerCluster" ) );
+		var clusterCount = Number( root.GetValueOrDefault( "m_nBaseClusterCount" ) );
+		var rowBytes = Number( root.GetValueOrDefault( "m_nPVSBytesPerCluster" ) );
 		if ( clusterCount is < 0 or > MaxClusters || clusterCount % 1 != 0 || rowBytes is < 0 or > int.MaxValue || rowBytes % 4 != 0 )
 			throw new InvalidDataException( $"Bad visibility rows: {clusterCount} clusters of {rowBytes} bytes" );
 		ClusterCount = (int)clusterCount;
 		rowWords = (int)rowBytes / 4;
-		Mins = Vector( root.Get( "m_vMinBounds" ) );
-		Maxs = Vector( root.Get( "m_vMaxBounds" ) );
-		GridSize = (float)Number( root.Get( "m_flGridSize" ) );
+		Mins = Vector( root.GetValueOrDefault( "m_vMinBounds" ) );
+		Maxs = Vector( root.GetValueOrDefault( "m_vMaxBounds" ) );
+		GridSize = (float)Number( root.GetValueOrDefault( "m_flGridSize" ) );
 
 		nodes = Block<ulong>( root, "m_NodeBlock", payload, 8 );
 		regions = Block<ulong>( root, "m_RegionBlock", payload, 8 );
@@ -100,9 +98,9 @@ internal sealed class WorldVisibility
 	/// <summary>A payload block (<c>VoxelVisBlockOffset_t</c>) as an array; its count is in elements of <paramref name="size"/> bytes.</summary>
 	static T[] Block<T>( Dictionary<string, object> root, string name, ReadOnlySpan<byte> payload, int size ) where T : unmanaged
 	{
-		var block = root.Get( name ) as Dictionary<string, object> ?? throw new InvalidDataException( $"Visibility has no {name}" );
-		var offset = (long)Number( block.Get( "m_nOffset" ) );
-		var bytes = (long)Number( block.Get( "m_nElementCount" ) ) * size;
+		var block = root.GetValueOrDefault( name ) as Dictionary<string, object> ?? throw new InvalidDataException( $"Visibility has no {name}" );
+		var offset = (long)Number( block.GetValueOrDefault( "m_nOffset" ) );
+		var bytes = (long)Number( block.GetValueOrDefault( "m_nElementCount" ) ) * size;
 		if ( offset < 0 || bytes < 0 || offset + bytes > payload.Length ) throw new InvalidDataException( $"Visibility {name} runs off the payload" );
 		return MemoryMarshal.Cast<byte, T>( payload.Slice( (int)offset, (int)bytes ) ).ToArray();
 	}
@@ -114,35 +112,10 @@ internal sealed class WorldVisibility
 	/// </summary>
 	public static WorldVisibility Read( byte[] data )
 	{
-		var resource = ResourceFile.Read( data );
-		if ( resource.ResourceVersion is not (7 or 8) ) return null;
-
-		var root = Kv3.Read( resource.Block( "DATA" ) ) as Dictionary<string, object> ?? throw new InvalidDataException( "Visibility DATA isn't an object" );
-		var vis = root.Get( "m_nVisBlocks" ) as Dictionary<string, object> ?? throw new InvalidDataException( "Visibility has no m_nVisBlocks" );
-		var size = (long)Number( vis.Get( "m_nOffset" ) ) + (long)Number( vis.Get( "m_nElementCount" ) );
-		if ( size <= 0 || size > int.MaxValue ) throw new InvalidDataException( $"Visibility payload of {size} bytes" );
-
-		if ( resource.ResourceVersion == 7 )
-		{
-			var plain = resource.Block( "VXVS" );
-			if ( plain.Length < size ) throw new InvalidDataException( "Visibility VXVS is short" );
-			return new WorldVisibility( root, plain[..(int)size] );
-		}
-
-		var block = resource.Block( "VXVZ" );
-		if ( block.Length <= 4 || BinaryPrimitives.ReadUInt32LittleEndian( block ) != size ) throw new InvalidDataException( "Visibility VXVZ is corrupt" );
-		var transposed = Zstd.Decompress( block[4..], (int)size );
-		var payload = new byte[size];
-		var lanes = (int)(size / 8);
-		for ( var lane = 0; lane < lanes; lane++ )
-		{
-			for ( var b = 0; b < 8; b++ )
-				payload[lane * 8 + b] = transposed[b * lanes + lane];
-		}
-
-		transposed.AsSpan( lanes * 8 ).CopyTo( payload.AsSpan( lanes * 8 ) );
-		return new WorldVisibility( root, payload );
+		// Compiled visibility (world_visibility.vvis_c) is not read: f&rtbox loads content from source only
+		return null;
 	}
+
 
 	/// <summary>
 	/// Whether <paramref name="point"/> is visible from any of <paramref name="sources"/> (native's <c>IsInPVS</c>), with

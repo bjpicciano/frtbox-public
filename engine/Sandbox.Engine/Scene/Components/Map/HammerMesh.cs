@@ -11,7 +11,6 @@ namespace Sandbox;
 [Title( "Hammer Mesh" )]
 [Category( "World" )]
 [Icon( "hardware" )]
-[HelpUrl( "https://docs.facepunch.com/s/sbox-dev/doc/hammer-mesh-PAmuywcUyo" )]
 public class HammerMesh : Component, Component.ExecuteInEditor
 {
 	/// <summary>

@@ -12,7 +12,7 @@ namespace UITests.Controls;
 public unsafe class PanelWindowSdlTests
 {
 	FakePanelWindow window;
-	delegate* unmanaged< IntPtr, float, float, void > savedWarp;
+	delegate*< IntPtr, float, float, void > savedWarp;
 	static IntPtr dialogCallback, dialogContext;
 
 	[TestMethod]
@@ -43,7 +43,6 @@ public unsafe class PanelWindowSdlTests
 		}
 	}
 
-	[UnmanagedCallersOnly]
 	static void OpenFolder( IntPtr callback, IntPtr context, IntPtr window, IntPtr path )
 	{
 		dialogCallback = callback;
@@ -69,7 +68,6 @@ public unsafe class PanelWindowSdlTests
 		PanelWindows.Unregister( window );
 	}
 
-	[UnmanagedCallersOnly]
 	static void WarpMouse( IntPtr window, float x, float y ) { }
 
 	// Write SDL's wire layout independently of the managed structs, including their padding.

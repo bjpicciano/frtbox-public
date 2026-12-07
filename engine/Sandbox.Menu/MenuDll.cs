@@ -121,7 +121,8 @@ internal sealed partial class MenuDll : IMenuDll
 			GlobalContext.Menu.TypeLibrary.RemoveAssembly( a.Assembly );
 		};
 
-		ConVarSystem.AddAssembly( Game.GameAssembly, "menu", "menu" );
+		// f&rtbox: this assembly's commands (menu_reload, lobbies, connect_lobby, gameinfo) are the platform menu's and stay unregistered; connect_lobby is Frtbox.SteamJoin's
+		// ConVarSystem.AddAssembly( Game.GameAssembly, "menu", "menu" );
 
 		Json.Initialize();
 	}
@@ -139,7 +140,8 @@ internal sealed partial class MenuDll : IMenuDll
 		}
 
 		Game.Cookies = new CookieContainer( "menu" );
-		steamCallbacksReady = true;
+		// f&rtbox: the platform menu's answers to Steam (a launch from a web page, a server change, a join, a friend's change) stay off; Frtbox.SteamJoin answers the joins
+		// steamCallbacksReady = true;
 
 		// start log in now we start firing Steam callbacks
 		if ( !Application.IsEditor )

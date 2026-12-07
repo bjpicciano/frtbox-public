@@ -57,7 +57,7 @@ internal static class BuildDisplay
 		if ( session.Stages.Length == 0 ) return;
 
 		console.WriteLine();
-		console.Write( new Text( "s&box / bootstrap\n" ) );
+		console.Write( new Text( $"{session.Title}\n" ) );
 		lock ( session.Sync )
 		{
 			foreach ( var stage in session.Stages.Where( stage => stage.Children.Length > 0 ) )
@@ -67,12 +67,12 @@ internal static class BuildDisplay
 
 	private static IRenderable RenderHeader( int width )
 	{
-		if ( width < 40 ) return new Text( "\ns&box / bootstrap" );
+		if ( width < 40 ) return new Text( "\nf&rtbox / bootstrap" );
 
 		const string blue = "#168BEB";
 		var path = Markup.Escape( Log.TerminalText( Directory.GetCurrentDirectory() ) );
-		return new Markup( $"\n [on {blue}]        [/]   [bold]s&box[/]\n" +
-			$" [bold white on {blue}]   s&   [/]   Engine bootstrap\n" +
+		return new Markup( $"\n [on {blue}]        [/]   [bold]f&rtbox[/]\n" +
+			$" [bold white on {blue}]   f&   [/]   Bindings and managed engine\n" +
 			$" [on {blue}]        [/]   [grey]{path}[/]\n" );
 	}
 

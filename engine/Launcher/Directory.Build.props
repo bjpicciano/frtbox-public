@@ -5,9 +5,29 @@
     <!-- SolutionDir is not defined when building projects explicitly (e.g. dotnet publish on a
          single launcher), so anchor on the solution that actually contains them. -->
     <SolutionDir Condition=" '$(SolutionDir)' == '' ">$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildProjectDirectory), Sandbox-Engine.slnx))/</SolutionDir>
-    <!-- Output paths -->
-    <BaseIntermediateOutputPath>$(SolutionDir)bin/obj/$(Configuration)/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-    <IntermediateOutputPath>$(SolutionDir)bin/obj/$(Configuration)/$(MSBuildProjectName)/</IntermediateOutputPath>
+    <!-- Output paths. LauncherIntermediateSuffix keeps a linux-server publish in its own obj folder: sharing one, MSBuild's incremental clean deletes the other platform's launcher from game/. -->
+    <BaseIntermediateOutputPath>$(SolutionDir)bin/obj/$(Configuration)/$(MSBuildProjectName)$(LauncherIntermediateSuffix)/</BaseIntermediateOutputPath>
+    <IntermediateOutputPath>$(SolutionDir)bin/obj/$(Configuration)/$(MSBuildProjectName)$(LauncherIntermediateSuffix)/</IntermediateOutputPath>
     <MSBuildProjectExtensionsPath>$(IntermediateOutputPath)</MSBuildProjectExtensionsPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <Product>f&amp;rtbox</Product>
+    <Company>f&amp;rtbox contributors</Company>
+    <ApplicationIcon>$(MSBuildThisFileDirectory)Shared/Icons/frtbox.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(MSBuildProjectName)' == 'PanelGallery' or '$(MSBuildProjectName)' == 'SceneLab' or '$(MSBuildProjectName)' == 'SboxBench' ">
+    <DefineConstants>$(DefineConstants);FRTBOX_NO_USER_STATE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AssemblyTitle>f&amp;rtbox</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'Sbox-Dev' ">f&amp;rtbox editor</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'Sbox-Launcher' ">f&amp;rtbox launcher</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'Sbox-Server' ">f&amp;rtbox dedicated server</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'Sbox-Cli' ">f&amp;rtbox command line</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'SboxBench' ">f&amp;rtbox benchmark</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'CrashReporter' ">f&amp;rtbox crash reporter</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'PanelGallery' ">f&amp;rtbox panel gallery</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'SceneLab' ">f&amp;rtbox scene lab</AssemblyTitle>
+    <AssemblyTitle Condition=" '$(MSBuildProjectName)' == 'Frtbox.Forwarder' or '$(MSBuildProjectName)' == 'Frtbox.Forwarder.Console' ">f&amp;rtbox compatibility launcher</AssemblyTitle>
   </PropertyGroup>
 </Project>

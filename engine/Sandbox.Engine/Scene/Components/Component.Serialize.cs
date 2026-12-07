@@ -89,6 +89,8 @@ public abstract partial class Component : BytePack.ISerializer
 			}
 		}
 
+		if ( !isNetworked ) _keptJson?.WriteTo( json );
+
 		return json;
 	}
 
@@ -131,6 +133,8 @@ public abstract partial class Component : BytePack.ISerializer
 
 		jsonData = node;
 		_clearAbsentFields = clearAbsentFields;
+		_keptJson = Frtbox.KeptJson.Capture( node, clearAbsentFields || serializedVersion < ComponentVersion,
+			key => _ownKeys.Contains( key ) || ReflectionQueryCache.OrderedSerializableMembers( GetType() ).Any( m => string.Equals( m.Name, key, StringComparison.OrdinalIgnoreCase ) ) );
 
 		InitializeComponent();
 
@@ -187,6 +191,7 @@ public abstract partial class Component : BytePack.ISerializer
 				catch ( System.Exception e )
 				{
 					Log.Warning( e, $"Error when deserializing {this}.{field.Name} ({e.Message})\n{v}" );
+					if ( !_clearAbsentFields ) _keptJson = Frtbox.KeptJson.Failed( _keptJson, field.Name, v, SerializedMember( field ) );
 				}
 			}
 		}

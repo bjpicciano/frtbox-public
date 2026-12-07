@@ -262,10 +262,10 @@ public partial class Package
 	public bool CanEdit => Org != null && AccountInformation.HasOrganization( Org.Ident );// || AccountInformation.HasOrganization( "facepunch" );
 
 	/// <summary>
-	/// A link to this asset on our backend
+	/// A link to this asset on the backend's website: none, since this engine has no package site
 	/// </summary>
 	[JsonIgnore]
-	public string Url => $"https://sbox.game/{Org.Ident}/{Ident}";
+	public string Url => null;
 
 	/// <summary>
 	/// When the entry was last updated. If these are different between packages

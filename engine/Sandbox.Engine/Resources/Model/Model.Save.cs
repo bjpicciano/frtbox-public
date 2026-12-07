@@ -8,6 +8,7 @@ partial class Model
 {
 	public byte[] SaveToVmdl()
 	{
+		Frtbox.CompiledOutput.Refuse( nameof( SaveToVmdl ) );
 		var writer = new VmdlWriter( this );
 		return writer.Write();
 	}
@@ -19,23 +20,15 @@ partial class Model
 
 	/// <summary>
 	/// Read the parts of a procedural model needed for drawing. Safe on a worker: this does not serialize physics.
-	/// Builder meshes already have buffers in managed memory, so only their metadata goes through VMDL.
+	/// f&amp;rtbox: built from the model's own data (<see cref="BuildRenderModel"/>), not a written .vmdl read back.
 	/// </summary>
-	internal ModelFile ReadRenderModel( Func<string, byte[]> external )
+	internal ModelFile ReadRenderModel() => BuildRenderModel();
+
+	byte[] SaveMeshesToVmdl()
 	{
-		var meshes = BuilderMeshes;
-		if ( meshes is not null )
-		{
-			var metadata = new VmdlWriter( this ) { WritePhysics = false, WriteMeshBuffers = false }.Write();
-			return ModelFile.ReadWithMeshBuffers( metadata, external, i => meshes[i].SnapshotRenderBuffers(), i => (uint)i < (uint)meshes.Length ? meshes[i].RenderMorphs() : null );
-		}
-
-		var weak = new WeakReference<Model>( this );
-		return ModelFile.Read( SaveMeshesToVmdl(), external,
-			() => weak.TryGetTarget( out var alive ) && !alive.native.IsNull ? alive.SaveMeshesToVmdl() : null );
+		Frtbox.CompiledOutput.Refuse( nameof( SaveMeshesToVmdl ) );
+		return new VmdlWriter( this ) { WritePhysics = false }.Write();
 	}
-
-	byte[] SaveMeshesToVmdl() => new VmdlWriter( this ) { WritePhysics = false }.Write();
 }
 
 sealed class VmdlWriter

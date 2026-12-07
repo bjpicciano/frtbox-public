@@ -422,7 +422,8 @@ public partial class ScriptLoadingTests
 	[TestMethod]
 	public void ScriptTableDeferredResourcesPreservePackage()
 	{
-		files.WriteAllBytes( "tests/network-package.surface_c", EngineFileSystem.CoreContent.ReadAllBytes( "surfaces/default.surface_c" ).ToArray() );
+		// f&rtbox: the package carries the surface's source, as every resource here loads from its source
+		files.WriteAllText( "tests/network-package.surface", EngineFileSystem.CoreContent.ReadAllText( "surfaces/default.surface" ) );
 		var activePackage = CreateNetworkTestPackage();
 		var download = new ServerPackages.PackageDownload { activePackage = activePackage };
 		Assert.IsNull( ResourceLibrary.Get<Surface>( "tests/network-package.surface" ) );

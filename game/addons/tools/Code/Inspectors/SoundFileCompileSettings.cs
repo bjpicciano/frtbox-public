@@ -121,7 +121,7 @@ public class SoundFileCompileSettings : Widget, IAssetInspector
 	{
 		Layout = Layout.Column();
 		_compressionWarning = Layout.Add( new WarningBox(
-			"Compression is disabled. This sound will be published uncompressed, which can greatly increase download size and joining time. Enable compression unless you need lossless audio.", this ) );
+			"Compression is disabled. This sound will ship uncompressed, which can greatly increase download size and joining time. Enable compression unless you need lossless audio.", this ) );
 		Layout.Add( ControlSheet.Create( settings ) );
 		_compressionWarning.Visible = _targets.Any( x => !x.Settings.Compress );
 	}

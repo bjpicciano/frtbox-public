@@ -1,0 +1,17 @@
+<Project>
+
+	<!-- Build and test output goes to .intermediate/ (ignored) so the *.json files that restore and build write are not picked up by the whitelist in .gitignore. -->
+	<PropertyGroup>
+		<UseArtifactsOutput>true</UseArtifactsOutput>
+		<ArtifactsPath>$(MSBuildThisFileDirectory).intermediate</ArtifactsPath>
+		<VSTestResultsDirectory>$(MSBuildThisFileDirectory).intermediate/TestResults</VSTestResultsDirectory>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>latest</LangVersion>
+		<!-- Ours, and the build audit's forwarder test relies on this version resource -->
+		<Company>f&amp;rtbox contributors</Company>
+		<Product>f&amp;rtbox</Product>
+	</PropertyGroup>
+
+</Project>

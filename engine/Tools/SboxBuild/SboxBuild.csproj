@@ -7,22 +7,22 @@
 	<ImplicitUsings>enable</ImplicitUsings>
 
 	<PackAsTool>true</PackAsTool>
-	<ToolCommandName>sboxbuild</ToolCommandName>
-	<PackageId>sboxbuild</PackageId>
+	<ToolCommandName>frtbox-build</ToolCommandName>
+	<PackageId>frtbox-build</PackageId>
 	<PackageOutputPath>./nupkg</PackageOutputPath>
 	<Version>1.0.0</Version>
-	<AssemblyName>sboxbuild</AssemblyName>
+	<AssemblyName>frtbox-build</AssemblyName>
 	<RootNamespace>Facepunch</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
 	<Compile Include="..\..\..\src\**\*.build.cs" LinkBase="Modules" />
+	<Compile Include="..\..\Tests\Shared\HardRuleSkip.cs" Link="Frtbox\HardRuleSkip.cs" />
 	<Using Include="Facepunch.Native" />
 	<Using Include="Facepunch.Native.ModuleKind" Static="true" />
   </ItemGroup>
 
   <ItemGroup>
-	<PackageReference Include="AWSSDK.S3" Version="4.0.25.3" />
 	<PackageReference Include="JetBrains.Refasmer" Version="2.0.3" />
 	<PackageReference Include="Spectre.Console" Version="0.51.1" />
 	<PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
@@ -41,19 +41,8 @@
 
   <ItemGroup>
 	<ProjectReference Include="..\InteropGen\InteropGen.csproj" />
-	<ProjectReference Include="..\ShaderProc\ShaderProc.csproj" />
 	<ProjectReference Include="..\..\Borealis.Slang\Borealis.Slang.csproj" />
 	<ProjectReference Include="..\..\Sandbox.ContentBuild\Sandbox.ContentBuild.csproj" />
   </ItemGroup>
-
-   <ItemGroup>
-		<PackageReference Include="Facepunch.AssemblySchema" Version="1.0.13" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Update="sentry-cli.exe">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-	</ItemGroup>
 
 </Project>

@@ -15,7 +15,14 @@
   "EditorReferences": null,
   "Metadata": {
     "Compiler": {
-      "TreatWarningsAsErrors": true
+      "TreatWarningsAsErrors": true,
+      "ReplacementDirectives": {
+        "ActionGraphEditorUnavailable.cs": "true",
+        "EitherControlWidget.cs": "true",
+        "InputActionControlWidget.cs": "true",
+        "TypeControlWidget.cs": "true",
+        ".cs": "false"
+      }
     },
     "ProjectTemplate": null
   }

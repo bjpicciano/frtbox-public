@@ -52,7 +52,7 @@
     <div class="cases">
         <UiTestCase Caption="text" Setup="@TextPlate" Text="Gradient" Css="@($"background-image: linear-gradient( to right, {GalleryPalette.PinkHex}, {GalleryPalette.CyanHex} ); background-clip: text")" />
         <UiTestCase Caption="text" Setup="@TextPlate" Text="Sunset" Css="@($"background-image: linear-gradient( 45deg, {GalleryPalette.LimeHex}, {GalleryPalette.PinkHex}, {GalleryPalette.PinkHex} ); background-clip: text")" />
-        <UiTestCase Caption="text" Setup="@TextPlate" Text="Photo" Css="background-image: url( https://cdn.sbox.game/upload/b/9c9201ad/eff8/4b0c/81af/58c8a68667b9.png ); background-size: cover; background-clip: text"
+        <UiTestCase Caption="text" Setup="@TextPlate" Text="Photo" Css="@($"background-image: url( {GalleryMedia.Photo} ); background-size: cover; background-clip: text")"
                     Note="Any background works - this one is an image rather than a gradient." />
         <UiTestCase Caption="text" Setup="@TextPlate" Text="Flat" Css="@($"background-color: {GalleryPalette.CyanHex}; background-clip: text")"
                     Note="A plain colour clipped to text is just coloured text, the long way round." />

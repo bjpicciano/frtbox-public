@@ -332,6 +332,7 @@ public abstract partial class GameResource : Resource, ISourceLineProvider
 		var serializedVersion = (int)(node["__version"] ?? 0);
 		if ( serializedVersion >= ResourceVersion ) return;
 
+		Json.ChangedSinceParsed( node ); // f&rtbox: an upgrade writes into it, so it's deserialized as written (Json.DeserializeToObject): decided where the upgrade runs, whatever decides that it does
 		JsonUpgrader.Upgrade( serializedVersion, node, GetType() );
 	}
 
@@ -355,7 +356,7 @@ public abstract partial class GameResource : Resource, ISourceLineProvider
 		var nodeOptions = new JsonNodeOptions();
 		nodeOptions.PropertyNameCaseInsensitive = true;
 
-		var node = JsonNode.Parse( json, nodeOptions, docOptions );
+		var node = KeepAsParsed( ParsedAhead( nodeOptions, docOptions ) ?? JsonNode.Parse( json, nodeOptions, docOptions ) ); // f&rtbox: parsed on another thread when it was read ahead (ResourcePrefetch), and kept as parsed when nothing will change it (Json.DeserializeToObject)
 
 		if ( node is not JsonObject jso )
 		{
@@ -430,6 +431,7 @@ public abstract partial class GameResource : Resource, ISourceLineProvider
 		BinaryData = Game.Resources.ReadCompiledResourceBlock( BlobDataSerializer.CompiledBlobName, data )
 			?? (json.Contains( "$blob", StringComparison.Ordinal ) ? null : []);
 
+		ResourcePrefetch.HandOver( data ); // f&rtbox: what was parsed of these bytes on another thread, for LoadFromJson
 		LoadFromJson( json );
 		LoadFromResource( data );
 		return true;

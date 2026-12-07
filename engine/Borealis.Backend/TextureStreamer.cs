@@ -1095,7 +1095,7 @@ internal sealed class TextureStreamer
 			{
 				var texture = streamer.rechecking[i];
 				streamer.rechecking[i] = null;
-				var (file, length) = LengthOf( content.Find( texture.Path ) );
+				var (file, length) = LengthOf( content.FindSource( texture.Path ) );
 				if ( file != texture.UnreadableFile || length != texture.UnreadableLength ) streamer.readable.Enqueue( texture );
 			}
 		}
@@ -1377,60 +1377,43 @@ internal sealed class TextureStreamer
 		return ReadMips( content, path, top, ref source, out _ );
 	}
 
-	/// <summary>Prefer the cached source path and report the length at open, or -1 if unknown.</summary>
+	/// <summary>
+	/// As <see cref="ReadMips(ContentFiles, string, int)"/>, from the file <paramref name="source"/> names when it's still there,
+	/// else the path's source file (<see cref="ContentFiles.FindSource"/>), which it's set to. The file read keeps it as its
+	/// <see cref="TextureFile.Source"/>.
+	/// </summary>
+	internal static TextureFile ReadMips( ContentFiles content, string path, int top, ref string source ) => ReadMips( content, path, top, ref source, out _ );
+
+	/// <summary>
+	/// As <see cref="ReadMips(ContentFiles, string, int, ref string)"/>, with the length of its source file as it was before
+	/// the read (-1 when there's none): what a recheck of a failed read compares.
+	/// </summary>
 	internal static TextureFile ReadMips( ContentFiles content, string path, int top, ref string source, out long length ) => ReadMips( content, path, top, ref source, out length, int.MaxValue );
 
-	/// <summary>Leave mips at or below the resolution of <paramref name="undecodedFrom"/> compressed for a resident-image copy.</summary>
+	/// <summary>
+	/// As <see cref="ReadMips(ContentFiles, string, int, ref string, out long)"/>, leaving mips from
+	/// <paramref name="undecodedFrom"/> on undecoded (nothing is: a source texture's mips are its pixels).
+	/// </summary>
 	internal static TextureFile ReadMips( ContentFiles content, string path, int top, ref string source, out long length, int undecodedFrom )
 	{
-		length = -1;
-		ContentBuffer data = default;
-		try
-		{
-			// Inspect each prefix before rereading so the reported length matches the bytes examined.
-			PrefixReadForTests?.Invoke( path, 0 );
-			data = content.TryReadPrefixPooled( path, top < 0 ? TextureFile.TailBytes + 16384 : 16384, ref source, out length );
-			for ( int i = 1; !data.IsNull; i++ )
-			{
-				var needed = TextureFile.PrefixNeeded( data.Span, top );
-				if ( needed <= data.Length )
-				{
-					// Transfer ownership of the pooled prefix to the decoder.
-					var file = data;
-					data = default;
-					var read = TextureFile.ReadPooledUndecodedFrom( file, top, undecodedFrom );
-					if ( read is not null ) read.Source = source;
-					return read;
-				}
-
-				// A complete loose file cannot supply a longer prefix. Package lengths can be unknown.
-				if ( (length >= 0 && data.Length >= length) || i > 4 ) return null;
-
-				ContentBuffers.Return( data );
-				data = default;
-				PrefixReadForTests?.Invoke( path, i );
-				data = content.TryReadPrefixPooled( path, needed, ref source, out length );
-			}
-
-			return null;
-		}
-		catch ( InvalidDataException )
-		{
-			return null;
-		}
-		finally
-		{
-			ContentBuffers.Return( data );
-		}
+		// f&rtbox: the content source gives the texture's pixels (from its source image); there's no file prefix to read. Its
+		// source file is what a failed read is rechecked against (RecheckFiles)
+		(source, length) = LengthOf( content.FindSource( path ) );
+		source ??= path;
+		PrefixReadForTests?.Invoke( path, 0 );
+		var read = content.Source?.LoadTexture( path, top );
+		if ( read is null ) return null;
+		read.Source ??= source;
+		return read;
 	}
 
 	/// <summary>
-	/// Read every mip into pooled storage, or return null for a missing file. Disable decoding to let staging decompress
-	/// directly into the upload buffer.
+	/// A texture's every mip, read and decoded into <see cref="ContentBuffers"/> as <see cref="ReadMips(ContentFiles, string, int)"/> reads them, or
+	/// null when there's no file; throws for one that can't be read. <see cref="TextureFile.Release"/> it once written.
+	/// <paramref name="decode"/> is upstream's (compressed mips left for <see cref="TextureFile.Stage"/>): a source texture has none.
 	/// </summary>
 	internal static TextureFile ReadWhole( ContentFiles content, string path, bool decode = true )
 	{
-		var data = content.TryReadPrefixPooled( path, long.MaxValue );
-		return data.IsNull ? null : TextureFile.ReadPooled( data, 0, decode );
+		return content.Source?.LoadTexture( path, 0 );
 	}
 }

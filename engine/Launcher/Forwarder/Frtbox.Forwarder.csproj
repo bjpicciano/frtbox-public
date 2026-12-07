@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<OutputType>WinExe</OutputType>
+		<AssemblyName>frtbox-forwarder</AssemblyName>
+		<RootNamespace>Frtbox.Forwarder</RootNamespace>
+		<LangVersion>14</LangVersion>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+		<OutputPath>$(SolutionDir)bin/forwarder/</OutputPath>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
+		<GenerateRuntimeConfigDevFile>false</GenerateRuntimeConfigDevFile>
+		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+		<DebugType>embedded</DebugType>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<CETCompat>false</CETCompat>
+	</PropertyGroup>
+
+</Project>

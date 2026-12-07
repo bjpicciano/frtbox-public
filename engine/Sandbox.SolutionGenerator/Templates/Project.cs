@@ -14,8 +14,23 @@ internal partial class Project
 	{
 		var sb = new StringBuilder();
 
-		sb.AppendLine( "<Project Sdk=\"Microsoft.NET.Sdk.Razor\">" );
-		sb.AppendLine( "" );
+		if ( IntermediatePath is null )
+		{
+			sb.AppendLine( "<Project Sdk=\"Microsoft.NET.Sdk.Razor\">" );
+			sb.AppendLine( "" );
+		}
+		else
+		{
+			// The SDK imported explicitly, so the intermediate folder is set before it reads it
+			sb.AppendLine( "<Project>" );
+			sb.AppendLine( "" );
+			sb.AppendLine( $"	<PropertyGroup>" );
+			sb.AppendLine( $"		<BaseIntermediateOutputPath>{IntermediatePath}</BaseIntermediateOutputPath>" );
+			sb.AppendLine( $"	</PropertyGroup>" );
+			sb.AppendLine( "" );
+			sb.AppendLine( "	<Import Project=\"Sdk.props\" Sdk=\"Microsoft.NET.Sdk.Razor\" />" );
+			sb.AppendLine( "" );
+		}
 
 		sb.AppendLine( $"	<PropertyGroup>" );
 		sb.AppendLine( $"		<TargetFramework>net10.0</TargetFramework>" );
@@ -107,6 +122,12 @@ internal partial class Project
 			sb.AppendLine( $"		{ProjectReferences.Trim()}" );
 			sb.AppendLine( $"	</ItemGroup>" );
 			sb.AppendLine( $"" );
+		}
+
+		if ( IntermediatePath is not null )
+		{
+			sb.AppendLine( "	<Import Project=\"Sdk.targets\" Sdk=\"Microsoft.NET.Sdk.Razor\" />" );
+			sb.AppendLine( "" );
 		}
 
 		sb.AppendLine( "</Project>" );

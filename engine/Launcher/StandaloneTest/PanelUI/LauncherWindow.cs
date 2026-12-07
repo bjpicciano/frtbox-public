@@ -181,9 +181,6 @@ class LauncherWindow : Panel
 		resources.Add.Label( "RESOURCES", "text" );
 		resources.AddChild<Panel>().AddClass( "rule" );
 
-		LinkItem( sidebar, "Documentation", "menu_book", "https://sbox.game/dev/doc/" );
-		LinkItem( sidebar, Global.BackendTitle, "public", Global.BackendUrl );
-		LinkItem( sidebar, "API Reference", "data_object", $"{Global.BackendUrl}/api" );
 		NavItem( sidebar, "Panel Gallery", "widgets", LaunchPanelGallery );
 
 		var gameFolder = Environment.CurrentDirectory;
@@ -210,7 +207,12 @@ class LauncherWindow : Panel
 
 		var marque = brand.AddChild<Panel>();
 		marque.AddClass( "marque" );
-		marque.Add.Label( "s&" );
+		using ( var logo = Bitmap.CreateFromBytes( EngineFileSystem.Root.ReadAllBytes( "/core/tools/images/logo_rounded.png" ).ToArray() ) )
+			marque.Style.BackgroundImage = logo.ToTexture();
+		marque.Style.BackgroundColor = Color.Transparent;
+		marque.Style.Set( "background-size: contain; background-position: center; background-repeat: no-repeat;" );
+
+		brand.Add.Label( "f&rtbox", "wordmark" );
 
 	}
 
@@ -376,100 +378,8 @@ class LauncherWindow : Panel
 		projectsPanel = projectColumn.AddChild<Panel>();
 		projectsPanel.AddClass( "projects" );
 
-		_ = FillNewsAsync( body );
-
 		RefreshProjects();
 	}
-
-	/// <summary>
-	/// Reserve the news rail immediately, then replace its placeholders once the backend
-	/// is ready so the project list doesn't shift when news arrives.
-	/// </summary>
-	async Task FillNewsAsync( Panel body )
-	{
-		var rail = body.AddChild<Panel>();
-		rail.AddClass( "rail" );
-
-		var label = rail.AddChild<Panel>();
-		label.AddClass( "sectionlabel" );
-		label.Add.Label( "LATEST NEWS", "text" );
-		label.AddChild<Panel>().AddClass( "rule" );
-
-		var newsList = rail.AddChild<Panel>();
-		newsList.AddClass( "news-list" );
-
-		const int newsCount = 4;
-		for ( int i = 0; i < newsCount; i++ )
-		{
-			var card = newsList.Add.Panel( "newscard placeholder" );
-			card.Add.Panel( "image" );
-			var text = card.Add.Panel( "text" );
-			text.Add.Panel( "title-stub" );
-			text.Add.Panel( "date-stub" );
-		}
-
-		if ( newsCache is null )
-		{
-			try
-			{
-				await PanelAppSystem.ApiReady;
-				newsCache = await Backend.News.GetPlatformNews( newsCount, 0 );
-			}
-			catch ( Exception )
-			{
-				if ( !newsList.IsValid() ) return;
-				newsList.DeleteChildren( true );
-				newsList.Add.Label( "News is currently unavailable.", "news-status" );
-				return;
-			}
-		}
-
-		if ( !newsList.IsValid() ) return;
-		newsList.DeleteChildren( true );
-
-		var posts = newsCache;
-		if ( posts is null || posts.Length == 0 )
-		{
-			newsList.Add.Label( "No news yet.", "news-status" );
-			return;
-		}
-
-		// The freshest artwork becomes the room's lighting
-		var media = posts.FirstOrDefault( x => !string.IsNullOrEmpty( x.Media ) )?.Media;
-
-		if ( media is not null && backdrop.IsValid() )
-		{
-			backdrop.Style.Set( "background-image", $"url( {media} )" );
-			backdrop.AddClass( "visible" );
-		}
-
-		foreach ( var post in posts )
-		{
-			var url = post.Url;
-			if ( url is not null && !url.StartsWith( "http" ) ) url = $"{Global.BackendUrl}{url}";
-			if ( url is not null ) url += url.Contains( '?' ) ? "&utm_source=launcher" : "?utm_source=launcher";
-
-			var card = newsList.Add.Panel( "newscard" );
-			card.AddEventListener( "onclick", () => Editor.EditorUtility.OpenFolder( url ) );
-
-			var thumbnail = !string.IsNullOrWhiteSpace( post.ImageThumb ) ? post.ImageThumb
-				: !string.IsNullOrWhiteSpace( post.Image ) ? post.Image : post.Media;
-
-			if ( !string.IsNullOrWhiteSpace( thumbnail ) )
-			{
-				var image = card.AddChild<Panel>();
-				image.AddClass( "image" );
-				image.Style.Set( "background-image", $"url( {thumbnail} )" );
-			}
-
-			var text = card.AddChild<Panel>();
-			text.AddClass( "text" );
-			text.Add.Label( post.Title, "title" );
-			text.Add.Label( RelativeTime( post.Created.LocalDateTime ), "date" );
-		}
-	}
-
-	static Sandbox.Services.NewsPostDto[] newsCache;
 
 	string SortIcon() => sort switch
 	{
@@ -672,11 +582,6 @@ class LauncherWindow : Panel
 		row.SetClass( "running", runningProjects.Contains( path ) );
 		row.SetClass( "launching", launchingProjects.ContainsKey( path ) );
 
-		var stats = row.AddChild<Panel>();
-		stats.AddClass( "statswrap" );
-
-		_ = LoadPackageAsync( thumb, letter, stats, project );
-
 		var modes = project.Config.GetMetaOrDefault( "ControlModes", new ControlModeSettings() );
 		if ( modes.VR )
 			row.Add.Panel( "badge" ).Add.Icon( "panorama_photosphere", "icon" );
@@ -686,70 +591,6 @@ class LauncherWindow : Panel
 
 		row.AddChild( new Button( "Open", "play_arrow", "open", () => OpenProject( project ) ) );
 	}
-
-	// What the backend told us about each published project, for stats and the context menu
-	readonly Dictionary<string, Package> packages = new();
-
-	/// <summary>
-	/// A published project has a life on the backend - a real thumbnail, ratings, players.
-	/// Fill them into the row when they arrive.
-	/// </summary>
-	async Task LoadPackageAsync( Panel thumb, Panel letter, Panel stats, Project project )
-	{
-		if ( project.Config.Org is null or "local" ) return;
-
-		var ident = $"{project.Config.Org}.{project.Config.Ident}";
-
-		await PanelAppSystem.ApiReady;
-
-		Package package;
-
-		try
-		{
-			package = await Package.FetchAsync( ident, partial: true );
-		}
-		catch ( Exception )
-		{
-			return;
-		}
-
-		if ( package is null ) return;
-
-		packages[ident] = package;
-
-		if ( !string.IsNullOrEmpty( package.Thumb ) && thumb.IsValid() )
-		{
-			thumb.Style.Set( "background-image", $"url( {package.Thumb} )" );
-			letter.Delete();
-		}
-
-		if ( !stats.IsValid() ) return;
-
-		var votes = package.VotesUp + package.VotesDown;
-		if ( votes > 0 )
-			Stat( stats, "thumb_up", $"{package.VotesUp * 100 / votes}%", "rating" );
-
-		if ( package.Usage.UsersNow > 0 )
-			Stat( stats, "person", $"{Compact( package.Usage.UsersNow )} playing", "playing" );
-		else if ( package.Usage.Total.Users > 0 )
-			Stat( stats, "group", $"{Compact( package.Usage.Total.Users )} players", "players" );
-	}
-
-	static void Stat( Panel stats, string icon, string text, string className )
-	{
-		var stat = stats.AddChild<Panel>();
-		stat.AddClass( $"stat {className}" );
-		stat.Add.Icon( icon, "icon" );
-		stat.Add.Label( text );
-	}
-
-	static string Compact( long value ) => value switch
-	{
-		>= 1_000_000 => $"{value / 1_000_000.0:0.#}m",
-		>= 10_000 => $"{value / 1_000}k",
-		>= 1_000 => $"{value / 1_000.0:0.#}k",
-		_ => value.ToString(),
-	};
 
 	/// <summary>
 	/// Every project gets a chip of its own - a gradient keyed off its identity, so the same
@@ -816,12 +657,6 @@ class LauncherWindow : Panel
 		}, "push_pin" ) );
 
 		items.Add( new( "Open Folder", () => Editor.EditorUtility.OpenFolder( System.IO.Path.GetDirectoryName( project.ConfigFilePath ) ), "folder" ) );
-
-		// Published projects have a page on the backend
-		if ( packages.TryGetValue( $"{project.Config.Org}.{project.Config.Ident}", out var package ) && package.Url is not null )
-		{
-			items.Add( new( $"View on {Global.BackendTitle}", () => Editor.EditorUtility.OpenFolder( package.Url ), "open_in_new" ) );
-		}
 
 		items.Add( null );
 		items.Add( new( "Remove From List", () =>
@@ -902,7 +737,7 @@ class LauncherWindow : Panel
 	}
 
 	/// <summary>
-	/// Launch the editor on a project - hand off directly to sbox-dev.
+	/// Launch the editor on a project - hand off directly to frtbox-dev.
 	/// </summary>
 	void LaunchProject( Project project )
 	{

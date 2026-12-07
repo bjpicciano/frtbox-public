@@ -277,7 +277,8 @@ internal static class DedicatedServer
 			if ( !await LogOnToSteamAsync() )
 			{
 				var noSteamClient = !SteamNative.GameServer.IsAvailable();
-				Log.Error( noSteamClient && OperatingSystem.IsLinux()
+				if ( Networking.AllowLocal ) Log.Warning( "Couldn't start the Steam game server: only instances on this machine can join (net_allow_local)." );
+				else Log.Error( noSteamClient && OperatingSystem.IsLinux()
 					? "Couldn't start the Steam game server, so no one can join: steamclient.so wasn't found. Put bin/linuxsteamrt64 on LD_LIBRARY_PATH, or link it at ~/.steam/sdk64/steamclient.so."
 					: "Couldn't start the Steam game server, so no one can join." );
 				Shutdown();
@@ -295,7 +296,7 @@ internal static class DedicatedServer
 
 		await Task.Delay( 1000 );
 
-		var gameTitle = Application.GamePackage?.Title ?? "s&box";
+		var gameTitle = Application.GamePackage?.Title ?? "f&rtbox";
 		var mapName = Application.Map?.Title ?? GameNetworkSystem.CurrentSceneName ?? gameTitle;
 
 		try
@@ -385,7 +386,7 @@ internal static class DedicatedServer
 			if ( !SteamNative.Workshop.InitWorkshopForGameServer( EngineFileSystem.DownloadedFiles.GetFullPath( "/workshop" ) ) )
 				Log.Warning( "Couldn't initialize the workshop for the game server" );
 
-			SteamNative.GameServer.ConfigureDedicatedServer( Application.GamePackage?.Title ?? "s&box" );
+			SteamNative.GameServer.ConfigureDedicatedServer( Application.GamePackage?.Title ?? "f&rtbox" );
 		}
 
 		if ( SteamNative.GameServer.IsLoggedOn() ) return true;

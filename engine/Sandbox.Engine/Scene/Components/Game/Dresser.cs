@@ -442,8 +442,10 @@ public sealed partial class Dresser : Component, Component.ExecuteInEditor
 	private void SetClothingTints( IEnumerable<ClothingContainer.ClothingEntry> clothing )
 	{
 		_clothingTints.Clear();
-		foreach ( var entry in clothing )
+		// f&rtbox: a scene's dresser whose clothing list or entries didn't load (clothing that isn't in the tree) is undressed
+		foreach ( var entry in clothing ?? [] )
 		{
+			if ( entry is null ) continue;
 			if ( entry.Clothing is not null || entry.ItemDefinitionId != 0 )
 				_clothingTints[GetTintKey( entry )] = entry.Tint;
 		}

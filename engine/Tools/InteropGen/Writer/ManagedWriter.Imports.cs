@@ -201,9 +201,14 @@ internal partial class ManagedWriter
 
 		IEnumerable<string> managedArgs = f.Parameters.Select( x => $"{x.ManagedType} {x.Name}" );
 
+		if ( ManagedBackend )
+		{
+			BackendAbi.Validate( c, f );
+		}
+
 		// String-marshalling wrappers have a fat body (stackalloc + try/finally) - forcing those
 		// into every call site just bloats the code, so only force-inline the slim ones.
-		if ( !f.Parameters.Any( x => x.WrapsManagedCall ) )
+		if ( ManagedBackend || !f.Parameters.Any( x => x.WrapsManagedCall ) )
 		{
 			WriteLine( "[MethodImpl( MethodImplOptions.AggressiveInlining )]" );
 		}
@@ -231,12 +236,16 @@ internal partial class ManagedWriter
 			var slot = $"{InternalNative}.{f.MangledName}";
 			Write( FunctionPointerCheck( slot ) );
 
-			IEnumerable<string> nativeArgs = c.SelfArg( false, f.Static ).Concat( f.Parameters ).Select( x => x.ToInterop( Side.Managed ) );
+			IEnumerable<string> nativeArgs = c.SelfArg( false, f.Static ).Concat( f.Parameters ).Select( x => ManagedBackend ? BackendAbi.ToBackend( x ) : x.ToInterop( Side.Managed ) );
 			string args = $"{string.Join( ", ", nativeArgs )}";
 
 			string call = $"{slot}( {args} )";
 
-			if ( f.HasReturn )
+			if ( f.HasReturn && ManagedBackend )
+			{
+				call = BackendAbi.ReturnFromBackend( f.Return, call );
+			}
+			else if ( f.HasReturn )
 			{
 				call = f.Return.FromInterop( Side.Managed, call );
 				call = f.Return.ReturnWrapCall( call, Side.Managed );
@@ -246,7 +255,7 @@ internal partial class ManagedWriter
 				call += ";";
 			}
 
-			foreach ( Arg param in f.Parameters )
+			foreach ( Arg param in ManagedBackend ? System.Array.Empty<Arg>() : f.Parameters )
 			{
 				call = param.WrapFunctionCall( call, Side.Managed );
 			}
@@ -289,8 +298,15 @@ internal partial class ManagedWriter
 				Write( FunctionPointerCheck( slot ) );
 				string call = $"{slot}( {args} )";
 
-				call = f.Return.FromInterop( Side.Managed, call );
-				call = f.Return.ReturnWrapCall( call, Side.Managed );
+				if ( ManagedBackend )
+				{
+					call = BackendAbi.ReturnFromBackend( f.Return, call );
+				}
+				else
+				{
+					call = f.Return.FromInterop( Side.Managed, call );
+					call = f.Return.ReturnWrapCall( call, Side.Managed );
+				}
 
 				Write( call );
 
@@ -311,9 +327,17 @@ internal partial class ManagedWriter
 
 				var slot = $"{InternalNative}.Set__{f.MangledName}";
 				Write( FunctionPointerCheck( slot ) );
-				string call = $"{slot}( {args}{f.Return.ToInterop( Side.Managed )} );";
-				call = f.Return.WrapFunctionCall( call, Side.Managed );
-				Write( call );
+				if ( ManagedBackend )
+				{
+					string value = BackendAbi.KeepsMarshalling( f.Return ) ? f.Return.ToInterop( Side.Managed ) : "value";
+					Write( $"{slot}( {args}{value} );" );
+				}
+				else
+				{
+					string call = $"{slot}( {args}{f.Return.ToInterop( Side.Managed )} );";
+					call = f.Return.WrapFunctionCall( call, Side.Managed );
+					Write( call );
+				}
 
 			}
 			Write( " }\n" );
@@ -329,6 +353,12 @@ internal partial class ManagedWriter
 	/// </summary>
 	private void WriteFunctionPointerTable( Class c )
 	{
+		if ( ManagedBackend )
+		{
+			WriteBackendFunctionPointerTable( c );
+			return;
+		}
+
 		StartBlock( $"internal static class {InternalNative}" );
 		{
 
@@ -367,6 +397,34 @@ internal partial class ManagedWriter
 
 				WriteLine( $"internal static delegate* unmanaged[SuppressGCTransition]<{managedArgss}> Get__{f.MangledName};\n" );
 				WriteLine( $"internal static delegate* unmanaged[SuppressGCTransition]<{setterArgss}, void> Set__{f.MangledName};\n" );
+			}
+		}
+		EndBlock();
+	}
+
+	private void WriteBackendFunctionPointerTable( Class c )
+	{
+		StartBlock( $"internal static class {InternalNative}" );
+		{
+			Class bc = c.BaseClass;
+
+			while ( bc != null )
+			{
+				WriteLine( $"internal static {BackendAbi.CastPointer} From_{bc.ManagedName}_To_{c.ManagedName};" );
+				WriteLine( $"internal static {BackendAbi.CastPointer} To_{bc.ManagedName}_From_{c.ManagedName};" );
+
+				bc = bc.BaseClass;
+			}
+
+			foreach ( Function f in c.Functions )
+			{
+				WriteLine( $"internal static {BackendAbi.FunctionPointer( c, f )} {f.MangledName};" );
+			}
+
+			foreach ( Variable v in c.Variables )
+			{
+				WriteLine( $"internal static {BackendAbi.GetterPointer( c, v )} Get__{v.MangledName};" );
+				WriteLine( $"internal static {BackendAbi.SetterPointer( c, v )} Set__{v.MangledName};" );
 			}
 		}
 		EndBlock();

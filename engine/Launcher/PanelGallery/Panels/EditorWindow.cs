@@ -61,7 +61,7 @@ public partial class EditorWindow : Panel
 	{
 		var bar = Add.Panel( "titlebar window-drag" );
 
-		bar.Add.Label( "s&", "brand" );
+		bar.Add.Label( "f&", "brand" );
 
 		// Menus live in the title bar, same as the editor's
 		var menus = bar.AddChild( new Sandbox.UI.MenuBar() );
@@ -158,7 +158,7 @@ public partial class EditorWindow : Panel
 		var name = session?.Scene?.Name ?? "Untitled";
 		var dirty = session?.HasUnsavedChanges == true ? "*" : "";
 
-		windowTitle.Text = $"{name}{dirty} - s&box editor";
+		windowTitle.Text = $"{name}{dirty} - f&rtbox editor";
 	}
 	Sandbox.UI.Label WindowButton( Panel parent, string icon, string classname, Action onClick )
 	{

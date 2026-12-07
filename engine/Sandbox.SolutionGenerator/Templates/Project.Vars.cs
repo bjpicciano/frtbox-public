@@ -37,12 +37,21 @@ internal partial class Project
 	public bool IsUnitTestProject = false;
 	public Dictionary<string, string> CompilerProperties = new();
 
+	public string IntermediatePath;
+
 	public List<string> PropertyGroupExtras
 	{
 		get
 		{
 			var p = new List<string>();
 			var excludes = new List<string>();
+
+			// What the other project file in this folder restores and builds
+			if ( IntermediatePath is not null )
+			{
+				excludes.Add( "obj/**" );
+				excludes.Add( "bin/**" );
+			}
 
 			// Add folder excludes
 			if ( IgnoreFolders?.Any() == true )

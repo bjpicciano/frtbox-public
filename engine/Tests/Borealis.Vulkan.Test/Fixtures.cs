@@ -53,19 +53,10 @@ static class Fixtures
 
 	/// <summary>
 	/// <c>materials/default/rope01.vmat</c>'s colour, normal and roughness-metalness-occlusion textures, as its compiled
-	/// material names them: a generated texture's name is a hash of how it was made, which the material compiler decides.
-	/// Inconclusive when it isn't compiled.
+	/// material names them. f&amp;rtbox reads no compiled material (its materials load from their source), so the tests that ask
+	/// are inconclusive.
 	/// </summary>
-	public static (string Color, string Normal, string Rma) Rope
-	{
-		get
-		{
-			var path = ContentFiles.FindGame().Find( "materials/default/rope01.vmat" ) ?? throw Missing.ContentError( "materials/default/rope01.vmat isn't compiled" );
-			var material = Borealis.Source2.Materials.MaterialFile.Load( path );
-			string Texture( string name ) => material.Textures.TryGetValue( name, out var texture ) ? texture : throw Missing.ContentError( $"rope01.vmat has no {name}" );
-			return (Texture( "g_tColor" ), Texture( "g_tNormal" ), Texture( "g_tRma" ));
-		}
-	}
+	public static (string Color, string Normal, string Rma) Rope => throw Missing.ContentError( "materials/default/rope01.vmat's compiled material, which f&rtbox never reads" );
 
 	/// <summary>The game's core folder (<c>game/core</c>).</summary>
 	public static string Core => ContentFiles.FindGame().Roots.FirstOrDefault();

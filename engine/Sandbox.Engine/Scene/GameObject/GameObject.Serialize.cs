@@ -329,6 +329,8 @@ public partial class GameObject
 			json.Add( JsonKeys.Children, children );
 		}
 
+		if ( !options.SceneForNetwork && !options.SingleNetworkObject ) _keptJson?.WriteTo( json );
+
 		return json;
 	}
 
@@ -454,6 +456,7 @@ public partial class GameObject
 
 		DeserializeFlags( node, options );
 		Flags |= GameObjectFlags.Deserializing;
+		_keptJson = Frtbox.KeptJson.Capture( node, options.ClearAbsentFields || options.IsNetworkRefresh || serializedVersion < GameObjectVersion, _ownKeys.Contains );
 
 		// Handle networked prefab instances, we just init the path
 		if ( node[JsonKeys.NetworkedPrefabInstance] is JsonValue _prefab && _prefab.TryGetValue( out string prefabNetworkedSource ) )

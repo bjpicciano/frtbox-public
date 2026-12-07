@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- A process of its own, so the import's work and memory leave the editor or test host that runs the exporter -->
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<AssemblyName>frtbox-export</AssemblyName>
+		<RootNamespace>Frtbox.Export</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<OutputPath>..\..\..\game\bin\managed</OutputPath>
+		<NoWarn>1701;1702;1591</NoWarn>
+		<Product>f&amp;rtbox</Product>
+		<Company>f&amp;rtbox contributors</Company>
+		<AssemblyTitle>f&amp;rtbox export</AssemblyTitle>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Frtbox.Import\Frtbox.Import.csproj" />
+		<!-- Materials' textures compose as the game composes them, with the same cache keys; nothing it runs for that reaches the engine -->
+		<ProjectReference Include="..\..\Frtbox.Backend.Resources\Frtbox.Backend.Resources.csproj" />
+		<!-- Ships globs read as the audit reads them (its build.notice-missing judges what Notices places) -->
+		<Compile Include="..\FrtboxAudit\Glob.cs" Link="Audit\Glob.cs" />
+		<ProjectReference Include="..\..\Frtbox.Audio\Frtbox.Audio.csproj" />
+	</ItemGroup>
+
+</Project>

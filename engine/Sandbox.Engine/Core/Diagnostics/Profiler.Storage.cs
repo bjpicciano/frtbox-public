@@ -11,7 +11,8 @@ internal static partial class Profiler
 	// Version 2 adds instance labels after the threads
 	const int FileVersion = 2, SpanBytes = 48;
 	static readonly SemaphoreSlim FileGate = new( 1 );
-	internal static string CaptureDirectory => Path.Combine( Environment.GetFolderPath( Environment.SpecialFolder.LocalApplicationData ), "sbox", "profiles" );
+	// Tests and headless hosts keep captures in temp: the user's sbox folder belongs to an installed s&box
+	internal static string CaptureDirectory => Frtbox.UserState.DataFolder( "profiles", x => Log.Info( x ), transient: Application.IsUnitTest || Application.IsHeadless );
 	internal static bool FileBusy => FileGate.CurrentCount == 0;
 
 	internal static string CapturePath( string name )

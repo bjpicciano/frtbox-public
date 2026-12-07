@@ -41,7 +41,7 @@ public class ShadowCacheCopyTests : RenderGpuTest
 			// Drawn once its pipeline is made: the first try may skip, as a frame's would (which copies instead)
 			ShadowSystem.WarmUp();
 			var drew = false;
-			using var instanceIds = new GpuBuffer<uint>( 16, GpuBuffer.UsageFlags.Vertex, "Shadow cache copy instance ids" );
+			using var instanceIds = new Borealis.GpuBuffer<uint>( 16, Borealis.GpuBuffer.UsageFlags.Vertex, "Shadow cache copy instance ids" );
 			for ( int attempt = 0; attempt < 3 && !drew; attempt++ )
 			{
 				// A frame's context has its instance ids (RenderSystem); the full-screen draw is one instance
@@ -119,7 +119,7 @@ public class ShadowCacheCopyTests : RenderGpuTest
 
 			ShadowSystem.WarmUp();
 			var drew = false;
-			using var instanceIds = new GpuBuffer<uint>( 16, GpuBuffer.UsageFlags.Vertex, "Shadow cache copy instance ids" );
+			using var instanceIds = new Borealis.GpuBuffer<uint>( 16, Borealis.GpuBuffer.UsageFlags.Vertex, "Shadow cache copy instance ids" );
 			for ( int attempt = 0; attempt < 3 && !drew; attempt++ )
 			{
 				using var context = new BackendContext( backend, null ) { InstanceIds = instanceIds };

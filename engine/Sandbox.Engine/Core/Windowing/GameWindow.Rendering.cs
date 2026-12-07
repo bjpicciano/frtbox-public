@@ -292,6 +292,7 @@ internal sealed partial class GameWindow
 	void UpdateBorealisVulkanTitle()
 	{
 		if ( RenderBackend.Default is not BorealisVulkanRenderBackend backend ) return;
+		if ( Application.IsStandalone ) return;
 		borealisTitle ??= new BorealisVulkanTitle();
 		borealisTitle.Frame( borealis, backend, Application.GamePackage?.Title ?? backend.LastMap ?? title, setTitle ??= window.SetTitle );
 	}

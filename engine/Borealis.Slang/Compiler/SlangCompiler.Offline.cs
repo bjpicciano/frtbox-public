@@ -58,7 +58,8 @@ public sealed partial class SlangCompiler
 		var validates = Validates( source );
 		var vertexVariants = vertexDefines.Count == 0 ? "" : $"|vertex {string.Join( ',', vertexDefines )}";
 		// Version stage discovery in the archive identity so a change triggers an offline rebuild.
-		string Identity( string checking ) => $"{CompileCache.Identity( slangDirectory )}|{(pass ? PassStages : raw ? "raw" : SurfaceStages)}{checking}{vertexVariants}{ShaderDeclaration.CacheSalt( declaration )}";
+		// f&rtbox: made in OfflineIdentity, which OfflineCurrent judges a record by too
+		string Identity( string checking ) => OfflineIdentity( declaration, checking, vertexVariants );
 		var identity = Identity( validates ? "|checked" : "" );
 		string[] accepted = validates ? [identity] : [identity, Identity( "|checked" ), Identity( "|unchecked" )];
 		if ( !Rebuild && SlangOutput.At( output ) is { } existing && accepted.Any( a => existing.Current( a, text, paths ) ) )
@@ -72,6 +73,10 @@ public sealed partial class SlangCompiler
 		var entries = new ConcurrentDictionary<string, byte[]>( StringComparer.Ordinal );
 		var read = new ConcurrentDictionary<(string, string), bool>();
 		var failed = 0;
+		// Optional variants that didn't compile: not a failure, but the record isn't complete, so the next build tries them
+		// again; written complete, a variant one compile missed (a busy machine, a library that didn't load) stays missing for
+		// as long as the source does, the shared store hands the hole to every checkout, and each game compiles it as it draws
+		var missed = 0;
 		var collector = new Action<string, byte[], List<(string Name, string Hash)>>( ( key, bytes, dependencies ) =>
 		{
 			entries[key] = bytes;
@@ -137,7 +142,7 @@ public sealed partial class SlangCompiler
 			}
 		}
 
-		SlangOutput.Write( output, identity, text, failed == 0, read.Keys, entries, module?.Declarations(), EmbeddedSources( source, text, paths, read.Keys.Select( k => k.Item1 ) ), ShaderApi.LevelOf( text ) );
+		SlangOutput.Write( output, identity, text, failed == 0 && missed == 0, read.Keys, entries, module?.Declarations(), EmbeddedSources( source, text, paths, read.Keys.Select( k => k.Item1 ) ), ShaderApi.LevelOf( text ) );
 		return failed > 0 ? OfflineResult.Failed : OfflineResult.Compiled;
 
 		// With JobTimes, each compile's own thread time (Native.SlangWorkers.Tally) is told with it
@@ -167,7 +172,8 @@ public sealed partial class SlangCompiler
 			}
 			catch ( ShaderCompileException e )
 			{
-				if ( !optional ) System.Threading.Interlocked.Increment( ref failed );
+				if ( optional ) System.Threading.Interlocked.Increment( ref missed );
+				else System.Threading.Interlocked.Increment( ref failed );
 				log?.Invoke( $"{what}: {e.Errors}" );
 			}
 		}
@@ -214,7 +220,12 @@ public sealed partial class SlangCompiler
 
 	// Each folder's entries as of its time (a rename, even of case alone, changes it), by name whatever its case: every
 	// spelling there, and whether the folder ignores case
-	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime Time, bool IgnoresCase, Dictionary<string, List<string>> Names)> diskNames = new( StringComparer.Ordinal );
+	static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime Time, DateTime Listed, bool IgnoresCase, Dictionary<string, List<string>> Names)> diskNames = new( StringComparer.Ordinal );
+
+	// A folder's time moves in the file system's steps (a clock tick on NTFS, 2 s on FAT), so a name made within the step
+	// after a listing leaves the time as it was: a listing taken that close to its folder's time is taken again when it
+	// misses a name
+	static readonly TimeSpan UnsettledListing = TimeSpan.FromSeconds( 2 );
 
 	/// <summary>How many folders <see cref="OnDiskCasing"/> has listed, for tests.</summary>
 	internal static int DiskNameListings;
@@ -222,14 +233,15 @@ public sealed partial class SlangCompiler
 	/// <summary>
 	/// <paramref name="name"/> as it's spelled in <paramref name="folder"/>, or null to keep it as given: when it's there as
 	/// given, when it isn't there, when the folder doesn't ignore case, or when more than one name differs from it in case
-	/// alone (a case-sensitive volume's siblings). The folder is listed again when its time moves.
+	/// alone (a case-sensitive volume's siblings). The folder is listed again when its time moves, or when a listing taken within its time's step (<see cref="UnsettledListing"/>) misses a name.
 	/// </summary>
 	static string DiskName( string folder, string name )
 	{
 		if ( !Directory.Exists( folder ) ) return null;
 		var time = Directory.GetLastWriteTimeUtc( folder );
-		if ( !diskNames.TryGetValue( folder, out var known ) || known.Time != time )
+		if ( !diskNames.TryGetValue( folder, out var known ) || known.Time != time || (!known.Names.ContainsKey( name ) && known.Listed - time < UnsettledListing) )
 		{
+			var listed = DateTime.UtcNow;
 			System.Threading.Interlocked.Increment( ref DiskNameListings );
 			var entries = Directory.EnumerateFileSystemEntries( folder ).Select( Path.GetFileName ).ToList();
 			var names = new Dictionary<string, List<string>>( StringComparer.OrdinalIgnoreCase );
@@ -239,7 +251,7 @@ public sealed partial class SlangCompiler
 				spellings.Add( entry );
 			}
 
-			diskNames[folder] = known = (time, FolderIgnoresCase( folder, entries ), names);
+			diskNames[folder] = known = (time, listed, FolderIgnoresCase( folder, entries ), names);
 		}
 
 		if ( !known.IgnoresCase || !known.Names.TryGetValue( name, out var found ) || found.Contains( name, StringComparer.Ordinal ) ) return null;
@@ -313,7 +325,7 @@ public sealed partial class SlangCompiler
 	/// <summary>
 	/// Bump this archive identity when pass-stage discovery or generic variant coverage changes.
 	/// </summary>
-	internal const string PassStages = "pass+stages2+generic1+modes1";
+	internal const string PassStages = "pass+stages2+generic2+modes1";
 
 	/// <summary>Whether more than one mode's combo (<c>S_MODE_*</c>) is set: no mode draws with two.</summary>
 	internal static bool OtherModes( IReadOnlyList<PassCombo> combos, Dictionary<string, int> values ) =>

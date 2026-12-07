@@ -70,7 +70,7 @@ internal sealed class PublishAssetReviewWidget : Widget
 		var footer = Layout.AddRow();
 		footer.Margin = new Margin( 12, 0 );
 		footer.Spacing = 20;
-		footer.Add( new Label.Small( $"{footerText}\nCompiled game code and cloud packages referenced by code are added when publishing." ) { Color = Theme.TextLight, Alignment = TextFlag.LeftCenter }, 1 );
+		footer.Add( new Label.Small( $"{footerText}\nCompiled game code is added when exporting." ) { Color = Theme.TextLight, Alignment = TextFlag.LeftCenter }, 1 );
 		estimateNotice = footer.Add( new Label.Small( "Estimates incomplete" ) { Visible = false, Color = Theme.TextLight, WordWrap = false } );
 		status = footer.Add( new Label.Small( "Preparing preview…" ) { Color = Theme.TextLight, WordWrap = false, Alignment = TextFlag.RightCenter } );
 	}
@@ -300,9 +300,9 @@ internal sealed class PublishAssetReviewWidget : Widget
 		var columns = fileContent.Layout.AddRow();
 		columns.Spacing = 12;
 		columns.Add( FileList( $"Included ({files.Length:n0})", Theme.Green, "check_circle",
-			"Publish size (uncompressed)", files, false ), 1 );
+			"Export size (uncompressed)", files, false ), 1 );
 		columns.Add( FileList( $"Excluded ({excludedFiles.Length:n0})", Theme.TextLight, "remove_circle_outline",
-			"Estimated additional publish size", excludedFiles, true ), 1 );
+			"Estimated additional export size", excludedFiles, true ), 1 );
 	}
 
 	void AddScenes( FileEntry[] files )
@@ -362,7 +362,7 @@ internal sealed class PublishAssetReviewWidget : Widget
 			.Distinct( StringComparer.OrdinalIgnoreCase ).Order( StringComparer.OrdinalIgnoreCase )
 			.Select( x => new FileEntry( x, Impact: Manifest.GetPublishImpact( [x] ), Dependencies: Manifest.GetDependencySummary( [x] ) ) ).ToArray();
 		var dialog = new Dialog( this );
-		dialog.Window.Title = "Add scenes to publishing";
+		dialog.Window.Title = "Add scenes to the export";
 		dialog.Window.Size = new Vector2( 620, 460 );
 		dialog.Window.SetModal( true );
 		dialog.Layout = Layout.Column();
@@ -700,7 +700,7 @@ internal sealed class PublishAssetReviewWidget : Widget
 		}
 	}
 
-	const string DependencyTooltip = "Sort by most unique transitive assets, including dependencies already published. Selected roots, raw source inputs and duplicate paths are not counted. Groups count shared dependencies once. The preview notice lists incomplete metadata; affected counts are lower bounds. Each asset appears once; sizes include its published files.";
+	const string DependencyTooltip = "Sort by most unique transitive assets, including dependencies already shipped. Selected roots, raw source inputs and duplicate paths are not counted. Groups count shared dependencies once. The preview notice lists incomplete metadata; affected counts are lower bounds. Each asset appears once; sizes include its exported files.";
 	static string DependencyText( DependencySummary summary ) => summary is null ? "Transitive dependencies unknown" : $"{(summary.Incomplete ? "At least " : "")}{summary.Count:n0} transitive dependencies";
 
 	const string ImpactTooltip = "Estimated additional uncompressed size from existing compiled files and references. Already included files are omitted; shared dependencies count once per row or group. No excluded assets are compiled. The preview notice lists paths with incomplete metadata. Values show the known amounts. Recompilation and generated thumbnails can change the final size.";
@@ -1051,7 +1051,7 @@ internal sealed class PublishAssetReviewWidget : Widget
 			rect.Height = 18;
 			Paint.SetDefaultFont( 9 );
 			Paint.SetPen( Theme.TextLight );
-			var details = added ? "Added to publishing. Click Added to undo." : entry.Included ? "Included through another rule or dependency." : entry.Details;
+			var details = added ? "Added to the export. Click Added to undo." : entry.Included ? "Included through another rule or dependency." : entry.Details;
 			Paint.DrawText( rect, Paint.GetElidedText( details, Math.Max( 0, rect.Width ) ), TextFlag.LeftCenter | TextFlag.SingleLine );
 		}
 		protected override void OnMouseMove( MouseEvent e )

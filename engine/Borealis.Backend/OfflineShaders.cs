@@ -13,7 +13,7 @@ namespace Borealis.Backend;
 /// Builds <c>.shader_c</c> files for engine Slang shaders, addon assets and surfaces converted from core VFX
 /// shaders. The runtime reads current offline outputs before compiling.
 /// </summary>
-public static class OfflineShaders
+public static partial class OfflineShaders
 {
 	/// <summary>
 	/// Compiles missing or stale shaders under <paramref name="game"/> in parallel. Reports progress and errors to
@@ -314,12 +314,14 @@ public static class OfflineShaders
 	record class DumpProgram( string Shader, string Stage, List<DumpCombo> Combos );
 
 	/// <summary>
-	/// Compiles stale sources and writes SPIR-V modules and per-stage JSON for <c>SboxBuild shader-stats</c>.
-	/// Returns the total failures from compilation and dumping, counting each failed pass module stage combination.
+	/// Writes SPIR-V modules and per-stage JSON for <c>SboxBuild shader-stats</c> into <paramref name="folder"/>, compiling each
+	/// surface and pass module it dumps (those among <paramref name="only"/>, when it names any) and writing nothing else: no
+	/// offline record, beside a source or in the game's cache (the build's shader stage is what keeps those). Returns the
+	/// failures, counting each failed pass module stage combination.
 	/// </summary>
 	public static int DumpSurfaces( string game, string folder, IReadOnlyCollection<string> only, Action<string> log )
 	{
-		var failed = CompileAll( game, log );
+		var failed = 0;
 		var shaders = Path.Combine( game, "core", "shaders" );
 		var spirvFolder = Path.Combine( folder, "spirv" );
 		var programFolder = Path.Combine( folder, "programs" );

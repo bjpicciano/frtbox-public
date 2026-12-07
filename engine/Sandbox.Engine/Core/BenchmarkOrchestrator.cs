@@ -11,11 +11,8 @@ internal static class BenchmarkOrchestrator
 
 	private static int _currentIndex = 0;
 
-	private static readonly List<BenchmarkPackage> _allPackages = new()
-	{
-		new BenchmarkPackage( "facepunch.benchmark" ),
-		new BenchmarkPackage( "facepunch.sbdm", new Dictionary<string, string> { { "sbdm.dev.benchmark", "1" } } ),
-	};
+	// Facepunch's benchmark packages came from sbox.game, which is not used; no benchmark package ships, so a run finds none and ends.
+	private static readonly List<BenchmarkPackage> _allPackages = new();
 
 	private static List<BenchmarkPackage> _activePackages = new();
 	private static string[] _testFilter;
@@ -34,12 +31,6 @@ internal static class BenchmarkOrchestrator
 	/// </summary>
 	internal static void InitFromCli()
 	{
-		if ( !Api.IsConnected )
-		{
-			Log.Warning( "Not connected to backend - quitting." );
-			Environment.Exit( 10 );
-		}
-
 		var packageNames = ParseFilter( CommandLine.GetSwitch( "+benchmarks", null ) );
 		_activePackages = FilterPackages( packageNames );
 
@@ -52,11 +43,31 @@ internal static class BenchmarkOrchestrator
 		RenderSettings.Instance.ApplySettingsForBenchmarks();
 
 		if ( !TryLoadNextPackage() )
+			QuitFromCli();
+	}
+
+	internal const int NoResultsExitCode = 3;
+
+	internal static int CliExitCode => Summaries.Count > 0 ? 0 : NoResultsExitCode;
+
+	internal static void QuitFromCli()
+	{
+		RestoreSettings();
+
+		if ( CliExitCode != 0 )
 		{
-			RestoreSettings();
-			Console.WriteLine( "Quitting" );
-			ConVarSystem.Run( "quit" );
+			var wanted = string.Join( ", ", _activePackages.Select( x => x.PackageName ) );
+			var message = string.IsNullOrEmpty( wanted )
+				? "No benchmark ran: no benchmark package matches +benchmarks."
+				: $"No benchmark ran: none of {wanted} could be loaded, so there are no results.";
+
+			Console.Error.WriteLine( message );
+			Log.Error( message );
+			Environment.ExitCode = CliExitCode;
 		}
+
+		Console.WriteLine( "Quitting" );
+		ConVarSystem.Run( "quit" );
 	}
 
 	/// <summary>

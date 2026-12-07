@@ -96,6 +96,8 @@ public class Processor
 	/// </summary>
 	public Func<string, string> PackageAssetResolver { get; set; } = DefaultPackageAssetResolver;
 
+	internal HashSet<string> UnresolvedCloudAssets { get; } = new( StringComparer.OrdinalIgnoreCase );
+
 	public void AddTrees( IEnumerable<SyntaxTree> trees )
 	{
 		if ( Context == null )

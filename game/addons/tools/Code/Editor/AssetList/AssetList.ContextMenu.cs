@@ -318,11 +318,6 @@ public partial class AssetList
 			e.Menu.AddOption( $"Show in Explorer", "drive_file_move", () => EditorUtility.OpenFolder( absolutePath ) );
 		}
 
-		if ( asset?.Package != null )
-		{
-			e.Menu.AddOption( "Show in Browser", "public", () => EditorUtility.OpenFolder( asset.Package.Url ) );
-		}
-
 		e.Menu.AddSeparator();
 
 		if ( count == 1 )
@@ -628,12 +623,6 @@ public partial class AssetList
 
 			e.Menu.AddOption( count > 1 ? $"Dump {count} Thumbnails" : "Dump Thumbnail", "wallpaper",
 				() => e.SelectedList.ForEach( x => x.Asset.DumpThumbnail() ) );
-
-			if ( count > 1 )
-			{
-				var assets = e.SelectedList.Select( x => x.Asset ).Where( x => x != null ).Distinct().ToArray();
-				var o = e.Menu.AddOption( $"Batch Publish ({assets.Length})..", "cloud_upload", () => BatchPublisher.FromAssetsWithEnablePublish( assets ) );
-			}
 		}
 	}
 
@@ -745,16 +734,6 @@ public partial class AssetList
 		// only for folders that exist on disk
 		if ( e.Target is null || !e.Target.Exists )
 			return;
-
-		e.Menu.AddSeparator();
-
-		if ( !e.ThisFolder )
-		{
-			var folder = e.Target.FullName.NormalizeFilename( false );
-			var assets = AssetSystem.All.Where( x => x.AbsolutePath.StartsWith( folder, StringComparison.OrdinalIgnoreCase ) ).ToArray();
-			var o = e.Menu.AddOption( $"Batch Publish ({assets.Length})..", "cloud_upload", () => BatchPublisher.FromAssets( assets ) );
-			o.Enabled = assets.Length > 0;
-		}
 
 		e.Menu.AddSeparator();
 		e.Menu.AddOption( "Show in Explorer", "folder_open", () => EditorUtility.OpenFolder( e.Target.FullName ) );

@@ -106,7 +106,7 @@ public partial class AssetBrowser : Widget
 		var flat = filters.Layout.Add( new ToolButton( "Folder View / Flat View", "folder", this ) { IconChecked = "folder_copy" } );
 		flat.IsToggle = true;
 		flat.Bind( "Checked" ).From( this, nameof( ShowRecursiveFiles ) );
-		flat.Bind( "Enabled" ).ReadOnly().From( () => CurrentLocation is DiskLocation or MountLocation && Search.IsEmpty, null );
+		flat.Bind( "Enabled" ).ReadOnly().From( () => CurrentLocation is DiskLocation && Search.IsEmpty, null );
 
 		ViewMode = filters.Layout.Add( new ToolButton( "View Mode\n(ctrl + mouse wheel)", "grid_view", this ) );
 		ViewMode.MouseLeftPress = () =>

@@ -104,7 +104,7 @@ static class StartupLoadProject
 		Assert.IsNull( Project.Current );
 
 		CurrentStep = 0;
-		TotalSteps = 16;
+		TotalSteps = 15;
 
 		// Content is built once, below; loading a resource before then must not compile it
 		IAssetSystem.SuspendOnDemandCompiles( true );
@@ -245,15 +245,10 @@ static class StartupLoadProject
 		}
 
 
-		Step( "Initializing mounts" );
-		//
-		// Register custom asset types before mounting, so that assets from mounts (like .prefab files) can be resolved by the asset system.
-		//
+		// f&rtbox: upstream mounted the other installed games a project names here; this engine reads no other game's content (Frtbox.GameMounts)
+		Step( "Registering asset types" );
 		Log.Info( "Importing custom assets" );
 		AssetType.UpdateCustomTypes();
-
-		// Mount any mounts that are required
-		await EditorUtility.Mounting.InitMountsFromConfig( project );
 
 		//
 		// Import custom asset type files from content directories (including mounted ones)
@@ -261,9 +256,7 @@ static class StartupLoadProject
 		Step( "Importing custom assets" );
 		AssetType.ImportCustomTypeFiles();
 
-		// Download cloud assets afterwards, otherwise we don't have references
-		Step( "Refreshing cloud assets" );
-		await RefreshCloudAssets( ct );
+		// f&rtbox: no cloud assets: there is no package backend to install them from, and what a project has under .sbox/cloud is never uninstalled
 
 		// Ticking the asset system resolves any pendeing types and dependencies
 		AssetSystem.Tick();
@@ -374,44 +367,6 @@ static class StartupLoadProject
 		{
 			Log.Info( $"Compiling shaders took {sw.Elapsed.TotalSeconds:0.000}s" );
 		}
-	}
-
-	/// <summary>
-	/// Download all required cloud resources for each asset in the asset system, and remove any we don't need anymore 
-	/// </summary>
-	static async Task RefreshCloudAssets( CancellationToken token )
-	{
-		var sw = Stopwatch.StartNew();
-
-		packagesToDownload.AddRange( CloudAsset.GetAssetReferences( true ) );
-
-		// 1. remove any installed packages we no longer need
-		var required = new HashSet<string>();
-		if ( IGameInstance.Current?.Package is RemotePackage remotePackage )
-		{
-			// may require a game package, don't uninstall that
-			required.Add( remotePackage.FullIdent );
-		}
-
-		foreach ( var ident in packagesToDownload )
-		{
-			// normalise into org.ident, without version, so we can easily check below
-			if ( Package.TryParseIdentParts( ident, out var p ) )
-				required.Add( Package.FormatIdent( p.org, p.package ) );
-		}
-
-		foreach ( var package in AssetSystem.GetInstalledPackages() )
-		{
-			if ( required.Contains( package.FullIdent ) ) continue;
-
-			Log.Info( $"'{package.FullIdent}' is unused, cleaning up.." );
-			AssetSystem.UninstallPackage( package );
-		}
-
-		// 2. make sure everything we need is installed
-		await CloudAsset.Install( packagesToDownload.Distinct(), token );
-
-		Log.Info( $"..refresh complete (took {sw.Elapsed.TotalSeconds:0.000}s)" );
 	}
 
 	private static void ExportSettings( Project project )

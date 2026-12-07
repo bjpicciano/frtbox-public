@@ -816,6 +816,11 @@ public class ModelBuilderTests
 
 		// Boxes are built into convex hulls
 		Assert.AreEqual( 1, body.Hulls.Count );
+
+		// What a collider's outline draws: a box's twelve edges, and a sphere's rings on its surface
+		Assert.AreEqual( 12, body.Hulls[0].GetLines().Count() );
+		body.Spheres.Single().GetOutline( out var ring, out var pairs );
+		Assert.IsTrue( pairs.Length >= 6 && pairs.Length % 2 == 0 && ring.All( p => MathF.Abs( p.Distance( sphere.Center ) - sphere.Radius ) < 0.01f ) );
 	}
 
 	[TestMethod]

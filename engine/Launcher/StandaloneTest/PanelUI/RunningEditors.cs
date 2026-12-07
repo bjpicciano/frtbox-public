@@ -18,7 +18,7 @@ static class RunningEditors
 	{
 		var running = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
 
-		foreach ( var process in Process.GetProcessesByName( "sbox-dev" ) )
+		foreach ( var process in Process.GetProcessesByName( "frtbox-dev" ) )
 		{
 			try
 			{

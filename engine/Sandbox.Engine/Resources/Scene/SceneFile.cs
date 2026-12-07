@@ -17,7 +17,7 @@ public partial class SceneFile : GameResource
 			return null;
 
 		var existing = ResourceLibrary.Get<SceneFile>( path );
-		if ( existing is not null )
+		if ( existing is not null && !existing.IsPromise ) // f&rtbox: a source that didn't parse leaves an empty promise, where s&box's failed compile leaves no scene
 			return existing;
 
 		if ( Mounting.Directory.TryLoad( path, out var mounted ) && mounted is SceneFile sf )

@@ -1181,6 +1181,16 @@ public sealed class GraphicsContext
 	}
 
 	/// <summary>
+	/// Resolve multisampled <paramref name="source"/> into single-sampled <paramref name="destination"/> of its size and format.
+	/// Both are left in the copy's layouts, tracked.
+	/// </summary>
+	public void ResolveTexture( TextureHandle source, TextureHandle destination )
+	{
+		PrepareCopy( source, destination );
+		List.ResolveTexture( source, destination );
+	}
+
+	/// <summary>
 	/// Copy mip <paramref name="sourceMip"/>, layer <paramref name="sourceLayer"/> of <paramref name="source"/> into mip
 	/// <paramref name="destinationMip"/>, layer <paramref name="destinationLayer"/> of <paramref name="destination"/>, the
 	/// same size and format there, as <c>Graphics.CopyTexture</c> does between mips and slices. Both are left in the copy's
@@ -1221,6 +1231,44 @@ public sealed class GraphicsContext
 	{
 		if ( !Depth.IsValid ) throw new InvalidOperationException( "No depth is bound." );
 		return CopyDepth( Depth, destination, Viewport );
+	}
+
+	ShaderAttributes depthDrawAttributes;
+
+	/// <summary>
+	/// As <see cref="CopyDepth(TextureHandle)"/>, drawing the depth across with <paramref name="resolve"/> (<c>depthresolve</c>)
+	/// where a copy can't take it: depth formats that differ (a view's depth without stencil, grabbed into a target with one)
+	/// with the samples alike, or multisampled into one sample (its first), from a viewport at the depth's corner. The bound
+	/// targets and viewport are as they were after.
+	/// </summary>
+	public bool CopyDepth( TextureHandle destination, ShaderFile resolve )
+	{
+		if ( CopyDepth( destination ) ) return true;
+		var source = Depth;
+		var from = gpu.InfoOf( source );
+		var to = gpu.InfoOf( destination );
+		if ( resolve is null || !from.Format.IsDepth() || !to.Format.IsDepth() ) return false;
+		if ( to.Samples > 1 && to.Samples != from.Samples ) return false;
+		if ( Viewport.X != 0 || Viewport.Y != 0 ) return false;
+
+		var width = Math.Min( (int)Viewport.Z, to.Width );
+		var height = Math.Min( (int)Viewport.W, to.Height );
+		var (target, slice, srgb, viewport, mode) = (Target, DepthSlice, SrgbWrite, Viewport, Mode);
+		SetTarget( default, destination );
+		Viewport = new Num.Vector4( 0, 0, width, height );
+		Mode = null;
+		ClearDepth();
+
+		depthDrawAttributes ??= new ShaderAttributes();
+		depthDrawAttributes.Set( "SourceDepth", source );
+		depthDrawAttributes.SetCombo( "D_MSAA", from.Samples > 1 ? 1 : 0 );
+		depthDrawAttributes.SetCombo( "D_UPSCALE", 0 );
+		var drawn = DrawQuad( resolve, depthDrawAttributes, new Num.Vector4( -1, -1, 2, 2 ), 0xFFFFFFFF );
+
+		SetTarget( target, source, srgb, slice );
+		Viewport = viewport;
+		Mode = mode;
+		return drawn;
 	}
 
 	/// <summary>

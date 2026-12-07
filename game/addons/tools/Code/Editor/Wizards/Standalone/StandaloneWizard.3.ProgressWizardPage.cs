@@ -73,7 +73,22 @@ partial class StandaloneWizard
 
 			BodyLayout.AddStretchCell();
 
-			await Refresh();
+			try
+			{
+				await Refresh();
+			}
+			catch ( System.Exception e )
+			{
+				// An export can refuse before it runs (a project shader that doesn't compile): say so on the page
+				Log.Error( e );
+				Enabled = true;
+				Visible = true;
+				StepLabel.Text = "Export Failed";
+				CurrentOperationLabel.Text = "See the console for more info";
+				isFinished = true;
+				return;
+			}
+
 			Enabled = true;
 			Visible = true;
 
@@ -101,6 +116,9 @@ partial class StandaloneWizard
 			Exporter = await StandaloneExporter.FromConfig( PublishConfig );
 			Exporter.OnProgressChanged = ( progress ) =>
 			{
+				// f&rtbox: the export carries on when the wizard is closed, and the wizard's labels went with it
+				if ( !IsValid ) return;
+
 				LastProgress = progress;
 
 				ProgressLabel.Text = $"{progress.FilesDone} of {progress.FilesTotal} files processed";
@@ -127,6 +145,9 @@ partial class StandaloneWizard
 			{
 				await Exporter.Run();
 
+				// f&rtbox: closed while the export ran
+				if ( !IsValid ) return;
+
 				Wizard.wasSuccessful = true;
 
 				StepLabel.Text = "Done!";
@@ -134,6 +155,9 @@ partial class StandaloneWizard
 			}
 			catch
 			{
+				// f&rtbox: closed while the export ran
+				if ( !IsValid ) return;
+
 				StepLabel.Text = "Export Failed";
 				CurrentOperationLabel.Text = "See the console for more info";
 			}

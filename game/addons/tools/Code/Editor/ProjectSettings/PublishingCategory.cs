@@ -1,6 +1,6 @@
 namespace Editor.ProjectSettingPages;
 
-[Title( "Publishing" ), Icon( "cloud_upload" )]
+[Title( "Exported Content" ), Icon( "inventory_2" )]
 internal sealed class PublishingCategory : ProjectSettingsWindow.Category
 {
 	PublishSettingsWidget settings;

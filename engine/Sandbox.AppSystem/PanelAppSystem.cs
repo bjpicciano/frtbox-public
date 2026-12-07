@@ -39,7 +39,7 @@ public class PanelAppSystem : AppSystem
 
 		var createInfo = new AppSystemCreateInfo
 		{
-			WindowTitle = "s&box",
+			WindowTitle = "f&rtbox",
 			Flags = AppSystemFlags.IsEditor,
 		};
 

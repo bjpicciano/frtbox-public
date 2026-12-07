@@ -222,7 +222,7 @@ public sealed class WebSocket : IDisposable
 		}
 
 		socket.Options.SetRequestHeader( "User-Agent", Http.UserAgent );
-		socket.Options.SetRequestHeader( "Referer", Http.Referrer );
+		// f&rtbox: no Referer, as Http sends none
 
 		using var linkedCt = CancellationTokenSource.CreateLinkedTokenSource( lifetime, ct );
 

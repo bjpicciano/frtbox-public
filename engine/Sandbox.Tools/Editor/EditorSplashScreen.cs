@@ -21,7 +21,7 @@ internal sealed class EditorSplashScreen : PanelWindow
 	long LastFrame;
 	bool IsPumping;
 
-	public EditorSplashScreen() : base( "Opening s&box Editor", new Vector2( SplashWidth, 438 ), EditorCookie.Get<Vector2?>( "splash.position", null ), borderless: true )
+	public EditorSplashScreen() : base( "Opening f&rtbox Editor", new Vector2( SplashWidth, 438 ), EditorCookie.Get<Vector2?>( "splash.position", null ), borderless: true )
 	{
 		try
 		{
@@ -159,8 +159,12 @@ internal sealed class EditorSplashScreen : PanelWindow
 	/// <summary>
 	/// Set the current displayed message.
 	/// </summary>
+	// f&rtbox: read by the editor tests (Frtbox.Test.Editor)
+	internal static readonly List<string> Messages = [];
+
 	public static void SetMessage( string message )
 	{
+		if ( message is not null ) Messages.Add( message );
 		if ( Singleton is not { IsOpen: true } splash ) return;
 		splash.MessageLabel.Text = message ?? "Starting editor…";
 		Application.Spin();
@@ -190,7 +194,7 @@ internal sealed class EditorSplashScreen : PanelWindow
 			if ( !splash.IsVisible && splash.IsShown ) return;
 
 			var projectTitle = Project.Current?.Config?.Title;
-			splash.TitleLabel.Text = string.IsNullOrEmpty( projectTitle ) ? "s&box Editor" : $"s&box Editor — {projectTitle}";
+			splash.TitleLabel.Text = string.IsNullOrEmpty( projectTitle ) ? "f&rtbox Editor" : $"f&rtbox Editor — {projectTitle}";
 			if ( splash.Frame() ) PanelWindows.FrameEnd();
 			RestoreStallMonitor();
 			splash.LastFrame = Stopwatch.GetTimestamp();

@@ -155,7 +155,7 @@ internal class DrawTests : ISceneTest
 
 			// TODO - we should be able to load sprites from disk without making a material!!!
 
-			Gizmo.Draw.Sprite( 0, 16, "https://files.facepunch.com/garry/19f51cdf-43de-4d33-9b1c-7fc8166d6b1b.png" );
+			Gizmo.Draw.Sprite( 0, 16, Texture.White );
 			Gizmo.Draw.Sprite( Vector3.Right * 60.0f, 12.0f + MathF.Sin( RealTime.Now * 16.0f ) * 4.0f, "https://icons.iconarchive.com/icons/famfamfam/silk/16/box-icon.png" );
 			Gizmo.Draw.Sprite( Vector3.Right * -60.0f, 16, "https://icons.iconarchive.com/icons/famfamfam/silk/16/heart-icon.png" );
 		}

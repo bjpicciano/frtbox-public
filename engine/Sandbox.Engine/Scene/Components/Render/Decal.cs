@@ -12,7 +12,6 @@ namespace Sandbox;
 [Category( "Rendering" )]
 [Icon( "lens_blur" )]
 [EditorHandle( "materials/gizmo/decal.png" )]
-[HelpUrl( "https://sbox.game/dev/doc/scene/components/reference/decals/" )]
 public sealed partial class Decal : Component, Component.ExecuteInEditor, Component.ITemporaryEffect
 {
 	[Property, WideMode]

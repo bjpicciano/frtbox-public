@@ -2,7 +2,6 @@ using NativeEngine;
 using Sandbox.Engine;
 using System;
 using System.Reflection;
-using System.Runtime.InteropServices;
 
 namespace EngineTests;
 
@@ -65,8 +64,8 @@ public unsafe class SdlGamepadsTests
 	}
 
 	static void SetHeadless( bool value ) => typeof( Application ).GetProperty( nameof( Application.IsHeadless ) ).SetValue( null, value );
-	[UnmanagedCallersOnly] static int Init( long flags ) { initializes++; return failInit ? 0 : 1; }
-	[UnmanagedCallersOnly] static void Quit( long flags ) => quits++;
-	[UnmanagedCallersOnly] static int Mappings( IntPtr path ) { mappings++; return failMappings ? -1 : 0; }
-	[UnmanagedCallersOnly] static void Events( int enabled ) { }
+	static bool Init( Sdl.InitFlags flags ) { initializes++; return !failInit; }
+	static void Quit( Sdl.InitFlags flags ) => quits++;
+	static int Mappings( string path ) { mappings++; return failMappings ? -1 : 0; }
+	static void Events( bool enabled ) { }
 }

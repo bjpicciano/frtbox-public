@@ -71,7 +71,10 @@ internal sealed class EnvmapScheduler( SceneBridge bridge )
 	public static bool FacesInDrawing { get; set; } = true;
 
 	// Probes captured at least once: their later captures (bounces, refreshes) wait behind first ones
+	// f&rtbox: each with the cube it was captured into (EnvmapProbe.CubesMade): a probe enabled again has a new, black cube, whose capture is a first one
 	readonly ConditionalWeakTable<EnvmapProbe, object> captured = new();
+
+	bool Captured( EnvmapProbe envmap ) => captured.TryGetValue( envmap, out var cube ) && cube is int made && made == envmap.CubesMade;
 
 	// Probes whose last capture was quick (SceneBridge.QuickCapture): each gets a full one once every probe has its first
 	readonly ConditionalWeakTable<EnvmapProbe, object> quick = new();
@@ -210,7 +213,7 @@ internal sealed class EnvmapScheduler( SceneBridge bridge )
 	internal EnvmapProbe Next( Scene scene, CameraComponent camera )
 	{
 		var seen = Pick( scene, camera );
-		if ( seen is not null && !captured.TryGetValue( seen, out _ ) ) return seen;
+		if ( seen is not null && !Captured( seen ) ) return seen;
 		return NearestFirstCapture( scene, camera.WorldPosition ) ?? seen ?? NearestQuick( scene, camera.WorldPosition );
 	}
 
@@ -264,7 +267,7 @@ internal sealed class EnvmapScheduler( SceneBridge bridge )
 		var count = probes?.Count ?? 0;
 		for ( int i = 0; i < count; i++ )
 		{
-			if ( probes[i] is not EnvmapProbe { Dirty: true } envmap || !envmap.IsValid || captured.TryGetValue( envmap, out _ ) ) continue;
+			if ( probes[i] is not EnvmapProbe { Dirty: true } envmap || !envmap.IsValid || Captured( envmap ) ) continue;
 			var distance = eye.DistanceSquared( envmap.WorldPosition );
 			if ( distance >= bestDistance ) continue;
 			best = envmap;
@@ -281,7 +284,7 @@ internal sealed class EnvmapScheduler( SceneBridge bridge )
 		var count = probes?.Count ?? 0;
 		for ( int i = 0; i < count; i++ )
 		{
-			if ( probes[i] is EnvmapProbe { Dirty: true } envmap && envmap.IsValid && !captured.TryGetValue( envmap, out _ ) ) return true;
+			if ( probes[i] is EnvmapProbe { Dirty: true } envmap && envmap.IsValid && !Captured( envmap ) ) return true;
 		}
 
 		return false;
@@ -309,7 +312,7 @@ internal sealed class EnvmapScheduler( SceneBridge bridge )
 
 			var distance = eye.Distance( center ) - radius;
 			var coverage = distance <= 1 ? 1000f : radius / distance;
-			var score = coverage * (captured.TryGetValue( envmap, out _ ) ? 1 : 4);
+			var score = coverage * (Captured( envmap ) ? 1 : 4);
 			if ( score <= bestScore ) continue;
 			best = envmap;
 			bestScore = score;
@@ -337,7 +340,7 @@ internal sealed class EnvmapScheduler( SceneBridge bridge )
 	internal static float FirstCaptureFit( float frameMs, float drawnMs ) => frameMs <= 0 ? float.MaxValue : FirstCaptureFrameMs - Math.Max( frameMs - drawnMs, 0 );
 
 	/// <summary>Count <paramref name="envmap"/> as captured: its next capture is a refresh. For tests.</summary>
-	internal void MarkCaptured( EnvmapProbe envmap ) => captured.AddOrUpdate( envmap, null );
+	internal void MarkCaptured( EnvmapProbe envmap ) => captured.AddOrUpdate( envmap, envmap.CubesMade );
 
 	/// <summary>Count <paramref name="envmap"/>'s last capture as quick: it's refined once every probe has its first. For tests.</summary>
 	internal void MarkQuick( EnvmapProbe envmap ) => SetQuick( envmap, true );
@@ -357,7 +360,7 @@ internal sealed class EnvmapScheduler( SceneBridge bridge )
 	{
 		var start = System.Diagnostics.Stopwatch.GetTimestamp();
 		var spreads = spread && SpreadFaces;
-		var isQuick = bridge is not null && spreads && QuickFirstCaptures && !captured.TryGetValue( envmap, out _ );
+		var isQuick = bridge is not null && spreads && QuickFirstCaptures && !Captured( envmap );
 		if ( bridge is not null )
 		{
 			bridge.SpreadCaptureMs = spreads ? Math.Max( credit, 0 ) : -1;
@@ -378,7 +381,7 @@ internal sealed class EnvmapScheduler( SceneBridge bridge )
 		}
 
 		var ms = (float)System.Diagnostics.Stopwatch.GetElapsedTime( start ).TotalMilliseconds;
-		captured.AddOrUpdate( envmap, null );
+		captured.AddOrUpdate( envmap, envmap.CubesMade );
 		SetQuick( envmap, isQuick );
 		lastCost = ms;
 		credit -= ms;

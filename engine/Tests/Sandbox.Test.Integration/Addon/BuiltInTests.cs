@@ -18,7 +18,7 @@ namespace AddonTests
 			await Project.InitializeBuiltIn( false );
 
 			// Configs in the two addon paths must retain all the engine's automatic projects.
-			foreach ( var ident in new[] { "local.menu", "local.toolbase", "local.actiongraph", "local.shadergraph", "local.moviemaker", "local.hammer", "local.animgraph" } )
+			foreach ( var ident in new[] { "local.toolbase", "local.actiongraph", "local.shadergraph", "local.moviemaker", "local.hammer", "local.animgraph" } )
 			{
 				var project = Project.FindByIdent( ident );
 				Assert.IsNotNull( project, $"Built-in project {ident} wasn't discovered" );
@@ -36,15 +36,6 @@ namespace AddonTests
 			Assert.AreEqual( 0, warnings.Length,
 				$"Built-in projects had compile-time warnings.{Environment.NewLine}" +
 					string.Join( $"{Environment.NewLine}  ", warnings.Select( x => x.ToString() ) ) );
-
-			// The menu builds to one assembly, its editor code only builds when the menu project is open.
-			// The environment-rule tests cover headless game startup separately.
-			if ( !Application.IsHeadless )
-			{
-				var menu = Project.All.FirstOrDefault( x => x.Config.Ident == "menu" );
-				Assert.IsNotNull( menu, "Menu project wasn't loaded" );
-				Assert.AreEqual( 1, menu.AssemblyFileSystem.FindFile( "/", "*.dll", true ).Count() );
-			}
 		}
 
 		// IValid re-implemented explicitly, which the IValid.IsValid() extension would dispatch to

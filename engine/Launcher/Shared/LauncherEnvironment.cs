@@ -81,34 +81,31 @@ public static class LauncherEnvironment
 		// make the game dir our current dir
 		Environment.CurrentDirectory = GamePath;
 
+		// FACEPUNCH_ENGINE too, which upstream code reads: whatever either held was inherited (s&box's user-level one reaches every process) and is never acted on
+		System.Environment.SetEnvironmentVariable( "FRTBOX_ENGINE", GamePath );
 		System.Environment.SetEnvironmentVariable( "FACEPUNCH_ENGINE", GamePath );
 
 		UpdateNativeDllPath( nativeDllPath );
 
-		// Don't update the user-level FACEPUNCH_ENGINE env var if we're running an exported standalone game!
+		// Don't update the user-level FRTBOX_ENGINE env var if we're running an exported standalone game!
 #if !SBOX_STANDALONE
 		_ = UpdateEnginePathAsync( GamePath );
 #endif
 	}
 
 	/// <summary>
-	/// Allows unit tests and csproj to find the engine path.
+	/// Allows agents and tools started outside the engine to find it. Only FRTBOX_ENGINE persists: s&amp;box's user-level
+	/// FACEPUNCH_ENGINE is never read or written.
 	/// </summary>
 	private static async Task UpdateEnginePathAsync( string gamePath )
 	{
 		try
 		{
-			await Task.Run( () =>
-			{
-				if ( System.Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE", EnvironmentVariableTarget.User ) != gamePath )
-				{
-					System.Environment.SetEnvironmentVariable( "FACEPUNCH_ENGINE", gamePath, EnvironmentVariableTarget.User );
-				}
-			} ).ConfigureAwait( false );
+			await Task.Run( () => Frtbox.EngineVariable.Update( gamePath ) ).ConfigureAwait( false );
 		}
 		catch ( Exception e )
 		{
-			Console.Error.WriteLine( $"Failed to update FACEPUNCH_ENGINE: {e}" );
+			Console.Error.WriteLine( $"Failed to update FRTBOX_ENGINE: {e}" );
 		}
 	}
 

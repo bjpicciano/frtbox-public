@@ -42,7 +42,7 @@ internal static class ScreenCaptureUtility
 	/// </summary>
 	public static string GenerateScreenshotFilename( string extension, string filePath = "screenshots" )
 	{
-		var fileName = SafePath.ToFileName( ScreenshotService.ScreenshotPrefix, "sbox_" );
+		var fileName = SafePath.ToFileName( ScreenshotService.ScreenshotPrefix, "frtbox_" );
 
 		// Format extension with dot if needed
 		string extensionSeparator = "";

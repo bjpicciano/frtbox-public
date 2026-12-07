@@ -7,8 +7,6 @@
 		<RootNamespace>Sandbox.Services</RootNamespace>
 		<Title>Sandbox.Services</Title>
 		<Version>1.0.6</Version>
-		<Authors>facepunch, garry</Authors>
-		<Company>facepunch</Company>
 	</PropertyGroup>
 
 	<ItemGroup>

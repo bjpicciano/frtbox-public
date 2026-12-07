@@ -566,7 +566,9 @@ public static partial class Networking
 		}
 
 		var success = await DedicatedServer.Start( config );
-		if ( !success )
+
+		// Without a Steam game server, a server that takes local instances (net_allow_local) still hosts them on loopback
+		if ( !success && !AllowLocal )
 		{
 			// Currently we shutdown the server if we fail to start the lobby, however lets clean up just incase.
 			lock ( NetworkThreadLock )
@@ -578,8 +580,11 @@ public static partial class Networking
 
 		lock ( NetworkThreadLock )
 		{
-			System.AddSocket( DedicatedServer.IpSocket );
-			System.AddSocket( DedicatedServer.IdSocket );
+			if ( success )
+			{
+				System.AddSocket( DedicatedServer.IpSocket );
+				System.AddSocket( DedicatedServer.IdSocket );
+			}
 
 			if ( AllowLocal )
 			{
@@ -588,6 +593,12 @@ public static partial class Networking
 
 			if ( token.IsCancellationRequested )
 				return false;
+
+			if ( !success )
+			{
+				Log.Info( $"Server started for this machine only, on 127.0.0.1:{LocalPort} (no Steam game server)" );
+				return true;
+			}
 
 			Log.Info( $"Server started! (SteamID: {SteamNative.GameServer.GetSteamId()})" );
 			if ( !HideAddress )
@@ -634,7 +645,15 @@ public static partial class Networking
 		if ( token.IsCancellationRequested )
 			return false;
 
-		var socket = await SteamLobbySocket.Create( config );
+		// f&rtbox: with no Steam client there is no lobby to ask for; a host that takes local instances still takes them
+		if ( !SteamClient.IsValid && TakesLocalInstances )
+		{
+			AddLocalListenSocket( net );
+			Frtbox.EngineDiagnostics.Info( Log, $"Hosting for this machine only, on 127.0.0.1:{LocalPort} (no Steam lobby)" );
+			return true;
+		}
+
+		var socket = SteamClient.IsValid ? await SteamLobbySocket.Create( config ) : null;
 		if ( socket is null )
 		{
 			if ( token.IsCancellationRequested )
@@ -673,12 +692,14 @@ public static partial class Networking
 		Disconnect();
 	}
 
+	static bool TakesLocalInstances => Application.IsEditor || Application.IsStandalone || Application.IsJoinLocal;
+
 	/// <summary>
 	/// Listen on loopback so local instances can join us.
 	/// </summary>
 	internal static void AddLocalListenSocket( NetworkSystem net )
 	{
-		if ( !Application.IsEditor && !Application.IsStandalone && !Application.IsJoinLocal )
+		if ( !TakesLocalInstances )
 			return;
 
 		if ( net.Sockets.Any( s => s is TcpSocket ) )
@@ -856,6 +877,13 @@ public static partial class Networking
 
 	static async Task<ConnectResult> TryConnectCore( string target, int retries, CancellationToken token )
 	{
+		// A game the command line starts (+game) loads first, so a connect given with it joins with that game on disk
+		while ( Frtbox.GameClient.IsLaunching )
+		{
+			token.ThrowIfCancellationRequested();
+			await Task.Delay( 50, token );
+		}
+
 		token.ThrowIfCancellationRequested();
 		LeaveCurrentGame();
 

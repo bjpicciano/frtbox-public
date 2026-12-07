@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<RootNamespace>Frtbox.Audio</RootNamespace>
+		<AssemblyName>Frtbox.Audio</AssemblyName>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+	</PropertyGroup>
+
+	<!-- The SDL3 version is the engine's own pin, read where it is set; engine/Tools/NativeDeps/deps.json pins its release by hash. -->
+	<PropertyGroup>
+		<RemoteDepsText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../Tools/SboxBuild/Native/RemoteDeps.cs'))</RemoteDepsText>
+		<Sdl3Version>$([System.Text.RegularExpressions.Regex]::Match($(RemoteDepsText), '"sdl3",\s*"release-([0-9.]+)"').Groups[1].Value)</Sdl3Version>
+	</PropertyGroup>
+
+	<Target Name="RequireSdl3Version" BeforeTargets="CoreCompile">
+		<Error Condition="'$(Sdl3Version)' == ''" Text="No SDL3 pin found in engine/Tools/SboxBuild/Native/RemoteDeps.cs" />
+	</Target>
+
+	<ItemGroup>
+		<PackageReference Include="Concentus" Version="2.2.3" />
+		<PackageReference Include="NLayer" Version="3.0.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Frtbox.Test.Audio" />
+		<AssemblyMetadata Include="Sdl3Version" Value="$(Sdl3Version)" />
+	</ItemGroup>
+
+</Project>

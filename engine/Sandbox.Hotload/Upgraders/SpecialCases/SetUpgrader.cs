@@ -6,10 +6,10 @@ using System.Linq;
 namespace Sandbox.Upgraders.SpecialCases;
 
 [UpgraderGroup( typeof( CollectionsUpgraderGroup ) )]
-internal abstract class BaseSetUpgrader( Type genericTypeDefinition )
+internal abstract partial class BaseSetUpgrader( Type genericTypeDefinition ) // f&rtbox: partial, for Frtbox/CollectionWrappers.cs
 	: KeyedCollectionUpgrader<object>( genericTypeDefinition )
 {
-	private sealed class Wrapper<T>( ISet<T> set ) : ICollectionWrapper
+	private sealed partial class Wrapper<T>( ISet<T> set ) : ICollectionWrapper // f&rtbox: partial, for Frtbox/CollectionWrappers.cs
 	{
 		public IEnumerator<object> GetEnumerator() => set.Cast<object>().GetEnumerator();
 
@@ -25,6 +25,7 @@ internal abstract class BaseSetUpgrader( Type genericTypeDefinition )
 	protected override object GetKey( object item ) => item;
 	protected override ICollectionWrapper Wrap( object collection )
 	{
+		if ( WrapCached( collection ) is { } wrapped ) return wrapped; // f&rtbox: one constructor per collection type, not a generic instantiation per call; a swap wraps every set three times
 		var elemType = collection.GetType().GetGenericArguments()[0];
 		var wrapperType = typeof( Wrapper<> ).MakeGenericType( elemType );
 

@@ -221,6 +221,7 @@ public partial class RenderSettings
 		return mode switch
 		{
 			UpscalerMode.DLSS => RenderBackend.Default is BorealisVulkanRenderBackend borealis && Borealis.Backend.Upscalers.TemporalUpscaler.Supports( borealis.Device, Borealis.Backend.Upscalers.TemporalUpscalerKind.Dlss ),
+			UpscalerMode.FSR3 => RenderBackend.Default is BorealisVulkanRenderBackend fsr && Borealis.Backend.Upscalers.TemporalUpscaler.Supports( fsr.Device, Borealis.Backend.Upscalers.TemporalUpscalerKind.Fsr3 ), // f&rtbox: the upscaler library is closed and never loaded, so a settings screen must not offer it
 			UpscalerMode.Stretch => false,
 			_ => true,
 		};

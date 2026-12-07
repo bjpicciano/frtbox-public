@@ -63,13 +63,13 @@ public sealed partial class Project
 	/// The URL to the package's page for editing
 	/// </summary>
 	[JsonIgnore]
-	public string EditUrl => $"https://sbox.game/{Config.FullIdent.Replace( ".", "/" )}/edit";
+	public string EditUrl => null;
 
 	/// <summary>
 	/// The URL to the package's page for viewing/linking
 	/// </summary>
 	[JsonIgnore]
-	public string ViewUrl => $"https://sbox.game/{Config.FullIdent.Replace( ".", "/" )}/";
+	public string ViewUrl => null;
 
 	/// <summary>
 	/// Configuration of the project.

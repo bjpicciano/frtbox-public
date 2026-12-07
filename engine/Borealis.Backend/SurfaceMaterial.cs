@@ -207,9 +207,13 @@ public abstract class SurfaceMaterial : GpuMaterial, IStreamDependent
 	/// </summary>
 	private protected virtual bool AffectsState( int offset ) => true;
 
+	// f&rtbox: before the record is written for a draw, once per change of the material that's drawn
+	private protected virtual void Writing() { }
+
 	/// <summary>Writes the record with resolved bindless texture slots, using sRGB views for sRGB fields.</summary>
 	internal void WriteRecord( Span<byte> into, Func<GpuTexture, bool, int> slot )
 	{
+		Writing();
 		lock ( record )
 		{
 			record.CopyTo( into );

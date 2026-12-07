@@ -21,7 +21,6 @@ internal sealed class HeadlessRenderBackend : RenderBackend
 
 	readonly ConditionalWeakTable<GpuBuffer, byte[]> buffers = new();
 	readonly System.Threading.Lock bufferLock = new();
-	ContentFiles files;
 	RenderViewport viewport;
 
 	//
@@ -47,8 +46,8 @@ internal sealed class HeadlessRenderBackend : RenderBackend
 	}
 
 	/// <summary>
-	/// A rectangle of a mip and slice, decoded on the CPU: from the texture's compiled file when it was loaded from one,
-	/// else from the pixels it was made with (mip 0). False for anything else (a render target's drawing).
+	/// A rectangle of a mip and slice, decoded on the CPU from the pixels the texture was made with (mip 0). False for
+	/// anything else (a render target's drawing).
 	/// </summary>
 	public override unsafe bool ReadPixels( Texture texture, NativeRect source, int slice, int mip, NativeRect destination, IntPtr data, ImageFormat format, int stride )
 	{
@@ -57,19 +56,6 @@ internal sealed class HeadlessRenderBackend : RenderBackend
 		var pixel = ImageLoader.GetMemRequired( 1, 1, 1, 1, format );
 		if ( pixel <= 0 ) return false;
 		stride = stride > 0 ? stride : destination.w * pixel;
-
-		if ( CompiledFile( texture ) is { } file )
-		{
-			if ( mip < 0 || mip >= file.Mips || mip < file.TopMip || slice < 0 ) return false;
-			if ( BorealisVulkanRenderBackend.ImageFormatOf( file.Format ) is not { } stored ) return false;
-
-			int width = Math.Max( file.Width >> mip, 1 ), height = Math.Max( file.Height >> mip, 1 );
-			var depth = file.Dimension == Borealis.Vulkan.TextureDimension.Texture3D ? Math.Max( file.Depth >> mip, 1 ) : 1;
-			if ( slice >= file.Slices * depth ) return false;
-
-			var sliceBytes = file.Format.RowPitch( width ) * file.Format.Rows( height );
-			return CopyPixels( file.Mip( mip ).Slice( sliceBytes * slice, sliceBytes ), stored, file.Format.IsCompressed(), width, height, source, destination, data, format, pixel, stride );
-		}
 
 		if ( texture.InitialPixels is { } pixels && mip == 0 && slice == 0 && texture.Depth <= 1 )
 		{
@@ -82,62 +68,6 @@ internal sealed class HeadlessRenderBackend : RenderBackend
 		}
 
 		return false;
-	}
-
-	/// <summary>The compiled file a texture was loaded from, read whole, or null.</summary>
-	TextureFile CompiledFile( Texture texture )
-	{
-		var path = texture.ResourcePath;
-		if ( string.IsNullOrEmpty( path ) || !path.EndsWith( ".vtex", StringComparison.OrdinalIgnoreCase ) ) return null;
-		if ( Files.Find( path ) is not { } file ) return null;
-
-		try
-		{
-			return TextureFile.Load( file );
-		}
-		catch ( Exception e ) when ( e is System.IO.IOException or System.IO.InvalidDataException or NotSupportedException )
-		{
-			return null;
-		}
-	}
-
-	/// <summary>The engine's content folders, then wherever the process has mounted files (a content worker's roots).</summary>
-	ContentFiles Files
-	{
-		get
-		{
-			if ( files is not null ) return files;
-			var found = ContentFiles.FindGame();
-			found.Resolve = MountedFile;
-			return files = found;
-		}
-	}
-
-	static string MountedFile( string path )
-	{
-		if ( BorealisVulkanRenderBackend.MountedFile( path ) is { } found ) return found;
-		if ( Sandbox.Engine.GlobalContext.Current?.FileMount is not { } mount ) return null;
-
-		try
-		{
-			return mount.FileExists( path ) ? mount.GetFullPath( path ) : null;
-		}
-		catch ( System.IO.IOException )
-		{
-			return null;
-		}
-	}
-
-	public override byte[] ReadCompiledPrefix( string path, long most )
-	{
-		try
-		{
-			return Files.TryReadPrefix( path, most );
-		}
-		catch ( System.IO.IOException )
-		{
-			return null;
-		}
 	}
 
 	//

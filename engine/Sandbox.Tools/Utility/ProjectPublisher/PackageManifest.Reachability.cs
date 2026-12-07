@@ -15,7 +15,7 @@ public partial class ProjectPublisher
 			// Existing projects keep publishing all assets until they opt in.
 			if ( !publishingOptions.PublishUsedAssetsOnly ) return assets;
 
-			progress?.SetProgressMessage( "Finding publish roots.." );
+			progress?.SetProgressMessage( "Finding the scenes and settings to export.." );
 			var configuredPaths = GetConfiguredScenePaths( project.Config ).Where( IsReferencePath ).ToList();
 			foreach ( var file in Assets.Where( x => x.Name.StartsWith( "ProjectSettings/", StringComparison.OrdinalIgnoreCase )
 				&& (x.Name.EndsWith( ".config", StringComparison.OrdinalIgnoreCase ) || x.Name.EndsWith( ".json", StringComparison.OrdinalIgnoreCase )) ) )

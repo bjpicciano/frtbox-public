@@ -59,6 +59,9 @@ internal static class EditorContentBuild
 
 	public static bool IsBuilding => building;
 
+	// f&rtbox: resources load from their source files and nothing is compiled (README hard rule), so a content build has nothing to do
+	static bool LoadsFromSource => true;
+
 	/// <summary>
 	/// Lets the current editor build finish before a scene compiler writes to the same content roots.
 	/// </summary>
@@ -69,6 +72,8 @@ internal static class EditorContentBuild
 	/// </summary>
 	public static async Task Startup( Project project )
 	{
+		if ( LoadsFromSource ) return;
+
 		EditorContentBuild.project = null;
 		cancellation?.Cancel();
 		if ( incrementalBuild is not null ) await Pumping( incrementalBuild );

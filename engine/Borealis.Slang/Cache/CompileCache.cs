@@ -19,17 +19,25 @@ internal static class CompileCache
 	static readonly Dictionary<string, string> identities = new( StringComparer.OrdinalIgnoreCase );
 
 	/// <summary>
-	/// Use the compiler version, Slang build tag and optimizer identity so offline entries work across platforms and
-	/// assembly rebuilds that produce the same shaders.
+	/// The compiler's identity: <see cref="SlangCompiler.Version"/> (what this assembly makes of a source), the Slang it
+	/// drives (its build tag) and the optimizer after it (<see cref="SpirvOptimizer.Identity"/>). Not this assembly's build, so an
+	/// engine build, or a Debug build beside a Release one, keeps every entry whose inputs didn't change; nor the platform's
+	/// libraries, so the offline compiles the build makes on Windows are current on Linux and macOS, which ship them. Where
+	/// Slang isn't installed, the compiler <see cref="SlangOutput.Folder"/>'s records were made with (<see cref="SlangOutput.CompilerFile"/>).
 	/// </summary>
 	public static string Identity( string slangDirectory )
 	{
 		lock ( identities )
 		{
 			if ( identities.TryGetValue( slangDirectory, out var known ) ) return known;
-			return identities[slangDirectory] = $"{SlangCompiler.Version}:slang {Native.SlangApi.BuildTag( slangDirectory ) ?? "none"}:{SpirvOptimizer.Identity( slangDirectory )}";
+			var compiler = InstalledCompiler( slangDirectory ) ?? SlangOutput.RecordedCompiler( SlangOutput.Folder ) ?? "slang none:none";
+			return identities[slangDirectory] = $"{SlangCompiler.Version}:{compiler}";
 		}
 	}
+
+	/// <summary>The Slang in <paramref name="slangDirectory"/> (its build tag) and the optimizer after it, or null when Slang isn't there.</summary>
+	internal static string InstalledCompiler( string slangDirectory ) =>
+		Native.SlangApi.BuildTag( slangDirectory ) is { } tag ? $"slang {tag}:{SpirvOptimizer.Identity( slangDirectory )}" : null;
 
 	internal static string Hash( string text ) => Convert.ToHexString( SHA256.HashData( Encoding.UTF8.GetBytes( text ) ) );
 

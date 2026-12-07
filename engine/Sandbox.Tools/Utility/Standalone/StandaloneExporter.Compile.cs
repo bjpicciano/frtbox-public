@@ -9,6 +9,9 @@ partial class StandaloneExporter
 		if ( !compilerSettings.GetPreprocessorSymbols().Contains( "STANDALONE" ) )
 			compilerSettings.DefineConstants += ";STANDALONE";
 
+		if ( _exportConfig.DedicatedServer && !compilerSettings.GetPreprocessorSymbols().Contains( "SERVER" ) )
+			compilerSettings.DefineConstants += ";SERVER";
+
 		var generated = await EditorUtility.Projects.Compile( Project, compilerSettings, ( s ) => Logger.Info( $"[Compiler] {s}" ) );
 		if ( generated == null )
 		{

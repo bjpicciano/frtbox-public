@@ -48,6 +48,7 @@ public static class Standalone
 		//
 		// Init Steam
 		//
+		if ( Sandbox.SteamApi.SteamClient.IsValid ) return; // f&rtbox: an export's menu host has initialised it (MenuDll.Bootstrap, before this)
 		Sandbox.SteamApi.SteamClient.Init();
 	}
 

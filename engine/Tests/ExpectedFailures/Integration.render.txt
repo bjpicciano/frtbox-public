@@ -1,0 +1,1 @@
+# Sandbox.Test.Integration tests that fail for a rendering reason (post-processing, scene objects, the Borealis bridge). One test per line, as the trx names it, then " # " and why, then " # message: " and the message it fails with.

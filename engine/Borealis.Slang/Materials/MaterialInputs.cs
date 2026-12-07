@@ -43,6 +43,12 @@ public sealed partial class MaterialInputs
 	/// </summary>
 	public IReadOnlyList<VertexInput> VertexInputs { get; init; } = [];
 
+	/// <summary>
+	/// The vertex shader's inputs in its default combo (every dynamic combo off) for these feature values, in the order the
+	/// struct declares them: what a vertex buffer built for this material by itself has to supply.
+	/// </summary>
+	public IReadOnlyList<VertexInput> DefaultVertexInputs { get; init; } = [];
+
 	/// <summary>The input textures, by name.</summary>
 	public IReadOnlyDictionary<string, Input> Inputs { get; init; }
 
@@ -105,7 +111,7 @@ public sealed partial class MaterialInputs
 		var hidden = new HashSet<string>( StringComparer.Ordinal );
 		var featureLines = new List<string>();
 		var used = new HashSet<string>( StringComparer.Ordinal );
-		IReadOnlyList<VertexInput> vertexInputs = [];
+		IReadOnlyList<VertexInput> vertexInputs = [], defaultVertexInputs = [];
 		string representative = null;
 
 		// The block's feature rules first, as vfx applies a shader's before it reads anything for a material's values
@@ -118,7 +124,11 @@ public sealed partial class MaterialInputs
 			var text = StageText( module, stage, values );
 
 			// A surface declares the vertex inputs in its block, read with the pixel stage's lines; a module in its vertex stage
-			if ( stage == (surface ? StageKind.Pixel : StageKind.Vertex) ) vertexInputs = ReadVertexInputs( module, stage, values, text );
+			if ( stage == (surface ? StageKind.Pixel : StageKind.Vertex) )
+			{
+				vertexInputs = ReadVertexInputs( module, stage, values, text );
+				defaultVertexInputs = [.. VertexStruct( text )];
+			}
 
 			var conditions = Conditions( module, values );
 			bool Active( string annotations ) => ActiveIf().Match( annotations ) is not { Success: true } condition || PassPreprocessor.Holds( condition.Groups["expression"].Value, conditions ) != false;
@@ -177,7 +187,7 @@ public sealed partial class MaterialInputs
 		if ( representative is not null && !textures.Exists( t => t.Name == representative ) && textures.Find( t => t.Name.TrimEnd( '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ) == representative ) is { } numbered )
 			representative = numbered.Name;
 
-		return new MaterialInputs { Version = HeaderVersion().Match( module.Text ) is { Success: true } version ? int.Parse( version.Groups[1].Value, CultureInfo.InvariantCulture ) : 0, Inputs = inputs, Textures = [.. textures.Where( t => used.Contains( t.Name ) )], Declared = textures, Attributes = attributes, RepresentativeTexture = representative, Parameters = parameters, VertexInputs = vertexInputs, ExpressionAttributes = expressionAttributes, ShownTextures = [.. textures.Where( t => (used.Contains( t.Name ) || conditioned.Contains( t.Name )) && !hidden.Contains( t.Name ) )], FeatureLines = EditorLines( featureLines ) };
+		return new MaterialInputs { Version = HeaderVersion().Match( module.Text ) is { Success: true } version ? int.Parse( version.Groups[1].Value, CultureInfo.InvariantCulture ) : 0, Inputs = inputs, Textures = [.. textures.Where( t => used.Contains( t.Name ) )], Declared = textures, Attributes = attributes, RepresentativeTexture = representative, Parameters = parameters, VertexInputs = vertexInputs, DefaultVertexInputs = defaultVertexInputs, ExpressionAttributes = expressionAttributes, ShownTextures = [.. textures.Where( t => (used.Contains( t.Name ) || conditioned.Contains( t.Name )) && !hidden.Contains( t.Name ) )], FeatureLines = EditorLines( featureLines ) };
 	}
 
 	/// <summary>

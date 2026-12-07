@@ -12,7 +12,7 @@ namespace Sandbox.Upgraders.SpecialCases;
 /// Base class for upgraders that process collections that store items with unique keys,
 /// like <see cref="Dictionary{TKey,TValue}"/> and <see cref="HashSet{T}"/>.
 /// </summary>
-internal abstract class KeyedCollectionUpgrader<TItem>( Type genericTypeDefinition ) : Hotload.InstanceUpgrader
+internal abstract partial class KeyedCollectionUpgrader<TItem>( Type genericTypeDefinition ) : Hotload.InstanceUpgrader // f&rtbox: partial, for Frtbox/CollectionWrappers.cs
 {
 	/// <summary>
 	/// Which collection type does this upgrader process?
@@ -27,6 +27,7 @@ internal abstract class KeyedCollectionUpgrader<TItem>( Type genericTypeDefiniti
 		int? Count { get; }
 		void Clear();
 		bool Add( TItem item );
+		bool Contains( TItem item ) => false; // f&rtbox: lets an unchanged collection stay as it is (OnProcessInstance)
 	}
 
 	#region Overridable
@@ -153,6 +154,7 @@ internal abstract class KeyedCollectionUpgrader<TItem>( Type genericTypeDefiniti
 				upgraded.Add( GetNewInstance( oldItem ) );
 			}
 
+			if ( ReferenceEquals( oldInstance, newInstance ) && Unchanged( oldItems, upgraded, newWrapped ) ) return 1; // f&rtbox: scenes hold sets and dictionaries of tens of thousands of objects (Frtbox/CollectionWrappers.cs)
 			newWrapped.Clear();
 
 			foreach ( var upgradedItem in upgraded )

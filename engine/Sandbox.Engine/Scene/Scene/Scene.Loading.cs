@@ -124,6 +124,11 @@ public partial class Scene : GameObject
 			//	await Task.DelayRealtime( 100 );
 			//}
 
+			// f&rtbox: the models still importing (Frtbox.PendingResources)
+			if ( this is not PrefabScene ) await Frtbox.PendingResources.WaitAsync( () => !isCurrent() );
+
+			if ( !IsValid ) return;
+
 			// While the loading screen is still up, give back the free space the load left in the managed heap
 			if ( this is not PrefabScene ) await ClosedGameMemory.CompactAfterLoad( this, contentLoaded: true );
 

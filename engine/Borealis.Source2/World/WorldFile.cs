@@ -1,5 +1,4 @@
 using Borealis.Source2.Models;
-using Borealis.Source2.Resources;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -14,6 +13,8 @@ namespace Borealis.Source2.World;
 /// </summary>
 public sealed class WorldFile
 {
+	// f&rtbox: without the reader of a compiled .vwrld_c and its nodes (Load, WorldNode.Read): a world is asked of the content
+	// source (IContentSource.LoadWorld).
 	/// <summary>The world's path, <c>maps/construct_25/world.vwrld</c>.</summary>
 	public string Name { get; init; }
 
@@ -32,34 +33,6 @@ public sealed class WorldFile
 	/// <summary>The bounds of every node, or zero for a world without any.</summary>
 	public (Vector3 Mins, Vector3 Maxs) Bounds => Nodes.Count == 0 ? default
 		: (Nodes.Select( x => x.Mins ).Aggregate( Vector3.Min ), Nodes.Select( x => x.Maxs ).Aggregate( Vector3.Max ));
-
-	/// <summary>
-	/// Read a world and its nodes from <paramref name="content"/> (a map's VPK added with
-	/// <see cref="ContentFiles.AddPackage"/>, usually).
-	/// </summary>
-	public static WorldFile Load( ContentFiles content, string path )
-	{
-		var root = Data( content.Read( path ), path );
-		var nodes = new List<WorldNode>();
-		foreach ( var node in Kv.Objects( root.Get( "m_worldNodes" ) ) )
-		{
-			var prefix = (node.Get( "m_worldNodePrefix" ) as string ?? "").Replace( '\\', '/' );
-			nodes.Add( WorldNode.Read( Data( content.Read( prefix + ".vwnod" ), prefix ), prefix, Kv.Vector3( node.Get( "m_vMinBounds" ) ), Kv.Vector3( node.Get( "m_vMaxBounds" ) ) ) );
-		}
-
-		var lighting = root.Get( "m_worldLightingInfo" ) as Dictionary<string, object>;
-		return new WorldFile
-		{
-			Name = path,
-			Nodes = nodes,
-			EntityLumps = Kv.Strings( root.Get( "m_entityLumps" ) ),
-			Lightmaps = Kv.Strings( lighting?.Get( "m_lightMaps" ) ),
-			LightmapUvScale = lighting?.Get( "m_vLightmapUvScale" ) is object[] { Length: >= 2 } scale ? new Vector2( (float)Kv.Number( scale[0] ), (float)Kv.Number( scale[1] ) ) : Vector2.One,
-		};
-	}
-
-	static Dictionary<string, object> Data( byte[] bytes, string path )
-		=> Kv3.Read( ResourceFile.Read( bytes ).Block( "DATA" ) ) as Dictionary<string, object> ?? throw new InvalidDataException( $"{path}: DATA isn't an object" );
 }
 
 /// <summary>
@@ -84,84 +57,6 @@ public sealed class WorldNode
 
 	/// <summary>Layer names, which <see cref="WorldSceneObject.Layer"/> and <see cref="WorldAggregate.Layer"/> index.</summary>
 	public IReadOnlyList<string> LayerNames { get; init; }
-
-	internal static WorldNode Read( Dictionary<string, object> root, string prefix, Vector3 mins, Vector3 maxs )
-	{
-		var layers = Kv.Numbers( root.Get( "m_sceneObjectLayerIndices" ) );
-		var objects = new List<WorldSceneObject>();
-		foreach ( var o in Kv.Objects( root.Get( "m_sceneObjects" ) ) )
-		{
-			var index = objects.Count;
-			objects.Add( new WorldSceneObject
-			{
-				Model = o.Get( "m_renderableModel" ) as string ?? "",
-				Transform = Transform( o.Get( "m_vTransform" ) ),
-				Tint = Vector4( o.Get( "m_vTintColor" ), System.Numerics.Vector4.One ),
-				FadeStart = (float)Kv.Number( o.Get( "m_flFadeStartDistance" ), -1 ),
-				FadeEnd = (float)Kv.Number( o.Get( "m_flFadeEndDistance" ) ),
-				LodOverride = (int)Kv.Number( o.Get( "m_nLODOverride" ), -1 ),
-				MeshGroupMask = o.Get( "m_meshGroupMask" ) is { } mask ? Kv.Mask( mask ) : ulong.MaxValue,
-				Skin = o.Get( "m_skin" ) as string ?? "",
-				TypeFlags = o.Get( "m_nObjectTypeFlags" )?.ToString() ?? "",
-				Layer = index < layers.Length ? (int)layers[index] : 0,
-				LightProbeVolume = (int)Kv.Number( o.Get( "m_nLightProbeVolumePrecomputedHandshake" ) ),
-				OverlayRenderOrder = (int)Kv.Number( o.Get( "m_nOverlayRenderOrder" ) ),
-				LightGroup = (uint)(long)Kv.Number( o.Get( "m_nLightGroup" ) ),
-				LightingOrigin = o.Get( "m_vLightingOrigin" ) is object[] { Length: >= 3 } origin && Kv.Vector3( origin ) is var at && Math.Abs( at.X ) < 1e30f ? at : null,
-			} );
-		}
-
-		var aggregates = new List<WorldAggregate>();
-		foreach ( var a in Kv.Objects( root.Get( "m_aggregateSceneObjects" ) ) )
-		{
-			var bounds = a.Get( "m_vWorldBounds" ) as object[];
-			var meshes = Kv.Objects( a.Get( "m_aggregateMeshes" ) ).Select( m =>
-			{
-				var b = m.Get( "m_vWorldBounds" ) as object[];
-				return new AggregateMesh(
-					(int)Kv.Number( m.Get( "m_nDrawDescriptorIndex" ) ?? m.Get( "m_nDrawCallIndex" ) ),
-					Vector4( m.Get( "m_vTintColor" ), System.Numerics.Vector4.One ),
-					Kv.Vector3( b?.ElementAtOrDefault( 0 ) ),
-					Kv.Vector3( b?.ElementAtOrDefault( 1 ) ),
-					(uint)Kv.Number( m.Get( "m_objectFlags" ) ),
-					Kv.Number( m.Get( "m_bHasTransform" ) ) != 0 );
-			} ).ToArray();
-
-			aggregates.Add( new WorldAggregate
-			{
-				Model = a.Get( "m_renderableModel" ) as string ?? "",
-				Mins = Kv.Vector3( bounds?.ElementAtOrDefault( 0 ) ),
-				Maxs = Kv.Vector3( bounds?.ElementAtOrDefault( 1 ) ),
-				Flags = (uint)Kv.Number( a.Get( "m_allFlags" ) ),
-				Layer = (int)Kv.Number( a.Get( "m_nLayer" ) ),
-				Meshes = meshes,
-				FragmentTransforms = (a.Get( "m_fragmentTransforms" ) as object[] ?? []).Select( Transform ).ToArray(),
-			} );
-		}
-
-		return new WorldNode
-		{
-			Prefix = prefix,
-			Mins = mins,
-			Maxs = maxs,
-			SceneObjects = objects,
-			Aggregates = aggregates,
-			LayerNames = Kv.Strings( root.Get( "m_layerNames" ) ),
-		};
-	}
-
-	/// <summary>A <c>matrix3x4_t</c> stored as three rows of four, or as twelve numbers.</summary>
-	static Matrix4x4 Transform( object value ) => value is object[] rows && rows.All( x => x is object[] )
-		? Kv.Matrix3x4( rows.SelectMany( x => (object[])x ).ToArray() )
-		: Kv.Matrix3x4( value );
-
-	/// <summary>A colour, with all zeroes (what the compiler writes for no tint) as <paramref name="none"/>.</summary>
-	static Vector4 Vector4( object value, Vector4 none )
-	{
-		if ( value is not object[] { Length: >= 4 } v ) return none;
-		var colour = new Vector4( (float)Kv.Number( v[0] ), (float)Kv.Number( v[1] ), (float)Kv.Number( v[2] ), (float)Kv.Number( v[3] ) );
-		return colour == System.Numerics.Vector4.Zero ? none : colour;
-	}
 }
 
 /// <summary>

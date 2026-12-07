@@ -564,6 +564,7 @@ public partial class SceneEditorSession : Scene.ISceneEditorSession, AssetSystem
 	/// </summary>
 	public static SceneEditorSession CreateFromPath( string path )
 	{
+		if ( Frtbox.UnreadableSource.Of( path ) ) return null; // f&rtbox: a source that doesn't parse opens as nothing, as a scene whose file is gone does
 		Resource resource = null;
 
 		if ( AssetSystem.FindByPath( path ) is Asset asset && asset.AssetType.FileExtension == "scene" && File.Exists( asset.GetSourceFile( true ) ) )

@@ -4,7 +4,7 @@ using System.Threading;
 namespace Sandbox;
 
 [SkipHotload]
-public class CompileGroup : IDisposable
+public partial class CompileGroup : IDisposable // f&rtbox: partial, for Frtbox/CompileGroup.Prime.cs
 {
 	Logger log;
 

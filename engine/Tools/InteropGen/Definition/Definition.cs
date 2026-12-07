@@ -25,6 +25,8 @@ public class Definition
 	public string FullText { get; set; }
 	public int Hash { get; internal set; }
 
+	public BackendRoute Route { get; set; } = BackendRoute.Native;
+
 	public List<Class> Classes = [];
 	public List<Struct> Structs = [];
 

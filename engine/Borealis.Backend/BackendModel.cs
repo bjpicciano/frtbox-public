@@ -663,8 +663,8 @@ public sealed class BackendModel : GpuMesh, IBackendGeometry, ISkinnedGeometry
 	/// </summary>
 	public static RenderMesh Load( BackendDevice device, string path, ulong? meshGroups = null, int materialGroup = 0 )
 	{
-		if ( device.Content.TryRead( path ) is not { } data ) return null;
-		return Create( device, ModelFile.Read( data, device.Content.TryRead, () => device.Content.TryRead( path ) ), meshGroups, materialGroup );
+		if ( device.Content.Source?.LoadModel( path ) is not { } file ) return null;
+		return Create( device, file, meshGroups, materialGroup );
 	}
 
 	/// <summary>

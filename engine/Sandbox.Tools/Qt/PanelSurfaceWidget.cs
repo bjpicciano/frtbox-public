@@ -58,7 +58,7 @@ internal class PanelSurfaceWidget : Frame
 		Surface.OnCursorChanged = name => Cursor = CursorFor( name );
 
 		// The widget presents on Borealis.Vulkan, as a panel window does
-		_borealis = BorealisVulkanWindow.FromNativeWindow( (BorealisVulkanRenderBackend)RenderBackend.Default, _widget.winId(), Size * DpiScale, vsync: false );
+		_borealis = WidgetWindows.Create( this, Size * DpiScale );
 		All.Add( this );
 	}
 
@@ -87,7 +87,7 @@ internal class PanelSurfaceWidget : Frame
 		_winIdChanged = false;
 
 		var window = _widget.winId();
-		if ( _borealis is not null && _borealis.NativeWindow == window ) return true;
+		if ( _borealis is not null && (_borealis.IsOffscreen || _borealis.NativeWindow == window) ) return true;
 
 		_borealis?.Dispose();
 		_borealis = null;

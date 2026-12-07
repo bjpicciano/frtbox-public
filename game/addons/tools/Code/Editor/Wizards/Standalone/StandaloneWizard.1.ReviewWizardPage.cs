@@ -196,6 +196,9 @@ partial class StandaloneWizard
 
 							sheet.AddProperty( PublishConfig, x => x.ExecutableName );
 							sheet.AddProperty( PublishConfig, x => x.TargetDir );
+							sheet.AddProperty( PublishConfig, x => x.DedicatedServer );
+							sheet.AddProperty( PublishConfig, x => x.PauseMenu ); // f&rtbox: what the export gives its player
+							sheet.AddProperty( PublishConfig, x => x.DeveloperConsole ); // f&rtbox: what the export gives its player
 
 							col.Add( sheet );
 						}
@@ -377,7 +380,8 @@ file class BrandingInput : Widget
 		if ( _previewPath == Value ) return _preview;
 
 		_previewPath = Value;
-		_preview = Path.GetExtension( Value )?.ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" && File.Exists( Value ) ? Pixmap.FromFile( Value ) : null;
+		// f&rtbox: an icon shows too
+		_preview = Path.GetExtension( Value )?.ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".ico" && File.Exists( Value ) ? Pixmap.FromFile( Value ) : null;
 		return _preview;
 	}
 

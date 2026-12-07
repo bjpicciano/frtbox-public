@@ -15,7 +15,7 @@ public static class LoadingView
 	/// <summary>
 	/// The package being loaded.
 	/// </summary>
-	public static Package Package => LoadingScreen.Package;
+	public static Package Package => null; // f&rtbox: the loading screen says what is loading, without the platform's page for the game (its art, its organisation, its news)
 
 	/// <summary>
 	/// The media selected for the loading screen.

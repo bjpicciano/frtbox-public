@@ -16,7 +16,6 @@ public static class AssetTagSystem
 		RegisterAssetTag( "@unreferenced", "Unreferenced", "Assets that are not referenced by other content. Be warned this doesn't account for code/ugc/scripts or shared with other mods.", "toolimages:assetbrowser/asset_badges/asset_unreferenced_by_content.png", x => { return !x.GetReferences( false ).Any(); } );
 
 		RegisterAssetTag( "@nosource", "No Source", "Compiled assets that are missing sources.", "toolimages:assetbrowser/asset_badges/asset_with_no_content.png", x => { return x.HasCompiledFile && !x.HasSourceFile; } );
-		RegisterAssetTag( "@published", "Published", $"Assets that have been enabled for publishing to {Global.BackendTitle}.", "toolimages:assetbrowser/copy_list_to_clipboard.png", x => { return x.GetPublishSettings( false )?.Enabled ?? false; } );
 
 		RegisterAssetTag( "@vmat_decal", "Decal Material", "Decal materials, useful in Hammer.", "toolimages:assetbrowser/asset_badges/vmat_decal.png", x => x.FindIntEditInfo( "decal" ) == 1 );
 		RegisterAssetTag( "@vmat_overlay", "Overlay Material", "Overlay materials, useful in Hammer.", "toolimages:common/image_sm_bw.png", x => x.FindIntEditInfo( "overlay" ) == 1 );

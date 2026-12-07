@@ -52,7 +52,9 @@ internal static partial class CloudAssetProvider
 
 		if ( path == null )
 		{
-			worker.AddError( node.GetLocation(), $"Could not resolve package asset {packageIdent}" );
+			// Packages are never downloaded: the call compiles and returns its type's fallback at run time (Cloud.GetCloudAsset)
+			if ( worker.Processor.UnresolvedCloudAssets.Add( packageIdent ) )
+				worker.Log( $"Cloud asset {packageIdent} is not available offline, so {method.Name}( \"{packageIdent}\" ) returns its fallback; replace it with a local asset", node.GetLocation() );
 			return;
 		}
 

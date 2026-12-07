@@ -83,7 +83,7 @@ public class GameShaderConversionTests
 		var source = Cached( "converted_vfx" );
 		Assert.IsTrue( File.Exists( source ), source );
 		Assert.IsTrue( GameShaders.IsSlang( File.ReadAllText( source ) ), "The cache holds the VFX text, not its module" );
-		Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( source + "_c" ), "Not compiled by Slang" );
+		Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( SlangOutput.PathOf( source ) ), "Not compiled by Slang" );
 	}
 
 	/// <summary>A VFX shader with a geometry stage compiles without it, its vertex stage feeding its pixel stage.</summary>
@@ -94,7 +94,7 @@ public class GameShaderConversionTests
 		Assert.AreNotEqual( Vfx.ReplaceLineEndings( "\n" ), geometry );
 
 		AsyncPump.RunSynchronously( () => GameShaders.CompileSource( "tests/geometry_vfx", geometry, default ) );
-		Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( Cached( "geometry_vfx" ) + "_c" ), "Not compiled by Slang" );
+		Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( SlangOutput.PathOf( Cached( "geometry_vfx" ) ) ), "Not compiled by Slang" );
 	}
 
 	/// <summary>A VFX shader the converter doesn't take fails its compile with the converter's reason.</summary>

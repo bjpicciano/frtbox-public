@@ -11,12 +11,12 @@ partial class StandaloneExporter
 	/// The launcher, as built by engine/Launcher/SboxStandalone into bin/managed: an apphost plus a
 	/// <c>.dll</c> and <c>.runtimeconfig.json</c> of the same name beside it.
 	/// </summary>
-	private const string LauncherName = "sbox-standalone";
+	private string LauncherName => _exportConfig.DedicatedServer ? "frtbox-standalone-server" : "frtbox-standalone";
 
 	/// <summary>
 	/// Where, relative to the exported executable, the launcher assembly ends up.
 	/// </summary>
-	private const string LauncherAssemblyPath = "bin\\managed\\" + LauncherName + ".dll";
+	private string LauncherAssemblyPath => "bin\\managed\\" + LauncherName + ".dll";
 
 	/// <summary>
 	/// Size of the assembly path buffer in an apphost (EMBED_MAX in the runtime's corehost).
@@ -34,7 +34,7 @@ partial class StandaloneExporter
 		var launcherDir = Path.Combine( Environment.CurrentDirectory, "bin", "managed" );
 		var template = Path.Combine( launcherDir, LauncherName + ".exe" );
 		if ( !File.Exists( template ) )
-			throw new FileNotFoundException( $"No standalone launcher at {template} - build Sandbox-Engine.slnx (it's the Sbox-Standalone project's output)" );
+			throw new FileNotFoundException( $"No standalone launcher at {template} - build Sandbox-Engine.slnx (it's the {(_exportConfig.DedicatedServer ? "Sbox-Standalone-Server" : "Sbox-Standalone")} project's output)" );
 
 		// The launcher assembly and its runtime config live with the rest of the engine's managed code
 		var managedDir = Path.Combine( _exportConfig.TargetDir, "bin", "managed" );
@@ -58,7 +58,7 @@ partial class StandaloneExporter
 			[Standalone.ProjectConfigResourceName] = Encoding.UTF8.GetBytes( Project.Config.ToJson() ),
 		};
 
-		PeResources.Write( executablePath, data, new PeResources.VersionInfo( title, Project.Config.Org, $"Built {_exportConfig.BuildDate:u} with s&box" ), _exportConfig.TargetIcon );
+		PeResources.Write( executablePath, data, new PeResources.VersionInfo( title, Project.Config.Org, $"Built {_exportConfig.BuildDate:u}" ), _exportConfig.TargetIcon );
 
 		Logger.Info( $"Wrote {executablePath}" );
 	}

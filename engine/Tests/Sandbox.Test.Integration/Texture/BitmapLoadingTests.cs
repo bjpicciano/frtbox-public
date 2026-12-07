@@ -103,4 +103,27 @@ public class BitmapLoadingTest
 		Assert.IsFalse( Sandbox.Bitmap.IsTga( null ), "Null data should not be detected as TGA" );
 		Assert.IsFalse( Sandbox.Bitmap.IsTga( [] ), "Empty data should not be detected as TGA" );
 	}
+
+	/// <summary>
+	/// The engine's bitmap loads an image file by its mounted path: what a custom cursor and a .tga texture loaded in code go through.
+	/// </summary>
+	[TestMethod]
+	public void LoadsAnImageFileByItsMountedPath()
+	{
+		var tga = FloatBitMap_t.Create();
+		var png = FloatBitMap_t.Create();
+		try
+		{
+			Assert.IsTrue( tga.LoadFromFile( "materials/default/default_color.tga", FBMGammaType_t.FBM_GAMMA_LINEAR ) );
+			Assert.IsTrue( tga.Width() > 0 && tga.Height() > 0 );
+			Assert.IsTrue( png.LoadFromFile( "decals/blood/decal_blood_splatter_01_color.png", FBMGammaType_t.FBM_GAMMA_LINEAR ) );
+			Assert.IsTrue( png.Width() > 0 && png.Height() > 0 );
+			Assert.IsFalse( png.LoadFromFile( "materials/default/no_such_image.png", FBMGammaType_t.FBM_GAMMA_LINEAR ) );
+		}
+		finally
+		{
+			tga.Delete();
+			png.Delete();
+		}
+	}
 }

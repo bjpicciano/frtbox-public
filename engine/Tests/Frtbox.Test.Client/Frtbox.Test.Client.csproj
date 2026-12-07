@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- FRTBOX_TEST_VULKAN=lavapipe runs the client on Lavapipe rather than the machine's GPU. -->
+
+	<ItemGroup>
+		<Compile Include="..\Frtbox.Test.Editor\Harness\PipelineCaches.cs" Link="Harness\PipelineCaches.cs" />
+	</ItemGroup>
+
+</Project>

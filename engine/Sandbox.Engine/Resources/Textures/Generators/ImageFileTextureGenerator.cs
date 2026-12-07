@@ -166,6 +166,7 @@ public class ImageFileGenerator : TextureGenerator
 
 		if ( string.IsNullOrEmpty( filePath ) ) return default;
 		var files = EngineFileSystem.Mounted;
+		await WorkerHop.Switch( ct ); // f&rtbox: each check below probes every mount on disk, so they're made on a worker: a resource stage loads hundreds of these
 		if ( !files.FileExists( path ) )
 		{
 			Log.Warning( $"ImageFileGenerator could not find file: {path}" );

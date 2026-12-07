@@ -3,8 +3,8 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-		<AssemblyName>Facepunch.InteropGen</AssemblyName>
-		<PackageId>Facepunch.InteropGen</PackageId>
+		<AssemblyName>Frtbox.InteropGen</AssemblyName>
+		<PackageId>Frtbox.InteropGen</PackageId>
 		<NoWarn>1701;1702;1591</NoWarn>
 		<RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
 		<EnableNETAnalyzers>false</EnableNETAnalyzers>

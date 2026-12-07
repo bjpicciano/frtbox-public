@@ -198,7 +198,9 @@ public class BaseFileSystem
 		if ( string.IsNullOrEmpty( path ) ) return false;
 		if ( path.Contains( ":" ) ) return false;
 
-		return system.FileExists( FixPath( path ) );
+		var name = FixPath( path );
+		var source = ReadPath( path );
+		return system.FileExists( source ) || (source != name && system.FileExists( name ));
 	}
 
 	/// <summary>
@@ -328,7 +330,7 @@ public class BaseFileSystem
 				writer.Flush();
 				if ( stream is FileStream file ) file.Flush( flushToDisk: true );
 			}
-			if ( FileExists( path ) ) system.ReplaceFile( FixPath( temporary ), FixPath( path ), null, false );
+			if ( system.FileExists( FixPath( path ) ) ) system.ReplaceFile( FixPath( temporary ), FixPath( path ), null, false );
 			else system.MoveFile( FixPath( temporary ), FixPath( path ) );
 		}
 		finally
@@ -351,6 +353,7 @@ public class BaseFileSystem
 	/// </summary>
 	public void WriteAllBytes( string path, byte[] contents )
 	{
+		if ( WriteSource?.Invoke( this, path, contents ) == true ) return; // f&rtbox: nothing compiled is written either
 		using ( var stream = OpenWrite( path ) )
 		{
 			stream.Write( contents, 0, contents.Length );
@@ -479,7 +482,7 @@ public class BaseFileSystem
 	/// </summary>
 	public System.IO.Stream OpenRead( string path, FileMode mode = FileMode.Open )
 	{
-		return system.OpenFile( FixPath( path ), mode, FileAccess.Read, FileShare.Read );
+		return system.OpenFile( ReadPath( path ), mode, FileAccess.Read, FileShare.Read );
 	}
 
 	/// <summary>
@@ -741,7 +744,7 @@ public class BaseFileSystem
 		}
 	}
 
-	internal DateTime GetLastWriteTime( string path ) => system.GetLastWriteTime( FixPath( path ) );
+	internal DateTime GetLastWriteTime( string path ) => system.GetLastWriteTime( ReadPath( path ) );
 
 	/// <summary>
 	/// Returns file size of given file.
@@ -750,7 +753,7 @@ public class BaseFileSystem
 	/// <returns>File size, in bytes.</returns>
 	public long FileSize( string filepath )
 	{
-		return system.GetFileLength( FixPath( filepath ) );
+		return system.GetFileLength( ReadPath( filepath ) );
 	}
 
 	static int mountChanges;
@@ -845,6 +848,22 @@ public class BaseFileSystem
 		if ( path[0] == '/' ) return path;
 		return string.Concat( "/", path );
 	}
+
+	// f&rtbox: compiled files are never read (README hard rule), so a read by a compiled name reads its source
+	internal static string ReadPath( string path )
+	{
+		path = FixPath( path );
+		var name = path.AsSpan( path.LastIndexOf( '/' ) + 1 );
+		var dot = name.LastIndexOf( '.' );
+		if ( dot <= 0 || name.Length - dot <= 3 || !name.EndsWith( "_c", StringComparison.OrdinalIgnoreCase ) ) return path;
+		if ( IsUncompiledType?.Invoke( name[(dot + 1)..^2].ToString() ) == true ) return path;
+		return path[..^2];
+	}
+
+	internal static Func<string, bool> IsUncompiledType { get; set; }
+
+	// f&rtbox: a file written by a compiled name is written as its source, by the engine that knows its type (BakedTextures)
+	internal static Func<BaseFileSystem, string, byte[], bool> WriteSource { get; set; }
 
 	/// <summary>
 	/// Whether <paramref name="path"/> can be used as a path here without throwing: it has no control characters,

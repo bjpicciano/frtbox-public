@@ -84,6 +84,9 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 				{
 					var output = Path.Combine( publishRoot, Path.GetFileNameWithoutExtension( project ) );
 					var launcherDir = Path.Combine( engineDir, "Launcher" );
+					var stale = clean ? "a clean build" : Frtbox.Launchers.StaleBecause( rootDir, $"engine/Launcher/{project}", Path.Combine( rootDir, "game", Frtbox.Launchers.PlacedName( project ) + (OperatingSystem.IsWindows() ? ".exe" : "") ) );
+					if ( stale is null ) { Frtbox.Launchers.Restore( rootDir, Path.Combine( rootDir, "game", Frtbox.Launchers.PlacedName( project ) + (OperatingSystem.IsWindows() ? ".exe" : "") ) ); Log.Info( $"{project} is current, not published again" ); BuildDisplay.Progress( ++completedLaunchers, launcherProjects.Length ); continue; }
+					Log.Info( $"Publishing {project}: {stale}" );
 					BuildDisplay.Detail( $"Restore {project}" );
 
 					// Linux has no .NET redistributable the way game/_redist covers Windows, so the
@@ -106,14 +109,14 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 
 					var name = project switch
 					{
-						"Sbox/Sbox.csproj" => "sbox",
-						"SboxDev/Sbox-Dev.csproj" => "sbox-dev",
-						"StandaloneTest/Sbox-Launcher.csproj" => "sbox-launcher",
-						"SboxServer/Sbox-Server.csproj" => "sbox-server",
+						"Sbox/Sbox.csproj" => "frtbox",
+						"SboxDev/Sbox-Dev.csproj" => "frtbox-dev",
+						"StandaloneTest/Sbox-Launcher.csproj" => "frtbox-launcher",
+						"SboxServer/Sbox-Server.csproj" => "frtbox-server",
 						_ => "benchmark"
 					};
 					var extension = OperatingSystem.IsWindows() ? ".exe" : "";
-					File.Copy( Path.Combine( output, name + extension ), Path.Combine( rootDir, "game", name + extension ), true );
+					Frtbox.Launchers.Place( rootDir, Path.Combine( output, name + extension ), Path.Combine( rootDir, "game", name + extension ) );
 					BuildDisplay.Progress( ++completedLaunchers, launcherProjects.Length );
 				}
 
@@ -135,10 +138,10 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 
 				// delete any old .runtimeconfig.json that are hanging around
 				BuildDisplay.Status( "Remove old launcher files" );
-				var staleFiles = new[] { "sbox", "sbox-dev", "sbox-launcher", "sbox-server", "benchmark" }
+				var staleFiles = new[] { "frtbox", "frtbox-dev", "frtbox-launcher", "frtbox-server", "benchmark" }
 					.SelectMany( name => new[] { $"{name}.dll", $"{name}.runtimeconfig.json" } )
-					// sbox-standalone belongs in bin/managed; a copy in the root would match the depot's *.exe
-					.Concat( ["sbox-standalone", "sbox-standalone.exe", "sbox-standalone.dll", "sbox-standalone.runtimeconfig.json"] )
+					// frtbox-standalone belongs in bin/managed; a copy in the root would match the depot's *.exe
+					.Concat( new[] { "frtbox-standalone", "frtbox-standalone-server" }.SelectMany( name => new[] { name, $"{name}.exe", $"{name}.dll", $"{name}.runtimeconfig.json" } ) )
 					// sbox-profiler was removed
 					.Concat( new[] { "", ".exe", ".dll", ".pdb", ".deps.json", ".runtimeconfig.json" }.Select( x => Path.Combine( "bin", "managed", $"sbox-profiler{x}" ) ) );
 
@@ -147,6 +150,9 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 					var looseFile = Path.Combine( rootDir, "game", file );
 					if ( File.Exists( looseFile ) ) File.Delete( looseFile );
 				}
+
+				if ( !CompatibilityLaunchers.Place( rootDir, engineDir, launcherRid ) )
+					return ExitCode.Failure;
 			}
 
 			if ( OperatingSystem.IsMacOS() )
@@ -155,8 +161,8 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 				BuildDisplay.Status( "Create app bundles" );
 				foreach ( var (name, displayName, identifier, icon) in new[]
 				{
-					("sbox", "s&box", "com.facepunch.sbox", "engine/Launcher/Sbox/sbox.ico"),
-					("sbox-dev", "s&box editor", "com.facepunch.sbox.dev", "engine/Launcher/SboxDev/sbox-dev.ico"),
+					("frtbox", "f&rtbox", "org.frtbox.frtbox", "engine/Launcher/Shared/Icons/frtbox.ico"),
+					("frtbox-dev", "f&rtbox editor", "org.frtbox.frtbox.dev", "engine/Launcher/Shared/Icons/frtbox-dev.ico"),
 				} )
 				{
 					if ( !CreateMacAppBundle( Path.Combine( rootDir, "game" ), name, displayName, identifier, Path.Combine( rootDir, icon ) ) )
@@ -358,7 +364,7 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 		Directory.CreateDirectory( destination );
 
 		foreach ( var file in Directory.GetFiles( source ) )
-			File.Copy( file, Path.Combine( destination, Path.GetFileName( file ) ), true );
+			Frtbox.GameFileLinks.CopyReplacing( file, Path.Combine( destination, Path.GetFileName( file ) ) );
 
 		foreach ( var directory in Directory.GetDirectories( source ) )
 			CopyDirectory( directory, Path.Combine( destination, Path.GetFileName( directory ) ) );

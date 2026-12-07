@@ -286,12 +286,12 @@ public unsafe class WindowInputTests
 			Sdl.__N.globalSdl_SetWindowRelativeMouseMode = &SetRelative;
 			Sdl.__N.globalSdl_StartTextInput = &StartText;
 			Sdl.__N.globalSdl_StopTextInput = &StopText;
-			Sdl.__N.globalSdl_SetTextInputArea = (delegate* unmanaged< IntPtr, ref Sdl.Rect, int, int >)(delegate* unmanaged< IntPtr, Sdl.Rect*, int, int >)&SetArea;
-			Sdl.__N.globalSdl_GetWindowPosition = (delegate* unmanaged< IntPtr, out int, out int, int >)(delegate* unmanaged< IntPtr, int*, int*, int >)&Position;
+			Sdl.__N.globalSdl_SetTextInputArea = &SetArea;
+			Sdl.__N.globalSdl_GetWindowPosition = &Position;
 			Sdl.__N.globalSdl_CreateSurfaceFrom = &CreateSurface;
 			Sdl.__N.globalSdl_DestroySurface = &DestroySurface;
 			Sdl.__N.globalSdl_CreateColorCursor = &CreateColor;
-			Sdl.__N.globalSdl_GetMouseState = (delegate* unmanaged< out float, out float, uint >)(delegate* unmanaged< float*, float*, uint >)&MouseState;
+			Sdl.__N.globalSdl_GetMouseState = &MouseState;
 			Sdl.__N.globalSdl_WarpMouseInWindow = &WarpMouse;
 			PanelWindows.CaptureWindow = null;
 			PanelWindows.SkipNextCaptureDelta = false;
@@ -338,17 +338,17 @@ public unsafe class WindowInputTests
 		}
 	}
 
-	[UnmanagedCallersOnly] static uint MouseState( float* x, float* y ) { *x = 12; *y = 34; return 0; }
-	[UnmanagedCallersOnly] static void WarpMouse( IntPtr window, float x, float y ) => warp = ((int)window, x, y);
-	[UnmanagedCallersOnly] static int DisableScreensaver() { screensaverDisables++; return 1; }
-	[UnmanagedCallersOnly] static int EnableScreensaver() { screensaverEnables++; return 1; }
+	static uint MouseState( out float x, out float y ) { x = 12; y = 34; return 0; }
+	static void WarpMouse( IntPtr window, float x, float y ) => warp = ((int)window, x, y);
+	static bool DisableScreensaver() { screensaverDisables++; return true; }
+	static bool EnableScreensaver() { screensaverEnables++; return true; }
 
-	[UnmanagedCallersOnly] static IntPtr CreateSurface( int width, int height, uint format, IntPtr pixels, int pitch ) => (IntPtr)500;
-	[UnmanagedCallersOnly] static void DestroySurface( IntPtr surface ) => surfacesDestroyed++;
-	[UnmanagedCallersOnly] static IntPtr CreateColor( IntPtr surface, int x, int y ) { hotspot = (x, y); return failColor ? IntPtr.Zero : (IntPtr)600; }
+	static IntPtr CreateSurface( int width, int height, uint format, IntPtr pixels, int pitch ) => (IntPtr)500;
+	static void DestroySurface( IntPtr surface ) => surfacesDestroyed++;
+	static IntPtr CreateColor( IntPtr surface, int x, int y ) { hotspot = (x, y); return failColor ? IntPtr.Zero : (IntPtr)600; }
 
 	[UnmanagedCallersOnly] static int ApplicationActive() => appActive ? 1 : 0;
-	[UnmanagedCallersOnly] static IntPtr KeyboardFocus() => keyboardFocus;
+	static IntPtr KeyboardFocus() => keyboardFocus;
 
 	static void SetActivation( bool value )
 	{
@@ -356,15 +356,15 @@ public unsafe class WindowInputTests
 		WindowInput.UpdateApplicationState();
 	}
 	[UnmanagedCallersOnly] static void Override( int value ) => overrideCalls++;
-	[UnmanagedCallersOnly] static IntPtr CreateCursor( long type ) { creates++; return (IntPtr)(100 + type); }
-	[UnmanagedCallersOnly] static void DestroyCursor( IntPtr cursor ) => destroys++;
-	[UnmanagedCallersOnly] static int SetCursor( IntPtr cursor ) { selected = cursor; return 1; }
-	[UnmanagedCallersOnly] static int Show() { shows++; return 1; }
-	[UnmanagedCallersOnly] static int Hide() { hides++; return 1; }
-	[UnmanagedCallersOnly] static int GetRelative( IntPtr window ) => relative && relativeWindow == window ? 1 : 0;
-	[UnmanagedCallersOnly] static int SetRelative( IntPtr window, int value ) { if ( failCapture ) return 0; relativeWindow = window; relative = value != 0; return 1; }
-	[UnmanagedCallersOnly] static int StartText( IntPtr window ) { starts++; textWindow = window; return 1; }
-	[UnmanagedCallersOnly] static int StopText( IntPtr window ) { stops++; textWindow = window; return 1; }
-	[UnmanagedCallersOnly] static int SetArea( IntPtr window, Sdl.Rect* area, int cursor ) { textWindow = window; textArea = *area; return 1; }
-	[UnmanagedCallersOnly] static int Position( IntPtr window, int* x, int* y ) { *x = window == (IntPtr)20 ? 40 : 10; *y = window == (IntPtr)20 ? 60 : 20; return 1; }
+	static IntPtr CreateCursor( Sdl.SystemCursor type ) { creates++; return (IntPtr)(100 + (long)type); }
+	static void DestroyCursor( IntPtr cursor ) => destroys++;
+	static bool SetCursor( IntPtr cursor ) { selected = cursor; return true; }
+	static bool Show() { shows++; return true; }
+	static bool Hide() { hides++; return true; }
+	static bool GetRelative( IntPtr window ) => relative && relativeWindow == window;
+	static bool SetRelative( IntPtr window, bool value ) { if ( failCapture ) return false; relativeWindow = window; relative = value; return true; }
+	static bool StartText( IntPtr window ) { starts++; textWindow = window; return true; }
+	static bool StopText( IntPtr window ) { stops++; textWindow = window; return true; }
+	static bool SetArea( IntPtr window, ref Sdl.Rect area, int cursor ) { textWindow = window; textArea = area; return true; }
+	static bool Position( IntPtr window, out int x, out int y ) { x = window == (IntPtr)20 ? 40 : 10; y = window == (IntPtr)20 ? 60 : 20; return true; }
 }

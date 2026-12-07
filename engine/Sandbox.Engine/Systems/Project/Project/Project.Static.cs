@@ -151,12 +151,12 @@ public partial class Project
 	/// </summary>
 	internal static async Task GenerateSolution()
 	{
-		var solutionName = $"s&box.slnx";
+		var solutionName = $"frtbox.slnx";
 		var solutionFolder = EngineFileSystem.Root.GetFullPath( "/" );
 
 		if ( Current is not null )
 		{
-			solutionName = $"{Current.Config.Ident}.slnx";
+			solutionName = Path.GetFileName( Frtbox.IdeFiles.SolutionFile( Current.GetRootPath(), Current.Config.Ident, EngineFileSystem.Root.GetFullPath( "/" ) ) );
 			solutionFolder = Current.GetRootPath();
 		}
 
@@ -174,7 +174,7 @@ public partial class Project
 				await project.GenerateProject( generator );
 			}
 
-			generator.Run( "sbox.exe", "bin/managed", solutionName, EngineFileSystem.Root.GetFullPath( "/" ), solutionFolder );
+			generator.Run( "frtbox.exe", "bin/managed", solutionName, EngineFileSystem.Root.GetFullPath( "/" ), solutionFolder );
 		}
 		catch ( System.Exception e )
 		{
@@ -208,6 +208,10 @@ public partial class Project
 
 		[JsonPropertyName( "slang.workspaceFlavor" )]
 		public string SlangWorkspaceFlavor { get; set; } = "vfx";
+
+		// Which of the folder's solutions C# Dev Kit opens: ours, beside s&box's editor's (Frtbox.IdeFiles)
+		[JsonPropertyName( "dotnet.defaultSolution" ), JsonIgnore( Condition = JsonIgnoreCondition.WhenWritingNull )]
+		public string DefaultSolution { get; set; }
 	}
 
 	/// <summary>
@@ -220,9 +224,13 @@ public partial class Project
 
 		var vscodePath = Path.Combine( projectPath, ".vscode" );
 
+		// s&box's editor writes these too, for its own engine: one it wrote is left as it is
+		var engineRoot = EngineFileSystem.Root.GetFullPath( "/" );
+		var shared = Frtbox.IdeFiles.IsShared( projectPath, engineRoot ) ? projectPath : null;
+
 		// Recommend C# Dev Kit and Slang extensions
 		var extensions = new VSCodeExtensions { Recommendations = ["ms-dotnettools.csdevkit", "shader-slang.slang-language-extension"] };
-		WriteVsCodeFile( vscodePath, "extensions.json", JsonSerializer.Serialize( extensions, JsonWriteIndented ) );
+		WriteVsCodeFile( vscodePath, "extensions.json", JsonSerializer.Serialize( extensions, JsonWriteIndented ), shared );
 
 		// Associate file extensions (defaults to Unity ShaderLab) and set up Slang search paths
 		var settings = new VSCodeSettings
@@ -239,16 +247,24 @@ public partial class Project
 
 		settings.SlangIncludePaths = [.. shaderSearchPaths];
 		settings.SlangWorkspaceFlavor = "vfx";
+		if ( shared is not null )
+			settings.DefaultSolution = Path.GetFileName( Frtbox.IdeFiles.SolutionFile( projectPath, project.Config.Ident, engineRoot ) );
 
-		WriteVsCodeFile( vscodePath, "settings.json", JsonSerializer.Serialize( settings, JsonWriteIndented ) );
+		WriteVsCodeFile( vscodePath, "settings.json", JsonSerializer.Serialize( settings, JsonWriteIndented ), shared );
 	}
 
 	/// <summary>
 	/// Refresh an optional workspace file when its contents change. A locked file can wait until the next refresh.
 	/// </summary>
-	static void WriteVsCodeFile( string directory, string filename, string contents )
+	static void WriteVsCodeFile( string directory, string filename, string contents, string sharedRoot = null )
 	{
 		var path = Path.Combine( directory, filename );
+
+		if ( sharedRoot is not null )
+		{
+			Frtbox.IdeFiles.WriteShared( sharedRoot, path, contents, x => Log.Info( x ) );
+			return;
+		}
 
 		try
 		{

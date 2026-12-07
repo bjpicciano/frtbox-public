@@ -165,6 +165,8 @@ internal static unsafe class SlangApi
 	/// </summary>
 	public static string BuildTag( string directory )
 	{
+		// The Slang in that folder, not one loaded from another
+		if ( !File.Exists( Path.Combine( directory, OperatingSystem.IsWindows() ? "slang.dll" : OperatingSystem.IsMacOS() ? "libslang.dylib" : "libslang.so" ) ) ) return null;
 		try
 		{
 			Load( directory );

@@ -96,6 +96,8 @@ internal partial class NetworkSystem
 		log.Trace( $"Game Package is {msg.GamePackage}" );
 		log.Trace( $"My Client ID is {Connection.Local.Id}" );
 
+		await Frtbox.LocalSessionGame.FindAsync( msg, source );
+
 		// This is a bit of a mess, it needs a good cleaning up. If they have a menu package, then load it first.
 		if ( !string.IsNullOrEmpty( msg.GamePackage ) )
 		{
@@ -183,7 +185,7 @@ internal partial class NetworkSystem
 		if ( !string.IsNullOrEmpty( Networking.Password ) )
 			return Networking.Password;
 
-		if ( Networking.IsMatchmaking || IModalSystem.Current is null )
+		if ( Networking.IsMatchmaking || IModalSystem.Current is null or Frtbox.NoPlatformUi )
 		{
 			IGameInstanceDll.Current.Disconnect( "This server needs a password. Set it with password \"...\" and connect again." );
 			Networking.Disconnect();

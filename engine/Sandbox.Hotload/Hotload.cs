@@ -115,7 +115,7 @@ namespace Sandbox
 		}
 
 		public bool IsAssemblyIgnored( Assembly asm ) => IgnoredAssemblies.Contains( asm )
-			|| IgnoredAssemblyNames.Contains( asm.GetName().Name );
+			|| IgnoredAssemblyNames.Contains( NameOf( asm ) ); // f&rtbox: GetName builds a new AssemblyName each call, and a swap asks for every type it meets
 
 		/// <summary>
 		/// To be called when one assembly is being replaced by another, is loaded for the first time,

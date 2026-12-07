@@ -31,10 +31,10 @@ public class DedicatedServerAppSystem : AppSystem
 			console?.Update();
 		}
 
-		Log.Info( $"Welcome to the s&box Dedicated server ({Application.Version})" );
-		Log.Info( "Submit any issues to https://github.com/facepunch/sbox-public/issues" );
+		Log.Info( $"Welcome to the f&rtbox dedicated server ({Application.Version})" );
+		Log.Info( "Submit any issues to https://github.com/bjpicciano/frtbox-public/issues" );
 
-		Log.Info( "Initializing s&box.." );
+		Log.Info( "Initializing f&rtbox.." );
 
 		LoadSteamDll();
 		TestSystemRequirements();
@@ -45,7 +45,7 @@ public class DedicatedServerAppSystem : AppSystem
 
 		var createInfo = new AppSystemCreateInfo()
 		{
-			WindowTitle = "s&box server",
+			WindowTitle = "f&rtbox server",
 			Flags = AppSystemFlags.IsDedicatedServer | AppSystemFlags.IsGameApp | AppSystemFlags.IsConsoleApp
 		};
 

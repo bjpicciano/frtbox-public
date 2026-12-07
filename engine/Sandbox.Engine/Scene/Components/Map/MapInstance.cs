@@ -249,7 +249,8 @@ public partial class MapInstance : Component, Component.ExecuteInEditor
 			using var scope = Scene.Push();
 			if ( opened.Asset.EndsWith( ".scene", StringComparison.OrdinalIgnoreCase ) )
 			{
-				if ( !LoadMapSceneGameObjects( mapName, opened.Asset + "_c" ) )
+				// The scene as the map names it: the resource system reads its compiled file where there is one, else its source
+				if ( !LoadMapSceneGameObjects( mapName, opened.Asset ) )
 				{
 					Log.Warning( $"Failed to load scenemap: {opened.Asset}" );
 					return false;
@@ -360,7 +361,7 @@ public partial class MapInstance : Component, Component.ExecuteInEditor
 	private bool LoadMapSceneGameObjects( string mapName, string path )
 	{
 		using var cpu = CpuMapScene.Start();
-		var sceneFile = SceneFile.Load( path ) ?? Game.Resources.LoadRawGameResource( path ) as SceneFile;
+		var sceneFile = SceneFile.Load( path ) ?? Game.Resources.LoadGameResource<SceneFile>( path, FileSystem.Mounted ) ?? Game.Resources.LoadRawGameResource( path ) as SceneFile;
 		if ( sceneFile is null ) return false;
 
 		using var optionsScope = ActionGraph.PushSerializationOptions( sceneFile.SerializationOptions with { ForceUpdateCached = Scene.IsEditor } );
@@ -369,7 +370,8 @@ public partial class MapInstance : Component, Component.ExecuteInEditor
 		using var blobs = BlobDataSerializer.Load( sceneFile.BinaryData, path );
 		using var batchGroup = CallbackBatch.Batch();
 
-		foreach ( var json in sceneFile.GameObjects )
+		// A scene saved with no objects has none (null) to place
+		foreach ( var json in sceneFile.GameObjects ?? [] )
 		{
 			// Should we ignore this GameObject?
 			if ( ShouldIgnoreGameObject( json ) )

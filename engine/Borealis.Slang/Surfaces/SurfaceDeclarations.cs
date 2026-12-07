@@ -82,7 +82,8 @@ public static partial class SurfaceDeclarations
 
 	static (string Block, MaterialLayout Layout) Block( string path, ShaderDeclaration declaration, IReadOnlyList<string> searchPaths )
 	{
-		var directory = SlangDirectory ?? FindSlang( Path.GetDirectoryName( Path.GetFullPath( path ) ) ) ?? FindSlang( AppContext.BaseDirectory );
+		// f&rtbox: without Slang (an export), the engine's native folder all the same, for the compiled records' layouts
+		var directory = SlangDirectory ?? FindSlang( Path.GetDirectoryName( Path.GetFullPath( path ) ) ) ?? FindSlang( AppContext.BaseDirectory ) ?? FindNative( AppContext.BaseDirectory );
 		if ( directory is null ) return (null, null);
 
 		// The engine's shaders (sbox.surface, the shared headers) are found beside the native folder: game/core/shaders
@@ -92,7 +93,10 @@ public static partial class SurfaceDeclarations
 		paths = [.. paths.Distinct( StringComparer.OrdinalIgnoreCase )];
 
 		var compiler = compilers.GetOrAdd( directory + "|" + string.Join( "|", paths ), _ => new SlangCompiler( directory, paths ) );
-		var layout = compiler.ReflectLayout( path, declaration );
+		// f&rtbox: where no Slang is installed, the layout its compiled record (game/shadercache, which an export carries) keeps
+		var installed = CompileCache.InstalledCompiler( directory ) is not null;
+		var layout = installed ? compiler.ReflectLayout( path, declaration ) : compiler.RecordedLayout( path, declaration );
+		if ( layout is null && !installed && declaration.Material is not null ) Warning?.Invoke( $"{path}: no Slang here and no compiled record of it in {SlangOutput.Folder ?? "no shader cache"}, so its materials have no inputs and no textures" );
 		if ( layout is null ) return (null, null);
 		// The block is vfx-flavoured text on the legacy names (common/features.hlsl), which only the legacy include set has
 		var includes = LegacyShaders.With( paths );

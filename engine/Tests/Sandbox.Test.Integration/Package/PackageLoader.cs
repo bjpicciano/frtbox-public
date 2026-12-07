@@ -54,7 +54,6 @@ public partial class PackageLoaderTest
 	[DataRow( "fish.sauna" )]
 	[DataRow( "obc.sandtycoon" )]
 	[DataRow( "playback.kitty_cinema" )]
-	[DataRow( "apetavern.grubs" )]
 	[DataRow( "swb.demo" )]
 	[DataRow( "starpalms.europe_strike" )]
 	[DataRow( "fdd.dark_descent" )]

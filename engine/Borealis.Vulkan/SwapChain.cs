@@ -424,6 +424,8 @@ public sealed unsafe class SwapChain : IDisposable
 		if ( info.PresentMode == mode ) return;
 		info.PresentMode = mode;
 		Resize( Width, Height );
+		// A Fifo present blocks for the display and reads as a driver that waits for drawing; what was learned belongs to the old mode.
+		(PresentWaitsForGpu, presentWaitStreak, presentsSinceProbe) = (false, 0, 0);
 	}
 
 	/// <summary>

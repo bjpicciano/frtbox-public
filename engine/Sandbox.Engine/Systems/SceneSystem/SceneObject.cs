@@ -509,19 +509,22 @@ public partial class SceneObject : IHandle
 			return;
 
 		_materialOverride = material;
-		NotifyChanged( Rendering.SceneObjectChange.Material );
 
 		if ( material != null && material.native.IsValid )
 		{
 			ThrowIfDeleted( "SetMaterialOverrideForMeshInstances" );
 			OverrideMeshInstances( material );
 			FlagsAtMaterialChange();
+			NotifyChanged( Rendering.SceneObjectChange.Material );
 			return;
 		}
 
 		ThrowIfDeleted( "SetMaterialOverrideForMeshInstances" );
 		OverrideMeshInstances( null );
 		FlagsAtMaterialChange();
+		// f&rtbox: told after the draws change, as the other overrides are: on the main thread the render object is written at
+		// once, from the draws as they are then
+		NotifyChanged( Rendering.SceneObjectChange.Material );
 	}
 
 	/// <summary>

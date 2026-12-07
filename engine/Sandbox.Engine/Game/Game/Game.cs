@@ -143,7 +143,8 @@ public static partial class Game
 	public static void Close()
 	{
 		// A warning, not an exception - a Quit button on a game's own menu is common, and it's just ignored
-		if ( IsOnMenu && IMenuDll.Current is not null && !Application.IsEditor && GlobalContext.Current != GlobalContext.Menu )
+		// f&rtbox: no platform menu is there to close a client's game, so a game on its own menu closes itself
+		if ( IsOnMenu && IMenuDll.Current is not null && !Frtbox.GameClient.ShowsOnlyTheGame && !Application.IsEditor && GlobalContext.Current != GlobalContext.Menu )
 		{
 			Log.Warning( "Game.Close() ignored - the game can't close itself while it's on its menu, the platform menu does that. Change scene to start it." );
 			return;

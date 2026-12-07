@@ -52,9 +52,9 @@ public static partial class MenuUtility
 	public static Package GetDefaultGame() => Project.FindByIdent( DefaultGameIdent ) is { Broken: false, Config.Type: "game" } project ? project.Package : null;
 
 	/// <summary>
-	/// The package the platform menu opens at startup.
+	/// The package the platform menu opens at startup. None: Facepunch's Sandbox game is not shipped, and no game is in its place.
 	/// </summary>
-	public const string DefaultGameIdent = "facepunch.sandbox";
+	public const string DefaultGameIdent = "";
 
 	/// <summary>
 	/// The game published as this Workshop item, to play. Null if there isn't one.
@@ -124,13 +124,8 @@ public static partial class MenuUtility
 	/// The games sbox.game features, in its order, as the Workshop has them
 	/// </summary>
 	[Obsolete( "The Featured menu page has been retired. Use Storage.Query to browse games." )]
-	public static async Task<Sandbox.Storage.QueryItem[]> FindFeaturedWorkshopGamesAsync( int count = 24 )
-	{
-		var featured = await Package.FindAsync( "type:game in:facepunch.featured-games", count );
-		var ids = await Task.WhenAll( (featured?.Packages ?? []).Select( GetWorkshopIdAsync ) );
-
-		return await FetchWorkshopItemsInOrderAsync( ids.Where( x => x != 0 ).Distinct().ToArray() );
-	}
+	// sbox.game's featured collection is not used, so nothing is featured.
+	public static Task<Sandbox.Storage.QueryItem[]> FindFeaturedWorkshopGamesAsync( int count = 24 ) => Task.FromResult<Sandbox.Storage.QueryItem[]>( [] );
 
 	/// <summary>
 	/// Your Workshop games - the ones in <paramref name="recent"/> first, in that order, then everything else installed

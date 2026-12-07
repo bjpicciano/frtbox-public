@@ -680,7 +680,10 @@ internal sealed partial class WorldRender : ISceneWorldRender, IAttributeSource,
 		if ( (change & Draws) != 0 )
 		{
 			var drawnModel = sceneObject.Model ?? sceneObject.BufferObjectModel;
+			// f&rtbox: a model replaced every frame (Frtbox.RebuiltModels)
+			Frtbox.RebuiltModels.MakeNow = Frtbox.RebuiltModels.Replaces( sceneObject, drawnModel, preparedFrames );
 			var drawn = sceneObject.RenderingEnabled ? VariantFor( sceneObject, ModelFor( drawnModel ) ) : null;
+			Frtbox.RebuiltModels.MakeNow = false;
 			var waiting = drawn is null && drawnModel is not null && sceneObject.RenderingEnabled;
 			if ( waiting ) WaitFor( drawnModel, sceneObject );
 

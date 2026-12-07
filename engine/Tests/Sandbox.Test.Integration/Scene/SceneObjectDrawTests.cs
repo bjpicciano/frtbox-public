@@ -257,8 +257,7 @@ public class SceneObjectDrawTests
 		try
 		{
 			var white = Material.Load( "materials/default/white.vmat" );
-			// The human's eyelashes: its translucent material
-			var glass = Material.Load( "models/citizen_human/heads/citizen_human_femalehead01/eyelashes_01_opacity.vmat" );
+			var glass = Material.Load( "materials/dev/primary_white_vertexcolor_trans.vmat" );
 			Assert.IsTrue( glass.Flags.IsTranslucent && !white.Flags.IsTranslucent, $"glass {glass.Flags.IsTranslucent}, white {white.Flags.IsTranslucent}" );
 
 			var mixed = new SceneObject( world, Model.Builder.AddMesh( Quad( white ) ).AddMesh( Quad( glass ) ).Create() );
@@ -304,7 +303,7 @@ public class SceneObjectDrawTests
 		try
 		{
 			var white = Material.Load( "materials/default/white.vmat" );
-			var glass = Material.Load( "models/citizen_human/heads/citizen_human_femalehead01/eyelashes_01_opacity.vmat" );
+			var glass = Material.Load( "materials/dev/primary_white_vertexcolor_trans.vmat" );
 
 			var door = new SceneModel( world, Model.Builder.WithName( "maps/test/entities/door.vmdl" ).AddMesh( Quad( white ) ).AddMesh( Quad( glass ) ).Create(), Transform.Zero );
 			Assert.IsTrue( door.Flags.IsOpaque && door.Flags.IsTranslucent, $"opaque and translucent meshes: {door.CurrentFlags}" );

@@ -62,12 +62,12 @@ public unsafe class SdlWindowTests
 		ThreadSafe.MarkMainThread();
 		try
 		{
-			Sdl.__N.globalSdl_GetWindowSizeInPixels = (delegate* unmanaged< IntPtr, out int, out int, int >)(delegate* unmanaged< IntPtr, int*, int*, int >)&GetSize;
+			Sdl.__N.globalSdl_GetWindowSizeInPixels = &GetSize;
 			Sdl.__N.globalSdl_GetWindowFlags = &GetFlags;
 			Sdl.__N.globalSdl_DestroyWindow = &DestroyWindow;
 			Sdl.__N.globalSdl_SyncWindow = &Sync;
 			Sdl.__N.globalSdl_GetDisplayForWindow = &GetDisplay;
-			Sdl.__N.globalSdl_GetClosestFullscreenDisplayMode = (delegate* unmanaged< uint, int, int, float, int, out Sdl.DisplayMode, int >)(delegate* unmanaged< uint, int, int, float, int, Sdl.DisplayMode*, int >)&GetClosest;
+			Sdl.__N.globalSdl_GetClosestFullscreenDisplayMode = &GetClosest;
 			Sdl.__N.globalSdl_SetWindowFullscreenMode = &SetMode;
 			Sdl.__N.globalSdl_SetWindowFullscreen = &SetFullscreen;
 
@@ -93,24 +93,16 @@ public unsafe class SdlWindowTests
 		}
 	}
 
-	[UnmanagedCallersOnly]
-	static int GetSize( IntPtr window, int* width, int* height ) { *width = (int)pixelSize.x; *height = (int)pixelSize.y; return 1; }
-	[UnmanagedCallersOnly]
-	static long GetFlags( IntPtr window ) => fullscreen ? (long)Sdl.WindowFlags.Fullscreen : 0;
-	[UnmanagedCallersOnly]
+	static bool GetSize( IntPtr window, out int width, out int height ) { width = (int)pixelSize.x; height = (int)pixelSize.y; return true; }
+	static Sdl.WindowFlags GetFlags( IntPtr window ) => fullscreen ? Sdl.WindowFlags.Fullscreen : 0;
 	static void DestroyWindow( IntPtr window ) => destroyed.Add( "window" );
-	[UnmanagedCallersOnly]
-	static int Sync( IntPtr window ) => 1;
-	[UnmanagedCallersOnly]
+	static bool Sync( IntPtr window ) => true;
 	static uint GetDisplay( IntPtr window ) => 1;
-	[UnmanagedCallersOnly]
-	static int GetClosest( uint display, int width, int height, float refresh, int highDensity, Sdl.DisplayMode* mode )
+	static bool GetClosest( uint display, int width, int height, float refresh, bool highDensity, out Sdl.DisplayMode mode )
 	{
-		*mode = new Sdl.DisplayMode { Width = width, Height = height, RefreshRate = refresh };
-		return modeAvailable ? 1 : 0;
+		mode = new Sdl.DisplayMode { Width = width, Height = height, RefreshRate = refresh };
+		return modeAvailable;
 	}
-	[UnmanagedCallersOnly]
-	static int SetMode( IntPtr window, IntPtr mode ) { fullscreenMode = mode; return 1; }
-	[UnmanagedCallersOnly]
-	static int SetFullscreen( IntPtr window, int value ) { fullscreen = value != 0; if ( !fullscreen ) fullscreenExits++; return 1; }
+	static bool SetMode( IntPtr window, IntPtr mode ) { fullscreenMode = mode; return true; }
+	static bool SetFullscreen( IntPtr window, bool value ) { fullscreen = value; if ( !fullscreen ) fullscreenExits++; return true; }
 }

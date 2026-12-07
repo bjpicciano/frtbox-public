@@ -109,19 +109,18 @@ public unsafe class ControllerTests
 		}
 	}
 
-	[UnmanagedCallersOnly] static IntPtr Get( uint id ) => connected ? (IntPtr)123 : IntPtr.Zero;
-	[UnmanagedCallersOnly] static InteropData Name( IntPtr gamepad ) => default;
-	[UnmanagedCallersOnly] static long Type( IntPtr gamepad ) => (long)Sdl.GamepadType.PS5;
-	[UnmanagedCallersOnly] static int Led( IntPtr gamepad, byte r, byte g, byte b ) { calls++; return succeeds ? 1 : 0; }
-	[UnmanagedCallersOnly] static int Rumble( IntPtr gamepad, ushort left, ushort right, uint duration ) { calls++; rumble = (left, right, duration); return succeeds ? 1 : 0; }
-	[UnmanagedCallersOnly] static int HasSensor( IntPtr gamepad, long sensor ) { calls++; return sensorSupported ? 1 : 0; }
-	[UnmanagedCallersOnly]
-	static int Sensor( IntPtr gamepad, long sensor, IntPtr data, int count )
+	static IntPtr Get( uint id ) => connected ? (IntPtr)123 : IntPtr.Zero;
+	static string Name( IntPtr gamepad ) => null;
+	static Sdl.GamepadType Type( IntPtr gamepad ) => Sdl.GamepadType.PS5;
+	static bool Led( IntPtr gamepad, byte r, byte g, byte b ) { calls++; return succeeds; }
+	static bool Rumble( IntPtr gamepad, ushort left, ushort right, uint duration ) { calls++; rumble = (left, right, duration); return succeeds; }
+	static bool HasSensor( IntPtr gamepad, Sdl.SensorType sensor ) { calls++; return sensorSupported; }
+	static bool Sensor( IntPtr gamepad, Sdl.SensorType sensor, IntPtr data, int count )
 	{
 		calls++;
 		sensorReads++;
-		lastSensor = sensor;
+		lastSensor = (long)sensor;
 		for ( var i = 0; i < count; i++ ) ((float*)data)[i] = i + 1;
-		return succeeds ? 1 : 0;
+		return succeeds;
 	}
 }

@@ -810,7 +810,8 @@ public class ProfilerTests
 		}
 
 		var baseline = Record( 1 );
-		var candidate = Record( 8 );
+		// Well past the system timer's 15.6 ms tick, which a 1 ms sleep can take on a busy machine
+		var candidate = Record( 40 );
 		var result = Editor.Mcp.PerfTools.ProfilerCompare( baseline.Id, candidate.Id ).GetAwaiter().GetResult();
 		var json = System.Text.Json.JsonSerializer.SerializeToElement( result );
 		Assert.AreEqual( "per frame", json.GetProperty( "Unit" ).GetString() );

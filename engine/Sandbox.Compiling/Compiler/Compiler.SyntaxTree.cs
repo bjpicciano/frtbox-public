@@ -16,6 +16,7 @@ partial class Compiler
 	/// </summary>
 	private void GetSyntaxTree( CodeArchive archive, CSharpParseOptions options )
 	{
+		unreadSources.Clear();
 		try
 		{
 			foreach ( var location in SourceLocations )
@@ -26,8 +27,12 @@ partial class Compiler
 		catch ( System.Exception e )
 		{
 			Log.Warning( e, e.Message );
+			unreadSources.Add( e.Message );
 		}
 	}
+
+	// f&rtbox: an unread source fails the compile; left out, the compile cache kept an assembly built without its types
+	readonly System.Collections.Concurrent.ConcurrentBag<string> unreadSources = new();
 
 	private SyntaxTree GetGeneratedCode( CSharpParseOptions options )
 	{
@@ -125,9 +130,13 @@ partial class Compiler
 
 			// Calculate the path on real filesystem so debuggers can find it.
 			var physicalPath = filesystem.GetFullPath( localPath ) ?? localPath;
-			var contents = filesystem is MemoryFileSystem ? filesystem.ReadAllText( localPath ) : ReadTextForgiving( physicalPath );
+			var contents = filesystem is MemoryFileSystem ? filesystem.ReadAllText( localPath ) : ReadTextForgiving( physicalPath, 40, 25 );
 
-			if ( contents is null ) return;
+			if ( contents is null )
+			{
+				unreadSources.Add( physicalPath );
+				return;
+			}
 
 			var hash = contents.FastHash64();
 

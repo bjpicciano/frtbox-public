@@ -97,7 +97,7 @@ internal static partial class Streamer
 		var token = await GetLinkedService( serviceType );
 		if ( token.Token is null )
 		{
-			Log.Warning( $"Couldn't retrieve token for {serviceType} (open https://sbox.facepunch.com/link)" );
+			Log.Warning( $"Couldn't retrieve token for {serviceType}" );
 			return false;
 		}
 

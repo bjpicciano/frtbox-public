@@ -1423,6 +1423,9 @@ public class PostProcessingComponentTest
 	{
 		var oldEnable = PostProcessSystem.EnablePostProcess;
 		PostProcessSystem.EnablePostProcess = true;
+		// f&rtbox: bloom on, as this file's other bloom tests have it: r_bloom is a saved convar other tests set, and off it adds no layer
+		var oldBloom = Bloom.UserEnabled;
+		Bloom.UserEnabled = true;
 
 		try
 		{
@@ -1522,6 +1525,7 @@ public class PostProcessingComponentTest
 		finally
 		{
 			PostProcessSystem.EnablePostProcess = oldEnable;
+			Bloom.UserEnabled = oldBloom;
 		}
 	}
 

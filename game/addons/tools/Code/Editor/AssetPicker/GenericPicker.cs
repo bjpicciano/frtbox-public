@@ -1,5 +1,4 @@
-﻿using Sandbox.Mounting;
-using System.IO;
+﻿using System.IO;
 
 namespace Editor.AssetPickers;
 
@@ -22,12 +21,6 @@ public class GenericPicker : AssetPicker
 	/// <summary>
 	/// Internal mounts browser.
 	/// </summary>
-	public MountsAssetBrowser MountsBrowser { get; protected set; }
-
-	/// <summary>
-	/// Internal Workshop map browser. Only map pickers have one.
-	/// </summary>
-	public WorkshopMapBrowser WorkshopBrowser { get; protected set; }
 
 	/// <summary>
 	/// The picked assets.
@@ -70,45 +63,7 @@ public class GenericPicker : AssetPicker
 		AssetBrowser.MultiSelect = Options.EnableMultiselect;
 		DockManager.AddDock( "Asset Browser", "folder", AssetBrowser, DockArea.Center ).Locked = true;
 
-		// Maps come from the Workshop, not the cloud
-		var isMapPicker = assetTypes?.Contains( AssetType.MapFile ) ?? false;
-
-		if ( Options.EnableCloud && !isMapPicker )
-		{
-			CloudBrowser = new CloudAssetBrowser( DockManager, assetTypes );
-			CloudBrowser.WindowTitle = "Cloud Browser";
-			CloudBrowser.SetWindowIcon( "cloud_download" );
-
-			CloudBrowser.OnPackageHighlight = HighlightPackage;
-			CloudBrowser.OnPackageSelected = ( a ) => Select();
-			CloudBrowser.MultiSelect = Options.EnableMultiselect;
-			DockManager.AddDock( "Cloud Browser", "cloud_download", CloudBrowser, DockArea.Center ).Locked = true;
-		}
-
-		if ( isMapPicker )
-		{
-			WorkshopBrowser = new WorkshopMapBrowser( DockManager );
-			WorkshopBrowser.WindowTitle = "Workshop";
-			WorkshopBrowser.SetWindowIcon( "public" );
-
-			WorkshopBrowser.OnMapHighlight = ( map ) => ConfirmButton.Enabled = map is not null;
-			WorkshopBrowser.OnMapSelected = ( map ) => Select();
-			DockManager.AddDock( "Workshop", "public", WorkshopBrowser, DockArea.Center ).Locked = true;
-		}
-
-		if ( Options.EnableMounts )
-		{
-			MountsBrowser = new MountsAssetBrowser( DockManager, assetTypes );
-			MountsBrowser.WindowTitle = "Mounts";
-			MountsBrowser.SetWindowIcon( "museum" );
-
-			MountsBrowser.OnAssetHighlight += Highlight;
-			MountsBrowser.OnAssetsHighlight += Highlight;
-			MountsBrowser.OnAssetSelected += ( a ) => Select();
-			MountsBrowser.OnHighlight += Highlight;
-			MountsBrowser.MultiSelect = Options.EnableMultiselect;
-			DockManager.AddDock( "Mounts", "museum", MountsBrowser, DockArea.Center ).Locked = true;
-		}
+		// f&rtbox has no cloud asset library or Workshop, and reads no other installed game's content: assets come from the project
 
 		Layout.Add( DockManager, 1 );
 		Layout.AddSeparator();
@@ -141,11 +96,6 @@ public class GenericPicker : AssetPicker
 		{
 			SetSelection( package );
 		}
-		else if ( MountsBrowser is not null && MountUtility.IsMountPath( asset.Path ) )
-		{
-			DockManager.RaiseDock( "Mounts" );
-			MountsBrowser.FocusOnAsset( asset );
-		}
 		else
 		{
 			DockManager.RaiseDock( "Asset Browser" );
@@ -177,30 +127,12 @@ public class GenericPicker : AssetPicker
 		CloudBrowser.FocusOnPackage( package );
 	}
 
-	public override void SetSelection( ulong workshopId )
-	{
-		if ( WorkshopBrowser is null )
-		{
-			SetSelection( (Asset)null );
-			return;
-		}
-
-		DockManager.RaiseDock( "Workshop" );
-	}
+	// f&rtbox: no Workshop map browser, so a Workshop item selects nothing
+	public override void SetSelection( ulong workshopId ) => SetSelection( (Asset)null );
 
 	void Select()
 	{
-		if ( WorkshopBrowser?.Visible ?? false )
-		{
-			if ( WorkshopBrowser.SelectedMap is not { } map )
-				return;
-
-			OnWorkshopItemPicked?.Invoke( map.Id );
-			Window.Close();
-			return;
-		}
-
-		AssetBrowser browser = AssetBrowser.Visible ? AssetBrowser : (MountsBrowser?.Visible ?? false) ? MountsBrowser : null;
+		AssetBrowser browser = AssetBrowser.Visible ? AssetBrowser : null;
 
 		if ( browser is not null )
 		{

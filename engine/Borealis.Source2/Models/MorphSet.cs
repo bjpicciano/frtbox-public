@@ -1,4 +1,3 @@
-using Borealis.Source2.Resources;
 using System.IO;
 using System.Linq;
 
@@ -11,6 +10,7 @@ namespace Borealis.Source2.Models;
 /// </summary>
 public sealed class MorphSet
 {
+	// f&rtbox: without the reader of a compiled mesh's morph data (Read, and MorphData's, MorphRect's and MorphBundle's).
 	/// <summary>The size in texels the morphs' deltas cover when put back together: one texel per vertex.</summary>
 	public int Width { get; init; }
 
@@ -318,65 +318,6 @@ public sealed class MorphSet
 		var t = Math.Clamp( (value - a) / (b - a), 0, 1 );
 		return c + (d - c) * t;
 	}
-
-	/// <summary>Read a mesh's morph set from its <c>MRPH</c> block (KV3).</summary>
-	public static MorphSet Read( ReadOnlySpan<byte> kv3 )
-	{
-		if ( Kv3.Read( kv3 ) is not Dictionary<string, object> root ) throw new InvalidDataException( "Morph set isn't a KV3 object" );
-
-		return new MorphSet
-		{
-			Width = (int)Kv.Number( root.Get( "m_nWidth" ) ),
-			Height = (int)Kv.Number( root.Get( "m_nHeight" ) ),
-			BundleTypes = Items( root.Get( "m_bundleTypes" ) ).Select( x => Enum<MorphBundleType>( x, "MORPH_BUNDLE_TYPE_" ) ).ToArray(),
-			Morphs = Kv.Objects( root.Get( "m_morphDatas" ) ).Select( MorphData.Read ).ToArray(),
-			TextureAtlas = root.Get( "m_pTextureAtlas" ) as string,
-			FlexDescs = Kv.Objects( root.Get( "m_FlexDesc" ) ).Select( x => x.Get( "m_szFacs" ) as string ?? "" ).ToArray(),
-			Controllers = Kv.Objects( root.Get( "m_FlexControllers" ) ).Select( x => new FlexController( x.Get( "m_szName" ) as string ?? "", x.Get( "m_szType" ) as string ?? "", (float)Kv.Number( x.Get( "min" ) ), (float)Kv.Number( x.Get( "max" ), 1 ) ) ).ToArray(),
-			Rules = Kv.Objects( root.Get( "m_FlexRules" ) ).Select( x => new FlexRule( (int)Kv.Number( x.Get( "m_nFlex" ) ), Kv.Objects( x.Get( "m_FlexOps" ) ).Select( o => new FlexOp( Enum<FlexOpCode>( o.Get( "m_OpCode" ), "FLEX_OP_" ), (int)(long)Kv.Number( o.Get( "m_Data" ) ) ) ).ToArray() ) ).ToArray(),
-		};
-	}
-
-	/// <summary>An array's items, whatever form the KV3 reader gave it.</summary>
-	internal static IEnumerable<object> Items( object value ) => value switch
-	{
-		object[] items => items,
-		System.Collections.IEnumerable items and not string => items.Cast<object>(),
-		_ => [],
-	};
-
-	/// <summary>An enum stored as its number or its name (<c>FLEX_OP_CONST</c>).</summary>
-	static T Enum<T>( object value, string prefix ) where T : struct, System.Enum
-	{
-		if ( value is string name )
-		{
-			var trimmed = name.StartsWith( prefix, StringComparison.Ordinal ) ? name[prefix.Length..] : name;
-			foreach ( var candidate in System.Enum.GetValues<T>() )
-			{
-				if ( string.Equals( Native( candidate ), trimmed, StringComparison.OrdinalIgnoreCase ) ) return candidate;
-			}
-
-			return default;
-		}
-
-		return (T)System.Enum.ToObject( typeof( T ), (int)Kv.Number( value ) );
-	}
-
-	/// <summary>The suffix of an enum value's native name.</summary>
-	static string Native<T>( T value ) where T : struct, System.Enum => value switch
-	{
-		FlexOpCode.Fetch1 => "FETCH1",
-		FlexOpCode.Fetch2 => "FETCH2",
-		FlexOpCode.TwoWay0 => "2WAY_0",
-		FlexOpCode.TwoWay1 => "2WAY_1",
-		FlexOpCode.NWay => "NWAY",
-		FlexOpCode.LowerEyelid => "DME_LOWER_EYELID",
-		FlexOpCode.UpperEyelid => "DME_UPPER_EYELID",
-		FlexOpCode.RemapValClamped => "REMAPVALCLAMPED",
-		MorphBundleType.PositionSpeed => "POSITION_SPEED",
-		MorphBundleType.NormalWrinkle => "NORMAL_WRINKLE",
-		_ => value.ToString().ToUpperInvariant(),
-	};
 }
 
 /// <summary>A vertex's move in a morph made at run time: its position's and its normal's, in the mesh's space.</summary>
@@ -451,7 +392,6 @@ public readonly record struct FlexController( string Name, string Type, float Mi
 /// <summary>A morph (<c>CMorphData</c>): its name and the rectangles of its deltas.</summary>
 public sealed record MorphData( string Name, MorphRect[] Rects )
 {
-	internal static MorphData Read( Dictionary<string, object> data ) => new( data.Get( "m_name" ) as string ?? "", Kv.Objects( data.Get( "m_morphRectDatas" ) ).Select( MorphRect.Read ).ToArray() );
 }
 
 /// <summary>
@@ -460,10 +400,6 @@ public sealed record MorphData( string Name, MorphRect[] Rects )
 /// </summary>
 public sealed record MorphRect( int XLeftDst, int YTopDst, float UWidthSrc, float VHeightSrc, MorphBundle[] Bundles )
 {
-	internal static MorphRect Read( Dictionary<string, object> rect ) => new(
-		(int)Kv.Number( rect.Get( "m_nXLeftDst" ) ), (int)Kv.Number( rect.Get( "m_nYTopDst" ) ),
-		(float)Kv.Number( rect.Get( "m_flUWidthSrc" ) ), (float)Kv.Number( rect.Get( "m_flVHeightSrc" ) ),
-		Kv.Objects( rect.Get( "m_bundleDatas" ) ).Select( MorphBundle.Read ).ToArray() );
 }
 
 /// <summary>
@@ -472,9 +408,4 @@ public sealed record MorphRect( int XLeftDst, int YTopDst, float UWidthSrc, floa
 /// </summary>
 public sealed record MorphBundle( float ULeftSrc, float VTopSrc, float[] Offsets, float[] Ranges )
 {
-	internal static MorphBundle Read( Dictionary<string, object> bundle ) => new(
-		(float)Kv.Number( bundle.Get( "m_flULeftSrc" ) ), (float)Kv.Number( bundle.Get( "m_flVTopSrc" ) ),
-		Floats( bundle.Get( "m_offsets" ) ), Floats( bundle.Get( "m_ranges" ) ) );
-
-	static float[] Floats( object value ) => MorphSet.Items( value ).Select( x => (float)Kv.Number( x ) ).ToArray();
 }

@@ -55,6 +55,11 @@ public static partial class PassConverter
 		var blocks = Blocks( shader );
 		var text = new StringBuilder();
 		var included = false;
+
+		// A pixel program that gets the material's common inputs back (EmbeddedCompatibility.UsesCommonInputs) has them ahead of
+		// its COMMON block too: what that block includes may bring in the pixel material (terrain/TerrainCommon.hlsl does), whose
+		// Material::From reads the inputs only where they were declared before it
+		var commonInputs = blocks.Any( b => b.Name == "PS" && EmbeddedCompatibility.UsesOlderEngineApi( b.Body ) && EmbeddedCompatibility.NeedsCommonInputs( b.Body ) );
 		text.Append( "// " ).Append( name ).Append( ".shader as a pass module: Borealis.Vulkan draws this; the .shader stays for the other routes\n" );
 		text.Append( "// and as the fallback (docs/reference/borealis-slang-materials.md, \"Pass modules\").\n" );
 
@@ -80,6 +85,12 @@ public static partial class PassConverter
 						included = true;
 					}
 
+					if ( commonInputs && block.Name == "COMMON" )
+					{
+						text.Append( "\n#if ( PROGRAM == VFX_PROGRAM_PS )\n#include \"common/utils/Material.CommonInputs.hlsl\" // common/pixel.hlsl's, ahead of what COMMON includes\n#endif\n" );
+						commonInputs = false;
+					}
+
 					text.Append( block.Body );
 					break;
 				case "GS":
@@ -90,7 +101,7 @@ public static partial class PassConverter
 				default:
 					var program = block.Name;
 					text.Append( "#if ( PROGRAM == VFX_PROGRAM_" ).Append( program ).Append( " )\n" );
-					text.Append( Entries( block.Body, program ) );
+					text.Append( Entries( EmbeddedCompatibility.UsesOlderEngineApi( block.Body ) ? EmbeddedCompatibility.Apply( block.Body ) : block.Body, program ) );
 					text.Append( "\n#endif // " ).Append( program ).Append( '\n' );
 					break;
 			}

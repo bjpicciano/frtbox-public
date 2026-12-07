@@ -11,7 +11,7 @@ internal unsafe readonly partial struct KeyValues3
 		var name = new Sandbox.Interop.InteropString( key, stackalloc byte[256] );
 		try
 		{
-			return __N.KeyValues3_GetMemberString( self, name.Pointer ).TakeCachedString();
+			return __N.KeyValues3_GetMemberString( self, key );
 		}
 		finally
 		{

@@ -37,6 +37,8 @@ public class Class
 
 	public int ClassDepth { get; set; }
 
+	public string SourceFile { get; set; }
+
 	public string NativeNameWithNamespace => string.IsNullOrEmpty( NativeNamespace ) ? NativeName : $"{NativeNamespace}::{NativeName}";
 	public string ManagedNameWithNamespace => string.IsNullOrEmpty( ManagedNamespace ) ? ManagedName : $"{ManagedNamespace}.{ManagedName}";
 

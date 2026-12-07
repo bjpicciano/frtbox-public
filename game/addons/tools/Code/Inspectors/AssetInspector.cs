@@ -95,11 +95,6 @@ public class AssetInspector : InspectorWidget, AssetSystem.IEventListener
 			Scroller.Canvas.Layout = Layout.Column();
 			mainWidget.Layout.Add( Scroller );
 
-			if ( !so.IsMultipleTargets && !Asset.IsProcedural )
-			{
-				CreatePublishUI( Asset, Scroller.Canvas );
-			}
-
 			RebuildUI();
 
 			Scroller.Canvas.Layout.AddStretchCell();
@@ -220,11 +215,6 @@ public class AssetInspector : InspectorWidget, AssetSystem.IEventListener
 		{
 			inspector.SetAssetPreview( AssetPreview );
 		}
-	}
-
-	private void CreatePublishUI( Asset target, Widget canvas )
-	{
-		canvas.Layout.Add( new AssetPublishWidget( canvas, target ) );
 	}
 
 	protected override bool OnInspectorClose( object newObj = null )

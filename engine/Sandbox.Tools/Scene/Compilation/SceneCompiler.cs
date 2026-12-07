@@ -92,6 +92,9 @@ internal static partial class SceneCompiler
 
 		async Task RunGeometry( ICompileContext context )
 		{
+			// f&rtbox: its output is saved compiled (.vmdl_c, .vphys_c, .scene_c), which nothing here reads back; the scene loads from its source
+			if ( Frtbox.CompiledOutput.Refused( "Scene Compiler's geometry and collision" ) ) return;
+
 			context.Log( $"{sources.Report.MeshCount} meshes, {sources.Report.PropCount} props to compile" );
 			session.Summary = await Compile( sources, settings, session );
 		}

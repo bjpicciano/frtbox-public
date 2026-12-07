@@ -45,17 +45,7 @@ internal partial class NativeWriter
 					continue;
 				}
 
-				WriteCasts( c );
-
-				foreach ( Function f in c.Functions )
-				{
-					WriteExportFunction( c, f );
-				}
-
-				foreach ( Variable v in c.Variables )
-				{
-					WriteExportVariable( c, v );
-				}
+				WriteClassExports( c );
 			}
 		}
 		EndBlock();
@@ -63,10 +53,25 @@ internal partial class NativeWriter
 		WriteLine();
 	}
 
+	protected virtual void WriteClassExports( Class c )
+	{
+		WriteCasts( c );
+
+		foreach ( Function f in c.Functions )
+		{
+			WriteExportFunction( c, f );
+		}
+
+		foreach ( Variable v in c.Variables )
+		{
+			WriteExportVariable( c, v );
+		}
+	}
+
 	/// <summary>
 	/// dynamic_cast helpers to and from every base class, used by the managed conversion operators.
 	/// </summary>
-	private void WriteCasts( Class c )
+	protected void WriteCasts( Class c )
 	{
 		if ( c.BaseClass == null )
 		{
@@ -88,11 +93,11 @@ internal partial class NativeWriter
 	/// One exported thunk: unmarshal the arguments, call the native member (or its special/inline/stub
 	/// replacement) and marshal the return value back.
 	/// </summary>
-	private void WriteExportFunction( Class c, Function f )
+	protected void WriteExportFunction( Class c, Function f )
 	{
 		// We prepend __ to argument names for inline functions.
 		// That way the body can use the right named vars after converting to the proper type.
-		string varNamePrepend = f.Body != null ? "__" : "";
+		string varNamePrepend = NativeBody( c, f ) != null ? "__" : "";
 
 		IEnumerable<string> nativeArgs = c.SelfArg( true, f.Static ).Concat( f.Parameters ).Select( x => $"{x.DelegateType( Side.Native, Dir.Incoming )} {varNamePrepend}{x.Name}" );
 		string nativeArgS = string.Join( ", ", nativeArgs );
@@ -157,7 +162,7 @@ internal partial class NativeWriter
 	/// <summary>
 	/// The exported get/set pair for one native variable.
 	/// </summary>
-	private void WriteExportVariable( Class c, Variable f )
+	protected void WriteExportVariable( Class c, Variable f )
 	{
 		IEnumerable<string> nativeArgs = c.SelfArg( true, f.Static ).Select( x => $"{x.NativeType} {x.Name}" );
 		string nativeArgS = string.Join( ", ", nativeArgs );
@@ -266,7 +271,8 @@ internal partial class NativeWriter
 		//
 		// If we have a body, we're an inline function, so use that instead of generating the body
 		//
-		if ( f.Body != null )
+		string nativeBody = NativeBody( c, f );
+		if ( nativeBody != null )
 		{
 			//
 			// For functions with a body the args are passed in with __ prepended to the front
@@ -304,7 +310,7 @@ internal partial class NativeWriter
 			{
 				// Returning by value also reads C++ bit-fields before applying the wire conversion.
 				StartBlock( $"auto __result = [&]() -> {result.NativeType}" );
-				Builder.Append( f.Body );
+				Builder.Append( nativeBody );
 				EndBlock( "();" );
 				WriteLine( result.ReturnWrapCall( result.ToInterop( Side.Native, "__result" ), Side.Native ) );
 			}
@@ -314,13 +320,13 @@ internal partial class NativeWriter
 				string convert = result.ReturnWrapCall( result.ToInterop( Side.Native, "result" ), Side.Native );
 				WriteLine( $"using Result = InteropInlineResult<{wireType}, []( auto&& result ) -> {wireType} {{ {convert} }}>;" );
 				StartBlock( "return [&]() -> Result" );
-				Builder.Append( f.Body );
+				Builder.Append( nativeBody );
 				EndBlock( "().value;" );
 			}
 			else
 			{
 				// The thunk constructs owned string and byte snapshots before body locals expire.
-				Builder.Append( f.Body );
+				Builder.Append( nativeBody );
 			}
 			return true;
 		}

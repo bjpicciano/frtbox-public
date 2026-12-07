@@ -1,0 +1,23 @@
+{
+	"_comment": "The Steamworks SDK redistributable, the one proprietary binary the project may ship. Valve's SDK download needs a partner login, so fetch_deps.py takes the copy bundled in the MIT-licensed Steamworks.NET.AnyCPU NuGet package (a Steamworks.NET fork) and checks both the package and the library against the hashes here. sdk is the Steamworks SDK version the library and our interface versions (Native/Api.cs) belong to: change them together.",
+	"steamworks": {
+		"sdk": "1.65",
+		"package": "Steamworks.NET.AnyCPU",
+		"packageVersion": "2026.165.3",
+		"url": "https://api.nuget.org/v3-flatcontainer/steamworks.net.anycpu/2026.165.3/steamworks.net.anycpu.2026.165.3.nupkg",
+		"sha256": "254b06a1d88ee7fe3a47ca107c3ca3fb13b0d81a0cde4b4efd872467d682f2db",
+		"crossChecked": "Both library hashes match the copies in rlabrecque/Steamworks.NET's own Steamworks.NET-Standalone_2025.165.0.zip release (SDK 1.65), an independent build of the package; the Windows DLL carries Valve Corp.'s Authenticode signature.",
+		"win-x64": {
+			"entry": "runtimes/win-x64/native/steam_api64.dll",
+			"library": "steam_api64.dll",
+			"sha256": "e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d",
+			"bin": "win64"
+		},
+		"linux-x64": {
+			"entry": "runtimes/linux-x64/native/libsteam_api.so",
+			"library": "libsteam_api.so",
+			"sha256": "eb2dd015b84177cf4f4326fe578aab375fd8931bbbd719c7492420d9777007fe",
+			"bin": "linuxsteamrt64"
+		}
+	}
+}

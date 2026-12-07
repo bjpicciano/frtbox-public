@@ -996,7 +996,8 @@ public static partial class EditorUtility
 		if ( result.Success )
 		{
 			// A device of its own (Borealis.Vulkan) keeps what it loaded until it's given the new file
-			if ( RenderBackend.TakesCompiledShaders && (result.CompiledShader ?? (File.Exists( path + "_c" ) ? await File.ReadAllBytesAsync( path + "_c", token ) : null)) is { } compiled )
+			// f&rtbox: only what the compile handed back; a .shader_c beside a VFX shader is a vfx file this engine never reads
+			if ( RenderBackend.TakesCompiledShaders && result.CompiledShader is { } compiled )
 				RenderBackend.ShaderCompiledEverywhere( localPath, compiled );
 
 			ConsoleSystem.Run( $"mat_reloadshaders {localPath}" );

@@ -89,7 +89,7 @@ public class RuntimeModelWorldsTest
 			mesh.CreateIndexBuffer( 3, new List<int> { 0, 2, 1 } );
 			var model = Model.Builder.AddMesh( mesh ).Create();
 
-			var saved = model.ReadRenderModel( null );
+			var saved = model.ReadRenderModel();
 			var path = saved.MaterialFor( saved.Meshes.Single().DrawCalls.Single().Material, 0 );
 			Assert.IsFalse( string.IsNullOrEmpty( path ), "the serialized draw names the runtime material" );
 			var compiled = path.EndsWith( "_c", System.StringComparison.OrdinalIgnoreCase ) ? path : path + "_c";

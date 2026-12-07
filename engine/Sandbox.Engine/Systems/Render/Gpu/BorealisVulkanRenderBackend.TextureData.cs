@@ -62,6 +62,7 @@ internal sealed partial class BorealisVulkanRenderBackend
 		if ( !(desc.IsArray || desc.IsCube) || texture.InitialPixels is not null || (desc.IsCube && storage) ) return null;
 
 		var format = DataFormatOf( texture.ImageFormat );
+		if ( format == GpuFormat.Unknown && WidenedToRgba( texture.ImageFormat ) ) format = GpuFormat.RGBA8Unorm;
 		if ( format == GpuFormat.Unknown ) return null;
 
 		var info = new TextureInfo

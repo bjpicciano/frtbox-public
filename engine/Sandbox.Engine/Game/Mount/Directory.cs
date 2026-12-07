@@ -36,7 +36,8 @@ public static partial class Directory
 		_system = new MountHost( config );
 		_system.MountStateChanged = OnMountStateChanged;
 
-		if ( !loadMounts )
+		// f&rtbox: doesn't read another installed game's content, so the mount host stays empty
+		if ( !loadMounts || Frtbox.GameMounts.Inert )
 			return;
 
 		LoadConfig();

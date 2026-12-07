@@ -93,7 +93,7 @@ internal static class GameSlangShaders
 	}
 
 	/// <summary>Compile every active project's Slang shaders whose offline compile is missing or out of date; how many failed.</summary>
-	internal static async Task<int> CompileAsync( CancellationToken cancel = default )
+	internal static async Task<int> CompileAsync( CancellationToken cancel = default, ICollection<string> failures = null )
 	{
 		UseProjectContentRoots();
 		var failed = 0;
@@ -101,9 +101,17 @@ internal static class GameSlangShaders
 		{
 			again = false;
 			failed = 0;
+			failures?.Clear();
 			foreach ( var folder in Folders() )
 			{
-				failed += await Task.Run( () => OfflineShaders.CompileGameShadersAsync( GameFolder, folder, message => Report( folder, message ), cancel ), cancel );
+				void Told( string message )
+				{
+					Report( folder, message );
+					if ( failures is not null && message.EndsWith( $": {OfflineResult.Failed}", StringComparison.Ordinal ) )
+						lock ( failures ) failures.Add( message[..^$": {OfflineResult.Failed}".Length] );
+				}
+
+				failed += await Task.Run( () => OfflineShaders.CompileGameShadersAsync( GameFolder, folder, Told, cancel ), cancel );
 			}
 		}
 		while ( again && !cancel.IsCancellationRequested );

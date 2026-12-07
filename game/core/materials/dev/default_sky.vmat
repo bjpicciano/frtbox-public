@@ -3,5 +3,5 @@
 	"shader"		"shaders/sky.shader_c"
 	"g_flBrightnessExposureBias"		"0.000000"
 	"g_flRenderOnlyExposureBias"		"0.000000"
-	"SkyTexture"		"materials/default/default_cube.pfm"
+	"SkyTexture"		"materials/skybox/skybox_day_01.exr"
 }

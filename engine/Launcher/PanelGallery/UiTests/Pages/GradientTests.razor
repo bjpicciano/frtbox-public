@@ -13,12 +13,7 @@
 <root>
 
     <h2>Video</h2>
-    <p>A video URL plays directly as the background image, with the same sizing and clipping as a still image.</p>
-    <div class="cases">
-        <UiTestCase Caption="Video: cover" Setup="width: 200px; height: 200px; background-color: #23262e" Css="background-image: url( https://cdn.sbox.game/org/facepunch/sandbox/video/42714/medium.webm ); background-size: cover; background-position: center; background-repeat: no-repeat" Note="Live video fills the frame, cropping to keep its aspect ratio." />
-        <UiTestCase Caption="Video: contain" Setup="width: 200px; height: 200px; background-color: #23262e" Css="background-image: url( https://cdn.sbox.game/org/facepunch/sandbox/video/42714/medium.webm ); background-size: contain; background-position: center; background-repeat: no-repeat" Note="The whole video stays visible inside the frame." />
-        <UiTestCase Caption="Video: rounded" Setup="width: 200px; height: 200px; background-color: #23262e" Css="background-image: url( https://cdn.sbox.game/org/facepunch/sandbox/video/42714/medium.webm ); background-size: cover; background-position: center; border-radius: 50%" Note="The playing video is clipped to a circle." />
-    </div>
+    <p>No sample video ships with the gallery. A video URL plays as a background image with the same sizing and clipping as the stills here.</p>
     <h2>With the rest of the box</h2>
 
     <div class="cases">
@@ -26,12 +21,12 @@
                     Note="The svg's own transparency, over a chequerboard." />
         <UiTestCase Caption="center" Setup="@Square" Css="@($"background-color: {GalleryPalette.CyanHex}; background-image: url( /ui/sbox_ident_default.svg ); background-size: 50px 50px; background-repeat: no-repeat; background-position: center")"
                     Note="Image over colour - the colour shows wherever the image doesn't." />
-        <UiTestCase Caption="24px" Setup="@Square" Css="background-image: url( https://cdn.sbox.game/upload/b/9c9201ad/eff8/4b0c/81af/58c8a68667b9.png ); background-size: cover; border-radius: 24px"
+        <UiTestCase Caption="24px" Setup="@Square" Css="@($"background-image: url( {GalleryMedia.Photo} ); background-size: cover; border-radius: 24px")"
                     Note="The image is clipped by the radius, not just the fill." />
-        <UiTestCase Caption="6px solid Cyan" Setup="@Square" Css="@($"background-image: url( https://cdn.sbox.game/upload/b/9c9201ad/eff8/4b0c/81af/58c8a68667b9.png ); background-size: cover; border-radius: 24px; border: 6px solid {GalleryPalette.CyanHex}")"
+        <UiTestCase Caption="6px solid Cyan" Setup="@Square" Css="@($"background-image: url( {GalleryMedia.Photo} ); background-size: cover; border-radius: 24px; border: 6px solid {GalleryPalette.CyanHex}")"
                     Note="A background runs under the border, not inside it." />
-        <UiTestCase Caption="0.4" Setup="@Square" class="checkered" Css="background-image: url( https://cdn.sbox.game/upload/b/9c9201ad/eff8/4b0c/81af/58c8a68667b9.png ); background-size: cover; opacity: 0.4" />
-        <UiTestCase Caption="rotate( 12deg )" Setup="@Square" class="roomy" Css="background-image: url( https://cdn.sbox.game/upload/b/9c9201ad/eff8/4b0c/81af/58c8a68667b9.png ); background-size: cover; transform: rotate( 12deg )" />
+        <UiTestCase Caption="0.4" Setup="@Square" class="checkered" Css="@($"background-image: url( {GalleryMedia.Photo} ); background-size: cover; opacity: 0.4")" />
+        <UiTestCase Caption="rotate( 12deg )" Setup="@Square" class="roomy" Css="@($"background-image: url( {GalleryMedia.Photo} ); background-size: cover; transform: rotate( 12deg )")" />
     </div>
 
     <h2>Linear - direction</h2>

@@ -6,33 +6,34 @@ using static Editor.ProjectPublisher.PackageManifest;
 
 namespace Editor.Mcp;
 
-/// <summary>Agent review uses the same asset selection and analysis as the Publishing UI.</summary>
-[McpToolset( "publishing", "Preview publishing rules, runtime-content warnings and dependency costs without saving project settings." )]
+/// <summary>Agent review uses the same asset selection and analysis as Project Settings > Exported Content.</summary>
+// f&rtbox: in the export toolset (ExportTools), for the standalone export it previews; there is no platform to publish to
+[McpToolset( "export" )]
 internal static class PublishingTools
 {
 	static readonly SemaphoreSlim previewGate = new( 1, 1 );
 
-	[McpTool( "publishing_preview" )]
-	[Description( "Build a publishing preview for the current editor project, optionally with proposed Resource Files rules and referenced-only mode. Does not save settings or upload. Like the UI preview, may compile included assets and write build caches. Returns counts, uncompressed bytes and a local JSON report path containing included/excluded files, dependency costs, source warnings, recommendations and estimate limitations. Read that report locally; compare separate baseline/proposal reports. UI edits are not read automatically: pass the rules copied from the UI. Compiled game code and final upload hashes are not included." )]
+	[McpTool( "export_preview" )]
+	[Description( "Build a preview of what an export of the current editor project ships, optionally with proposed Resource Files rules and referenced-only mode. Does not save settings or export. Like the UI preview, may compile included assets and write build caches. Returns counts, uncompressed bytes and a local JSON report path containing included/excluded files, dependency costs, source warnings, recommendations and estimate limitations. Read that report locally; compare separate baseline/proposal reports. UI edits are not read automatically: pass the rules copied from the UI. Compiled game code is not included." )]
 	public static async Task<object> Preview(
 		[Description( "Complete Resource Files text, including ordered !exclusions. Null uses current project configuration; empty string previews no extra rules." )] string resources = null,
-		[Description( "Override Only Publish Referenced Assets for this preview. Null uses current project configuration." )] bool? publishUsedAssetsOnly = null )
+		[Description( "Override Only Export Referenced Assets for this preview. Null uses current project configuration." )] bool? publishUsedAssetsOnly = null )
 	{
 		var project = Project.Current ?? throw new InvalidOperationException( "Open the project in the editor first." );
 		if ( project.Config.AI?.EnableMcpCommunication == false )
 			throw new InvalidOperationException( "MCP communication is disabled for this project." );
-		var session = McpSession.Current ?? throw new InvalidOperationException( "Call publishing_preview through sbox-cli or MCP." );
+		var session = McpSession.Current ?? throw new InvalidOperationException( "Call export_preview through frtbox-cli or MCP." );
 		var cancel = session.Cancellation;
 		var projectPath = project.ConfigFilePath;
 		var options = new PublishOptions( publishUsedAssetsOnly ?? project.Config.PublishUsedAssetsOnly, resources ?? project.Config.Resources );
 		await previewGate.WaitAsync( cancel );
 		try
 		{
-			var manifest = new ProjectPublisher.PackageManifest();
+			var manifest = ProjectPublisher.PackageManifest.ForStandaloneExport();
 			await manifest.BuildFromAssets( project, cancel: cancel, options: options, previewOnly: true );
 			cancel.ThrowIfCancellationRequested();
 			// Analysis is complete. Serialize the snapshot off the editor thread without flooding tool output.
-			var reportPath = Path.Combine( session.ExchangeDirectory, $"publishing-{Guid.NewGuid():N}.json" );
+			var reportPath = Path.Combine( session.ExchangeDirectory, $"export-preview-{Guid.NewGuid():N}.json" );
 			return await Task.Run( async () =>
 			{
 				var report = CreateReport( manifest, projectPath, options );

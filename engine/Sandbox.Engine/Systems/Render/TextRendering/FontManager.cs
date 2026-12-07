@@ -175,6 +175,13 @@ internal class FontManager : FontMapper, ICharacterMatcher
 	{
 		var family = style.FontFamily is { } asked && LegacyIconFamilies.TryGetValue( asked, out var symbols ) ? symbols : style.FontFamily;
 
+		// f&rtbox ships only the Outlined Material Symbols font: the Rounded and Sharp styles draw with it rather than as text.
+		return BestInFamily( family, style )
+			?? (family is not null && family.StartsWith( "Material Symbols ", StringComparison.OrdinalIgnoreCase ) ? BestInFamily( "Material Symbols Outlined", style ) : null);
+	}
+
+	private SKTypeface BestInFamily( string family, IStyle style )
+	{
 		lock ( _loadedFonts )
 		{
 			SKTypeface best = null;
@@ -211,6 +218,7 @@ internal class FontManager : FontMapper, ICharacterMatcher
 
 	/// <summary>
 	/// Drop every loaded font and stop watching for new ones. Menu fonts stay unless removeMenu is set.
+	/// A dropped face is not disposed: other contexts' text and glyph caches may still hold it. Its finalizer frees it.
 	/// </summary>
 	public void Clear( bool removeMenu )
 	{
@@ -231,7 +239,6 @@ internal class FontManager : FontMapper, ICharacterMatcher
 					continue;
 
 				_loadedFonts.Remove( key );
-				font.Typeface.Dispose();
 			}
 		}
 

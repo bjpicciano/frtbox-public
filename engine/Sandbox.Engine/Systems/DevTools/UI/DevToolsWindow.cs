@@ -259,7 +259,7 @@ internal sealed class DevToolsWindow : Panel
 
 		var s = DevTools.Current;
 		var picked = DevTools.SelectedFrame is { } frame ? $", frame {frame} picked" : "";
-		var header = $"s&box dev tools: {tab.Title}, {DateTime.Now:yyyy-MM-dd HH:mm:ss}{picked}\n{s.Fps:0} fps, {s.FrameAvg:0.00} ms over {s.WindowMs / 1000:0.0} s, likely bound by {s.LimitText}\n\n";
+		var header = $"f&rtbox dev tools: {tab.Title}, {DateTime.Now:yyyy-MM-dd HH:mm:ss}{picked}\n{s.Fps:0} fps, {s.FrameAvg:0.00} ms over {s.WindowMs / 1000:0.0} s, likely bound by {s.LimitText}\n\n";
 		NativeEngine.Sdl.SetClipboardText( header + tab.ToText() );
 	}
 

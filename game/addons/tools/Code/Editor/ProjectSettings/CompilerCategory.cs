@@ -100,7 +100,7 @@ internal sealed class CompilerCategory : ProjectSettingsWindow.Category
 			BodyLayout.Add( sheet );
 		}
 
-		BodyLayout.Add( new WarningBox( "This only matters when developing locally. Any published game will <b>always be in release mode</b>." +
+		BodyLayout.Add( new WarningBox( "This only matters when developing locally. Any exported game will <b>always be in release mode</b>." +
 			"<p>Notable changes when compiling in release mode:</p> " +
 			"<ul style=\"-qt-list-indent: 0; margin-left: 10px;\" >" +
 			"<li>Release Mode enables all optimizations, debugging experience might be degraded." +

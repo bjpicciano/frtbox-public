@@ -8,17 +8,19 @@
   <Folder Name="/Engine/Dev/">
     <Project Path="Definitions/Definitions.csproj" />
     <Project Path="Sandbox.CodeUpgrader/Sandbox.CodeUpgrader.csproj" />
+    <Project Path="Frtbox.Services.Generator/Frtbox.Services.Generator.csproj" />
     <Project Path="Sandbox.Generator/Sandbox.Generator.csproj" />
     <Project Path="Tools/CodeGen/CodeGen.csproj" />
+    <Project Path="Tools/FrtboxExport/FrtboxExport.csproj" />
     <Project Path="Tools/ContentWorker/ContentWorker.csproj" />
     <Project Path="Tools/ProjectBuild/ProjectBuild.csproj" />
     <Project Path="Tools/PackageBuild/PackageBuild.csproj" />
     <Project Path="Tools/ShaderCompiler/ShaderCompiler.csproj" />
   </Folder>
   <Folder Name="/Engine/Exe/">
-    <Project Path="Launcher/BorealisVulkanSample/BorealisVulkanSample.csproj" />
-    <Project Path="Launcher/BorealisLab/BorealisLab.csproj" />
     <Project Path="Launcher/CrashReporter/CrashReporter.csproj" Id="652c4b4b-7f21-4884-9ad5-6a9032ce4ef9" />
+    <Project Path="Launcher/Forwarder/Frtbox.Forwarder.csproj" />
+    <Project Path="Launcher/Forwarder/Frtbox.Forwarder.Console.csproj" />
     <Project Path="Launcher/PanelGallery/PanelGallery.csproj" />
     <Project Path="Launcher/Sbox/Sbox.csproj" />
     <Project Path="Launcher/SboxBench/SboxBench.csproj" />
@@ -26,10 +28,13 @@
     <Project Path="Launcher/SboxDev/Sbox-Dev.csproj" />
     <Project Path="Launcher/SboxServer/Sbox-Server.csproj" />
     <Project Path="Launcher/SboxStandalone/Sbox-Standalone.csproj" />
+    <Project Path="Launcher/SboxStandaloneServer/Sbox-Standalone-Server.csproj" />
     <Project Path="Launcher/Shared/LaunchShared.shproj" />
     <Project Path="Launcher/StandaloneTest/Sbox-Launcher.csproj" />
   </Folder>
   <Folder Name="/Engine/Tier0/">
+    <Project Path="Frtbox.ActionGraphs/Frtbox.ActionGraphs.csproj" />
+    <Project Path="Frtbox.Audio/Frtbox.Audio.csproj" />
     <Project Path="Microsoft.AspNetCore.Components/Microsoft.AspNetCore.Components.csproj" />
     <Project Path="Sandbox.Bind/Sandbox.Bind.csproj" />
     <Project Path="Sandbox.Filesystem/Sandbox.Filesystem.csproj" />
@@ -48,12 +53,23 @@
   <Folder Name="/Engine/Tier0/Compiling/">
     <Project Path="Sandbox.Compiling/Sandbox.Compiling.csproj" />
     <Project Path="Sandbox.ContentBuild/Sandbox.ContentBuild.csproj" />
+    <Project Path="Frtbox.Assets/Frtbox.Assets.csproj" />
+    <Project Path="Frtbox.Import/Frtbox.Import.csproj" />
   </Folder>
   <Folder Name="/Engine/Tier1/">
     <Project Path="Sandbox.Engine/Sandbox.Engine.csproj" DefaultStartup="true" />
+    <Project Path="Frtbox.Backend/Frtbox.Backend.csproj" />
+    <Project Path="Frtbox.Backend.Borealis/Frtbox.Backend.Borealis.csproj" />
+    <Project Path="Frtbox.Backend.Sdl/Frtbox.Backend.Sdl.csproj" />
+    <Project Path="Frtbox.Backend.Steam/Frtbox.Backend.Steam.csproj" />
+    <Project Path="Frtbox.Backend.Resources/Frtbox.Backend.Resources.csproj" />
+    <Project Path="Frtbox.Backend.Physics/Frtbox.Backend.Physics.csproj" />
+    <Project Path="Frtbox.Box3D/Frtbox.Box3D.csproj" />
+    <Project Path="Frtbox.Backend.Animation/Frtbox.Backend.Animation.csproj" />
   </Folder>
   <Folder Name="/Engine/Tier2/">
     <Project Path="Sandbox.AppSystem/Sandbox.AppSystem.csproj" />
+    <Project Path="Frtbox.Backend.Tools/Frtbox.Backend.Tools.csproj" />
     <Project Path="Sandbox.GameInstance/Sandbox.GameInstance.csproj" />
     <Project Path="Sandbox.Menu/Sandbox.Menu.csproj" />
     <Project Path="Borealis/Borealis.csproj" />
@@ -70,16 +86,25 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Benchmark/Benchmark.csproj" />
+    <Project Path="Tests/Frtbox.Test.Resources/Frtbox.Test.Resources.csproj" />
+    <Project Path="Tests/Frtbox.Test.RenderSmoke/Frtbox.Test.RenderSmoke.csproj" />
     <Project Path="Tests/Borealis.Vulkan.Test/Borealis.Vulkan.Test.csproj" />
     <Project Path="Tests/Borealis.Test/Borealis.Test.csproj" />
+    <Project Path="Tests/Frtbox.Test.Client/Frtbox.Test.Client.csproj" />
+    <Project Path="Tests/Frtbox.Test.Steam/Frtbox.Test.Steam.csproj" />
+    <Project Path="Tests/Frtbox.Test.Animation/Frtbox.Test.Animation.csproj" />
+    <Project Path="Tests/Frtbox.Test.Audio/Frtbox.Test.Audio.csproj" />
+    <Project Path="Tests/Frtbox.Test.Editor/Frtbox.Test.Editor.csproj" />
     <Project Path="Tests/Sandbox.Test.Engine/Sandbox.Test.Engine.csproj" />
     <Project Path="Tests/Sandbox.Test.NetSim/Sandbox.Test.NetSim.csproj" />
     <Project Path="Tests/Sandbox.Test.Integration/Sandbox.Test.Integration.csproj" />
     <Project Path="Tests/Sandbox.Test.Navigation/Sandbox.Test.Navigation.csproj" />
     <Project Path="Tests/Sandbox.Test.Text/Sandbox.Test.Text.csproj" />
+    <Project Path="Tests/Frtbox.QtGlue.ToolsTest/Frtbox.QtGlue.ToolsTest.csproj" />
     <Project Path="Tests/Sandbox.Test.Unit/Sandbox.Test.Unit.csproj" />
   </Folder>
   <Folder Name="/Tests/Fixtures/">
+    <Project Path="Tests/Fixtures/Frtbox.Forwarder.Echo/Frtbox.Forwarder.Echo.csproj" />
     <Project Path="Tests/Fixtures/Sandbox.Test.Generate/Sandbox.Test.Generate.csproj" />
   </Folder>
 </Solution>

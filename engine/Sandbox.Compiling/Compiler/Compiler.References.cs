@@ -12,6 +12,7 @@ partial class Compiler
 		"Sandbox.Filesystem",
 		"Sandbox.Reflection",
 		"Sandbox.Mounting",
+		"Sandbox.Navigation", // f&rtbox: a NavMeshPath holds its PolyRef, which code keeping a path across an await needs (CS0012 without)
 		"Microsoft.AspNetCore.Components", // razor mockups
 	};
 

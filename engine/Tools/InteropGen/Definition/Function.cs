@@ -28,6 +28,8 @@ public class Function
 	public List<string> Special { get; set; } = [];
 	public StringBuilder Body { get; set; }
 
+	public string DefLine { get; set; }
+
 	public bool HasReturn => !Return.IsVoid;
 
 	/// <summary>

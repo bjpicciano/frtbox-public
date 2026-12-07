@@ -11,12 +11,13 @@ internal class FileAssociations
 	/// </summary>
 	internal static void Create()
 	{
-		var sboxExeFilePath = $"\"{FileSystem.Root.GetFullPath( "sbox-dev.exe" )}\"";
+		var sboxExeFilePath = $"\"{FileSystem.Root.GetFullPath( "frtbox-dev.exe" )}\"";
+		if ( !Frtbox.ShellIntegration.MayAssociate() ) return;
 
 		try
 		{
-			RegistryKey fileTypeKey = Registry.CurrentUser.CreateSubKey( @"SOFTWARE\Classes\Sandbox.ProjectFile" );
-			fileTypeKey.SetValue( "", "Sandbox Project File" );
+			RegistryKey fileTypeKey = Registry.CurrentUser.CreateSubKey( $@"SOFTWARE\Classes\{Frtbox.ShellIntegration.ProgId}" );
+			fileTypeKey.SetValue( "", "f&rtbox Project File" );
 			fileTypeKey.CreateSubKey( "DefaultIcon" ).SetValue( "", sboxExeFilePath );
 
 			RegistryKey shellKey = fileTypeKey.CreateSubKey( "shell" );
@@ -25,7 +26,7 @@ internal class FileAssociations
 			shellOpenKey.CreateSubKey( "command" ).SetValue( "", sboxExeFilePath + " -project \"%1\"" );
 
 			RegistryKey fileExtensionKey = Registry.CurrentUser.CreateSubKey( @"SOFTWARE\Classes\.sbproj" );
-			fileExtensionKey.SetValue( "", "Sandbox.ProjectFile" );
+			Frtbox.ShellIntegration.Offer( fileExtensionKey, FileSystem.Root.GetFullPath( "/" ) );
 
 			// Tell explorer the file association has been changed
 			SHChangeNotify( 0x08000000, 0x0000, IntPtr.Zero, IntPtr.Zero );

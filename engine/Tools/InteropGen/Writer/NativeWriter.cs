@@ -15,6 +15,29 @@ internal partial class NativeWriter : BaseWriter
 
 	public override void Generate()
 	{
+		WritePrologue();
+
+		Imports();
+
+		Exports();
+
+		Initialize();
+
+		WriteEpilogue();
+
+		WriteLine( "" );
+	}
+
+	protected virtual void WriteEpilogue()
+	{
+	}
+
+	protected virtual void AfterNativeFunctionTable()
+	{
+	}
+
+	protected virtual void WritePrologue()
+	{
 		string headerName = System.IO.Path.GetFileName( definitions.SaveFileCppH );
 
 		if ( !string.IsNullOrWhiteSpace( definitions.PrecompiledHeader ) )
@@ -39,14 +62,11 @@ internal partial class NativeWriter : BaseWriter
 		WriteLine( "#define CC" );
 		WriteLine( "#endif" );
 
-		Imports();
-
-		Exports();
-
-		Initialize();
-
-		WriteLine( "" );
 	}
+
+	protected virtual bool IsOpaqueImport( Class c ) => false;
+
+	protected virtual string NativeBody( Class c, Function f ) => f.Body?.ToString();
 
 
 	/// <summary>
@@ -93,6 +113,7 @@ internal partial class NativeWriter : BaseWriter
 
 				WriteLine( "" );
 				NativeFunctionTable();
+				AfterNativeFunctionTable();
 				WriteLine( "" );
 
 				StructSizeChecks();
@@ -207,7 +228,14 @@ internal partial class NativeWriter : BaseWriter
 
 			string functionType = $"{f.Return.DelegateType( Side.Native, Dir.Outgoing )} (CC *)( {nativeArgS.Trim( ',', ' ' )} )";
 
-			WriteLine( $"Imports::{f.MangledName} = ({functionType}) managedFunctions[{i}];" );
+			if ( IsOpaqueImport( c ) )
+			{
+				WriteLine( $"Imports::{f.MangledName} = managedFunctions[{i}];" );
+			}
+			else
+			{
+				WriteLine( $"Imports::{f.MangledName} = ({functionType}) managedFunctions[{i}];" );
+			}
 
 			i++;
 		}

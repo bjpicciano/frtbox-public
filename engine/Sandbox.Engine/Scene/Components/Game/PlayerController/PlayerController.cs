@@ -6,7 +6,6 @@ namespace Sandbox;
 [Title( "Player Controller" )]
 [Category( "Physics" )]
 [Alias( "PhysicsCharacter", "Sandbox.PhysicsCharacter", "Sandbox.BodyController" )]
-[HelpUrl( "https://sbox.game/dev/doc/scene/components/reference/player-controller/" )]
 public sealed partial class PlayerController : Component, IScenePhysicsEvents, Component.ExecuteInEditor
 {
 	/// <summary>

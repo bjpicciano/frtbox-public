@@ -29,13 +29,15 @@ internal static unsafe class QtSdlBridge
 	static readonly Dictionary<IntPtr, Entry> windows = new();
 	static IntPtr editorMainWindow;
 
+	internal static bool Disabled { get; set; }
+
 	/// <summary>
 	/// Have SDL adopt a Qt native window (its HWND) and route its messages. Returns the <c>SDL_Window*</c>, or zero where
 	/// nothing is wrapped. The editor's main window gets its own routing: Qt manages it, SDL only takes its input.
 	/// </summary>
 	internal static IntPtr Register( IntPtr hwnd, bool isEditorMainWindow = false )
 	{
-		if ( !OperatingSystem.IsWindows() || Application.IsUnitTest || hwnd == IntPtr.Zero ) return IntPtr.Zero;
+		if ( !OperatingSystem.IsWindows() || Application.IsUnitTest || Disabled || hwnd == IntPtr.Zero ) return IntPtr.Zero;
 		ThreadSafe.AssertIsMainThread();
 
 		if ( isEditorMainWindow ) editorMainWindow = hwnd;

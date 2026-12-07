@@ -89,6 +89,7 @@ class RenderQualityProfiles
 		if ( !warned.Add( key ) )
 			return;
 
-		log.Warning( message );
+		// About the engine's own profiles and convars, not the game's: a diagnostic
+		Frtbox.EngineDiagnostics.Warning( log, message );
 	}
 }

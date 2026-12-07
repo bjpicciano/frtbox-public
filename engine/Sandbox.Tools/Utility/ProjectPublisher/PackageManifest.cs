@@ -170,8 +170,8 @@ public partial class ProjectPublisher
 			//
 			{
 				progress?.SetProgressMessage( "Compiling Slang shaders" );
-				if ( !previewOnly && await GameSlangShaders.CompileAsync( cancel ) is > 0 and var failed )
-					Errors.Add( $"{failed} Slang shader{(failed == 1 ? "" : "s")} failed to compile, see the console" );
+				if ( !previewOnly && await GameSlangShaders.CompileAsync( cancel, ShaderFailures ) is > 0 and var failed )
+					Errors.Add( $"{failed} Slang shader{(failed == 1 ? "" : "s")} failed to compile ({string.Join( ", ", ShaderFailures )}), see the console" );
 
 				foreach ( var path in AllAssetPaths( project ) )
 				{
@@ -403,6 +403,7 @@ public partial class ProjectPublisher
 			if ( asset.AssetType.IsUncompiled )
 			{
 				await AddFile( asset.GetSourceFile( true ), asset.GetSourceFile( false ) );
+				await AddBinaryData( asset );
 				return true;
 			}
 
@@ -414,6 +415,7 @@ public partial class ProjectPublisher
 				var rel = asset.GetSourceFile( false );
 
 				await AddFile( abs, rel );
+				await AddBinaryData( asset );
 			}
 
 			{

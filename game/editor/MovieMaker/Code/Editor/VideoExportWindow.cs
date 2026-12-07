@@ -367,6 +367,7 @@ public sealed class VideoExportWindow : BaseWindow
 
 	private async Task ExportVideoFile( CancellationToken ct )
 	{
+		if ( Frtbox.VideoRecording.Refused() ) return; // f&rtbox: no video encoder (README), so the export stops here and says why
 		var resolution = Config.Resolution;
 
 		using var writer = EditorUtility.CreateVideoWriter( OutputFile, Config.GetVideoWriterConfig( OutputFile ) );

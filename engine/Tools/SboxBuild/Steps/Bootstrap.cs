@@ -8,29 +8,24 @@ internal static class Bootstrap
 	{
 		if ( !File.Exists( Path.Combine( "engine", "Tools", "SboxBuild", "SboxBuild.csproj" ) ) )
 		{
-			Log.Error( "Run bootstrap from the s&box repository root." );
+			Log.Error( "Run bootstrap from the repository root." );
 			return ExitCode.Failure;
 		}
 
-		var isPublic = Build.IsPublicSourceDistribution();
-		var extension = OperatingSystem.IsWindows() ? ".bat" : ".sh";
-		var wrapper = (isPublic ? "Setup" : "Bootstrap") + extension;
-		var rerun = OperatingSystem.IsWindows() ? wrapper : $"./{wrapper}";
+		var rerun = OperatingSystem.IsWindows() ? "Setup.bat" : "./Setup.sh";
 		var stages = Build.GetStages().Select( stage => (Row: new BuildDisplay.StageRow( stage.Name ), stage.Run) ).ToList();
-		// First, so a checkout whose later stage fails (no network, say) still refreshes itself on the next pull.
-		if ( isPublic )
-			stages.Insert( 0, (new BuildDisplay.StageRow( "Git hooks" ), new InstallGitHooks().Run) );
 		stages.Add( (new BuildDisplay.StageRow( "Shaders" ), new BuildShaders().Run) );
 		try
 		{
 			Log.StartBootstrap( verbose );
-			Log.Record( $"Bootstrap started in {Directory.GetCurrentDirectory()} (public: {Build.IsPublicSourceDistribution()}, verbose: {verbose})" );
+			Log.Record( $"Bootstrap started in {Directory.GetCurrentDirectory()} (verbose: {verbose})" );
 			string failedStage = null;
 
-			var content = new BuildDisplay.StageRow( "Content" ) { Children = [.. BuildContent.DiscoverRootRows( "game" )] };
-			stages.Add( (content, new BuildContent().Run) );
+			var content = new BuildDisplay.StageRow( "Content" );
+			if ( Backend.CompilesContent ) content.Children = [.. BuildContent.DiscoverRootRows( "game" )];
+			stages.Add( (content, () => Backend.BuildContent()) );
 
-			var result = BuildDisplay.Run( "s&box / bootstrap", () =>
+			var result = BuildDisplay.Run( "f&rtbox / bootstrap", () =>
 			{
 				for ( var i = 0; i < stages.Count; i++ )
 				{
@@ -65,7 +60,9 @@ internal static class Bootstrap
 				return result;
 			}
 
-			Log.WriteConsole( $"Bootstrap completed. Launch {Path.Combine( "game", "sbox-dev" + (OperatingSystem.IsWindows() ? ".exe" : "") )}.", "" );
+			Log.WriteConsole( Backend.CompilesContent
+				? $"Bootstrap completed. Launch {Path.Combine( "game", "frtbox-dev" + (OperatingSystem.IsWindows() ? ".exe" : "") )}."
+				: $"Bootstrap completed: managed code built. Content was skipped: {Backend.NoContentCompile}.", "" );
 			return ExitCode.Success;
 		}
 		catch ( Exception ex )

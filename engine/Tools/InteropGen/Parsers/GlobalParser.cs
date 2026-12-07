@@ -93,6 +93,7 @@ internal class GlobalParser( InteropPipeline pipeline ) : BaseParser
 				return false;
 			}
 
+			c.SourceFile = fileStack.Peek();
 			c.TakeAttributes( Attributes, definition );
 			subParser.Push( new ClassParser( definition, c ) );
 

@@ -28,7 +28,7 @@ internal class AgentSkillRows : Widget
 
 		if ( AgentSkill.Status() is not { } targets )
 		{
-			rows.Layout.Add( new Label( "Couldn't run sbox-cli. See the console for details." ) { WordWrap = true } );
+			rows.Layout.Add( new Label( "Couldn't run frtbox-cli. See the console for details." ) { WordWrap = true } );
 			return;
 		}
 
@@ -66,13 +66,13 @@ internal class AgentSkillRows : Widget
 	{
 		"current" => "Installed",
 		"outdated" => "An older version is installed",
-		"foreign" => "Another skill named sbox is installed here, so s&box leaves it alone",
+		"foreign" => "Another skill named frtbox is installed here, so f&rtbox leaves it alone",
 		_ => "Not installed"
 	};
 
 	void Apply( AgentSkill.Result result )
 	{
-		message.Text = result?.Message ?? "Couldn't run sbox-cli. See the console for details.";
+		message.Text = result?.Message ?? "Couldn't run frtbox-cli. See the console for details.";
 		Refresh();
 	}
 }

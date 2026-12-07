@@ -341,4 +341,39 @@ public class AudioTest
 		loaded.Deserialize( saved );
 		Assert.AreEqual( 300f, loaded.Frequency );
 	}
+
+	[TestMethod]
+	public unsafe void VoiceSurvivesItsCodec()
+	{
+		const int frame = 960;
+		var encoder = NativeEngine.VoiceGlue.CreateEncoder( 48000, 32000 );
+		var decoder = VoiceManager.CreateDecoder();
+		try
+		{
+			var samples = new float[frame];
+			var packet = new byte[2 + 1024];
+			var output = new short[48000];
+			long energy = 0;
+			for ( int n = 0; n < 5; n++ )
+			{
+				for ( int i = 0; i < frame; i++ ) samples[i] = 0.5f * MathF.Sin( (n * frame + i) * MathF.Tau * 440 / 48000 );
+				int bytes;
+				fixed ( float* source = samples )
+				fixed ( byte* dest = packet )
+					bytes = NativeEngine.VoiceGlue.Encode( encoder, (IntPtr)source, frame, (IntPtr)(dest + 2), packet.Length - 2 );
+				Assert.IsTrue( bytes > 0, $"frame {n} encoded to {bytes}" );
+				System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian( packet, (ushort)bytes );
+
+				Assert.AreEqual( frame, VoiceManager.Decode( decoder, packet.AsSpan( 0, 2 + bytes ), output ) );
+				if ( n > 0 ) for ( int i = 0; i < frame; i++ ) energy += Math.Abs( (int)output[i] );
+			}
+			// A half-scale tone averages about a third of full scale; the codec keeps most of it
+			Assert.IsTrue( energy / (4 * frame) > 4000, $"mean level {energy / (4 * frame)}" );
+		}
+		finally
+		{
+			NativeEngine.VoiceGlue.DestroyEncoder( encoder );
+			VoiceManager.DestroyDecoder( decoder );
+		}
+	}
 }

@@ -38,7 +38,7 @@ public class ToolAppSystem : AppSystem, IDisposable
 
 		var createInfo = new AppSystemCreateInfo()
 		{
-			WindowTitle = "s&box tool",
+			WindowTitle = "f&rtbox tool",
 			Flags = AppSystemFlags.IsConsoleApp | AppSystemFlags.IsEditor
 		};
 

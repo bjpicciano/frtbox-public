@@ -16,7 +16,6 @@ namespace BorealisTests;
 [TestClass, DoNotParallelize]
 public class WorldLightingSyncTests
 {
-	[UnmanagedCallersOnly]
 	static void NoWind( IntPtr strength, IntPtr direction ) { }
 
 	/// <summary>Lighting reads the world's wind from native's settings: none here.</summary>

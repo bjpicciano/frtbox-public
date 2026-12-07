@@ -18,7 +18,8 @@ public class LanguageResourceTests
 	public void LanguageAssetsFollowTheSelectedLanguageAndFileChanges()
 	{
 		ThreadSafe.MarkMainThread();
-		const string path = "items/flashlight.lang_c";
+		// f&rtbox: written as source, as every resource here loads from its source
+		const string path = "items/flashlight.lang";
 		var files = new MemoryFileSystem();
 		var context = new GlobalContext
 		{
@@ -90,9 +91,7 @@ public class LanguageResourceTests
 
 		void WriteCompiled( string json )
 		{
-			var writer = new ResourceWriter();
-			writer.SetDataBlock( Encoding.UTF8.GetBytes( json ) );
-			files.WriteAllBytes( path, writer.ToArray() );
+			files.WriteAllText( path, json );
 		}
 
 		void RefreshFile()

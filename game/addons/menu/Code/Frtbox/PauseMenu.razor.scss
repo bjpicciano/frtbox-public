@@ -1,0 +1,70 @@
+@import "/Platform/_platform.scss";
+
+PauseMenu
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	align-items: center;
+	justify-content: center;
+	font-family: $platform-font;
+	pointer-events: all;
+	background-color: rgba( 6, 8, 13, 0.66 );
+	transition: opacity 0.18s ease-out;
+
+	&:intro, &:outro
+	{
+		opacity: 0;
+	}
+
+	&:outro
+	{
+		pointer-events: none;
+	}
+
+	// The settings open over it, on their own backdrop
+	&.behind
+	{
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.window
+	{
+		@include platform-panel;
+		background-color: $platform-panel;
+		box-shadow: 0 24px 60px rgba( 0, 0, 0, 0.55 );
+		width: 360px;
+		transition: all 0.2s ease-out;
+
+		&:intro
+		{
+			opacity: 0;
+			filter: blur( 6px );
+			transform: translateY( 60px );
+		}
+
+		> .body
+		{
+			flex-grow: 0;
+			gap: 8px;
+			padding: 8px 16px 16px 16px;
+			overflow: visible;
+		}
+	}
+
+	.button
+	{
+		@include platform-text-button( 44px );
+		width: 100%;
+		flex-shrink: 0;
+		padding: 0 18px;
+	}
+
+	.resume
+	{
+		@include platform-button-primary;
+	}
+}

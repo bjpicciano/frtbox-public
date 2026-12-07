@@ -11,6 +11,10 @@ public static class ShaderAliases
 		["complex"] = "standard",
 		["simple"] = "standard",
 		["generic"] = "standard",
+		// f&rtbox: the same family under its older VR names, which older content and packages still name
+		["vr_complex"] = "standard",
+		["vr_simple"] = "standard",
+		["vr_standard"] = "standard",
 	};
 
 	/// <summary>

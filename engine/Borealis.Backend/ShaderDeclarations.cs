@@ -22,36 +22,6 @@ public static class ShaderDeclarations
 		=> shader is not null && readsSunShadows.GetValue( shader, static s => new StrongBox<bool>( Declares( s, ReadsSunShadowsOffSurfaces ) ) ).Value;
 
 	/// <summary>Whether <paramref name="shader"/> declares the bool attribute <paramref name="name"/> true.</summary>
-	public static bool Declares( ShaderFile shader, string name ) => Compiled( shader, name ) ?? shader.ModuleAttribute( name ) ?? false;
+	public static bool Declares( ShaderFile shader, string name ) => shader.ModuleAttribute( name ) ?? false;
 
-	static bool? Compiled( ShaderFile shader, string name )
-	{
-		if ( shader.ModuleOnly ) return null;
-		var mode = shader.Mode( "Forward" ) ?? shader.Mode( "VrForward" ) ?? (shader.Modes.Count > 0 ? shader.Modes[0] : null);
-		if ( mode is null ) return null;
-
-		foreach ( var type in (ReadOnlySpan<ShaderProgramType>)[ShaderProgramType.Features, ShaderProgramType.Vertex, ShaderProgramType.Pixel, ShaderProgramType.Compute] )
-		{
-			if ( shader[type] is not { } program ) continue;
-			var id = shader.StaticComboId( program, mode, ReadOnlySpan<int>.Empty );
-			if ( !program.HasCombo( id ) ) continue;
-
-			StaticCombo combo;
-			try
-			{
-				combo = program.LoadCombo( id );
-			}
-			catch ( System.IO.InvalidDataException )
-			{
-				continue;
-			}
-
-			foreach ( var attribute in combo.Attributes )
-			{
-				if ( attribute.Value is bool value && string.Equals( attribute.Name, name, StringComparison.OrdinalIgnoreCase ) ) return value;
-			}
-		}
-
-		return null;
-	}
 }

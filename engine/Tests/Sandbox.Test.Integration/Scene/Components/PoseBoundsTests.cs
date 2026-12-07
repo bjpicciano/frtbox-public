@@ -138,7 +138,10 @@ public class PoseBoundsTests
 			fixed ( AnimationBoneBox* p = boxes )
 				NativeEngine.ModelAnimationInstance.GetRenderBoneBoxes( HumanModel.native, (IntPtr)p, count );
 		}
-		Assert.IsTrue( SceneModel.PoseBoxes( boxes ).Length < count, "The human should repeat boxes across its meshes" );
+		// f&rtbox: the stand-in human lists one box per bone, repeating none, so repeats are shown on its boxes listed twice
+		var twice = boxes.Concat( boxes ).ToArray();
+		Assert.AreEqual( SceneModel.PoseBoxes( boxes ).Length, SceneModel.PoseBoxes( twice ).Length, "Each repeated box should be kept once" );
+		Assert.IsTrue( SceneModel.PoseBoxes( twice ).Length < twice.Length, "The boxes listed twice should repeat" );
 
 		for ( int i = 0; i < 12; i++ )
 		{

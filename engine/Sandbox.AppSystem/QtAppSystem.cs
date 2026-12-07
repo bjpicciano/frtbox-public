@@ -99,15 +99,6 @@ public class QtAppSystem
 	/// </summary>
 	protected void LoadSteamDll()
 	{
-		// Windows ships this as steam_api64, everywhere else it's plain steam_api.
-		// GetNativeLibraryName only sorts out the lib prefix and the extension, not the name.
-		var baseName = OperatingSystem.IsWindows() ? "steam_api64" : "steam_api";
-		var fileName = Sandbox.Interop.GetNativeLibraryName( baseName );
-		var dllName = System.IO.Path.Combine( AppContext.BaseDirectory, NetCore.NativeDllPath, fileName );
-
-		if ( !NativeLibrary.TryLoad( dllName, out steamApiDll ) )
-		{
-			throw new System.Exception( $"Couldn't load {dllName}" );
-		}
+		// f&rtbox: not preloaded; Frtbox.Backend.Steam loads steam_api itself, only in a process that uses Steam
 	}
 }

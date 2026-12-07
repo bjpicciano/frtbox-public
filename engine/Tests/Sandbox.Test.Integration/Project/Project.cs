@@ -88,19 +88,27 @@ public class ProjectTest
 			var extensions = Path.Combine( vscode.FullName, "extensions.json" );
 			var settings = Path.Combine( vscode.FullName, "settings.json" );
 
+			// One the editor didn't write (s&box's editor's) is left as it is (Frtbox.IdeFiles), and ours are named our own
 			File.WriteAllText( extensions, "{}" );
-			using ( File.Open( extensions, FileMode.Open, FileAccess.Read, FileShare.None ) )
+			await Project.GenerateSolution();
+
+			Assert.AreEqual( "{}", File.ReadAllText( extensions ) );
+			StringAssert.Contains( File.ReadAllText( settings ), "slang.additionalSearchPaths" );
+			Assert.IsTrue( File.Exists( Path.Combine( code.FullName, "workspace.frtbox.csproj" ) ) );
+			Assert.IsTrue( File.Exists( Path.Combine( root.FullName, "workspace.frtbox.slnx" ) ) );
+
+			File.Delete( extensions );
+			File.WriteAllText( settings, "{}" );
+			using ( File.Open( settings, FileMode.Open, FileAccess.Read, FileShare.None ) )
 			{
 				await Project.GenerateSolution();
 			}
 
-			Assert.AreEqual( "{}", File.ReadAllText( extensions ) );
-			StringAssert.Contains( File.ReadAllText( settings ), "slang.additionalSearchPaths" );
-			Assert.IsTrue( File.Exists( Path.Combine( code.FullName, "workspace.csproj" ) ) );
-			Assert.IsTrue( File.Exists( Path.Combine( root.FullName, "workspace.slnx" ) ) );
-
-			await Project.GenerateSolution();
 			StringAssert.Contains( File.ReadAllText( extensions ), "ms-dotnettools.csdevkit" );
+			Assert.AreEqual( "{}", File.ReadAllText( settings ) );
+			File.Delete( settings );
+			await Project.GenerateSolution();
+			StringAssert.Contains( File.ReadAllText( settings ), "workspace.frtbox.slnx" );
 
 			var timestamp = new DateTime( 2000, 1, 1, 0, 0, 0, DateTimeKind.Utc );
 			File.SetLastWriteTimeUtc( extensions, timestamp );

@@ -486,4 +486,37 @@ public class ColliderTest
 		go.Destroy();
 		scene.ProcessDeletes();
 	}
+
+	/// <summary>
+	/// With physics_debug_draw on, the world's debug draw draws a body's shape in the scene's debug overlay; off, nothing.
+	/// </summary>
+	[TestMethod]
+	public void PhysicsDebugDrawDrawsShapes()
+	{
+		var scene = new Scene();
+		using var sceneScope = scene.Push();
+
+		var go = scene.CreateObject();
+		go.Components.Create<Rigidbody>();
+		go.Components.Create<BoxCollider>();
+		scene.PhysicsWorld.Step( 1f / 60f );
+
+		int Drawn() => scene.SceneWorld.InternalSceneObjects.Count( x => x.RenderingEnabled && x.Tags.Has( "debugoverlay" ) );
+		scene.PhysicsWorld.DebugDraw();
+		Assert.AreEqual( 0, Drawn() );
+
+		ConVarSystem.SetValue( "physics_debug_draw", "1", true );
+		try
+		{
+			scene.PhysicsWorld.DebugDraw();
+			Assert.IsTrue( Drawn() > 0 );
+		}
+		finally
+		{
+			ConVarSystem.SetValue( "physics_debug_draw", "0", true );
+		}
+
+		go.Destroy();
+		scene.ProcessDeletes();
+	}
 }

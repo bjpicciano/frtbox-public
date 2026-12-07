@@ -274,6 +274,12 @@ public static class EditorScene
 		OnPlayStore();
 		ExceptionThrottle.Clear();
 
+		if ( Project.Current?.Package?.FullIdent is { } playing )
+		{
+			Api.Activity.LoadBegin( playing, false );
+			Api.Activity.LoadStage( "scene" );
+		}
+
 		Game.IsPlaying = true;
 
 		IModalSystem.Current?.CloseAll( true );
@@ -696,12 +702,5 @@ public static class EditorScene
 		}
 	}
 
-	/// <summary>
-	/// Capture a high resolution screenshot using the active scene camera.
-	/// </summary>
-	[ConCmd( "screenshot_highres", Help = "Take a high resolution screenshot you specify the width and height" )]
-	public static void TakeHighResScreenshot( int width, int height )
-	{
-		ScreenshotService.TakeHighResScreenshot( SceneEditorSession.Active.Scene, width, height );
-	}
+	// f&rtbox: the engine's screenshot_highres (Game.TakeHighResScreenshot) takes the editor's scene; a second command of the name never registered
 }

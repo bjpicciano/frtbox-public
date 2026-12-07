@@ -18,10 +18,10 @@ public static class Program
 	/// </summary>
 	public static bool ProcessDefinitionFile( string filename, bool skipNative )
 	{
-		return ProcessDefinitionFile( new InteropPipeline(), filename, skipNative );
+		return ProcessDefinitionFile( new InteropPipeline(), filename, skipNative, null );
 	}
 
-	private static bool ProcessDefinitionFile( InteropPipeline pipeline, string filename, bool skipNative )
+	internal static bool ProcessDefinitionFile( InteropPipeline pipeline, string filename, bool skipNative, BackendConfig config )
 	{
 		using ( Log.Group( ConsoleColor.Green, $"{System.IO.Path.GetFileName( filename )}" ) )
 		{
@@ -30,12 +30,20 @@ public static class Program
 			try
 			{
 				Definition definitions = pipeline.Build( filename );
+				ApplyRoutes( definitions, config );
 
 				ManagedWriter managedWriter = new( definitions, definitions.SaveFileCs );
 				managedWriter.Generate();
 				managedWriter.SaveToFile( definitions.SaveFileCs );
 
-				if ( !skipNative )
+				if ( definitions.Route.IsManaged )
+				{
+					string output = System.IO.Path.GetFullPath( System.IO.Path.Combine( config.Directory, definitions.Route.Output ) );
+					BackendWriter backendWriter = new( definitions, output );
+					backendWriter.Generate();
+					backendWriter.SaveToFile( output );
+				}
+				else if ( !skipNative )
 				{
 					NativeHeaderWriter nativeHeaderWriter = new( definitions, definitions.SaveFileCppH );
 					nativeHeaderWriter.Generate();
@@ -57,6 +65,59 @@ public static class Program
 		}
 	}
 
+	public static bool ProcessQtDefinitionFile( string filename, string bindingsJson, string outputDirectory )
+	{
+		using ( Log.Group( ConsoleColor.Green, $"{System.IO.Path.GetFileName( filename )} (qt)" ) )
+		{
+			Stopwatch sw = Stopwatch.StartNew();
+
+			try
+			{
+				Definition definitions = new InteropPipeline().Build( filename );
+				QtTarget target = QtTarget.Load( bindingsJson );
+
+				ManagedWriter managedWriter = new( definitions, definitions.SaveFileCs );
+				managedWriter.Generate();
+				managedWriter.SaveToFile( definitions.SaveFileCs );
+
+				System.IO.Directory.CreateDirectory( outputDirectory );
+				string header = System.IO.Path.Combine( System.IO.Path.GetFullPath( outputDirectory ), System.IO.Path.GetFileName( definitions.SaveFileCppH ) );
+				string source = System.IO.Path.Combine( System.IO.Path.GetFullPath( outputDirectory ), System.IO.Path.GetFileName( definitions.SaveFileCpp ) );
+
+				QtNativeHeaderWriter headerWriter = new( definitions, header, target );
+				headerWriter.Generate();
+				headerWriter.SaveToFile( header );
+
+				QtNativeWriter nativeWriter = new( definitions, source, target );
+				nativeWriter.Generate();
+				nativeWriter.SaveToFile( source );
+
+				Log.Completion( $"Done in {sw.Elapsed.TotalSeconds:0.00}s", true );
+				return true;
+			}
+			catch ( Exception e )
+			{
+				Log.Completion( $"Error: {e}", false );
+				return false;
+			}
+		}
+	}
+
+	private static void ApplyRoutes( Definition definition, BackendConfig config )
+	{
+		if ( config == null )
+		{
+			return;
+		}
+
+		definition.Route = config.For( definition.Ident );
+
+		foreach ( Definition d in definition.IncludedDefinitions.Concat( definition.SkipAll ) )
+		{
+			ApplyRoutes( d, config );
+		}
+	}
+
 	/// <summary>
 	/// The tool's entry point. Reads manifest.def in the given directory and processes every listed
 	/// .def file in parallel. Reports failure if the manifest is missing or any definition fails.
@@ -70,6 +131,8 @@ public static class Program
 			Log.Warning( $"Manifest not found: {filename}" );
 			return false;
 		}
+
+		BackendConfig config = BackendConfig.Load( directory );
 
 		var paths = System.IO.File.ReadAllLines( filename )
 			.Select( line => line.Trim() )
@@ -86,7 +149,7 @@ public static class Program
 		{
 			tasks.Add( Task.Run( () =>
 			{
-				var success = ProcessDefinitionFile( pipeline, path, skipNative );
+				var success = ProcessDefinitionFile( pipeline, path, skipNative, config );
 				lock ( progressLock )
 				{
 					progress?.Invoke( ++completed, paths.Length );

@@ -18,8 +18,9 @@ public abstract class SimplePicker : AssetPicker
 		Window.StartCentered = false;
 		Window.FixedSize = new Vector2( 450, 600 );
 
-		_showCloud = Options.EnableCloud;
-		_showCloudTab = Options.SeparateCloudTab;
+		// f&rtbox has no cloud asset library: local assets only, whatever the options ask
+		_showCloud = false;
+		_showCloudTab = false;
 
 		Layout = Layout.Column();
 		Layout.Margin = 4;
@@ -27,7 +28,6 @@ public abstract class SimplePicker : AssetPicker
 
 		_tabSelect = Layout.Add( new SegmentedControl( this ) );
 		_tabSelect.AddOption( "Local Assets", "folder" );
-		_tabSelect.AddOption( "Cloud Assets", "cloud_download" );
 		_tabSelect.OnSelectedChanged = ( i ) => Refresh();
 		_tabSelect.Visible = _showCloudTab;
 

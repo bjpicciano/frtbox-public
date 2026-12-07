@@ -1,9 +1,55 @@
 {
-	"__InternalComment": "Index of third-party legal notices for libraries used by s&box and its components. This only lists top level dependencies; some of these may in turn depend on other libraries. Those are listed in the respective license files.",
-	"Statement": "The following libraries and components are included or used by s&box. We appreciate the developers' contributions to open & shared software.",
+	"__InternalComment": "Index of the third-party components in this repository and its builds: the packages the build copies into game/bin, vendored and ported source, shaders, fonts and data files, and the native dependencies our build scripts fetch or build (Slang, frtbox_spirvopt, meshoptimizer, ufbx, frtbox_assetlib, Box3D, Lavapipe, SDL3, Qt, Qt-ADS, the LLVM runtimes). Components compiled into Qt are covered by its entries' license files. Each entry's license text is licenses/<name lowercased, spaces as dashes>, checked by the proprietary-content audit (engine/Tools/FrtboxAudit, rules index.license and index.notice).",
+	"Statement": "The following libraries and components are included or used by f&rtbox. We appreciate the developers' contributions to open & shared software.",
 	"Components": [
 		{
+			"Name": "SDL3",
+			"Ships": [ "bin/win64/SDL3.dll", "bin/linuxsteamrt64/libSDL3.so*" ],
+			"Comment": "The game window, its input, audio output and microphone capture: the build fetches it (engine/Tools/NativeDeps) and stages it in game/bin/win64; Frtbox.Audio loads it at run time, only when a window or device is opened.",
+			"UsedBy": [
+				"Frtbox.Audio"
+			],
+			"License": "Zlib",
+			"ProjectUrl": "https://github.com/libsdl-org/SDL/",
+			"Version": "3.4.14",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"1997-2026 Sam Lantinga"
+			]
+		},
+		{
+			"Name": "Concentus",
+			"Ships": [ "bin/managed/Concentus.dll" ],
+			"Comment": "Managed C# port of the Opus codec: voice chat encode/decode and .opus sound files.",
+			"UsedBy": [
+				"Frtbox.Audio"
+			],
+			"License": "BSD-3-Clause",
+			"ProjectUrl": "https://github.com/lostromb/concentus",
+			"Version": "2.2.3",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"Xiph.Org Foundation, Skype Limited, CSIRO, Microsoft Corporation, Jean-Marc Valin, Gregory Maxwell, Mark Borgerding, Timothy B. Terriberry, Logan Stromberg"
+			]
+		},
+		{
+			"Name": "NLayer",
+			"Ships": [ "bin/managed/NLayer.dll" ],
+			"Comment": "Managed MPEG audio frame decoder for .mp3 sound files. The package carries no license file; licenses/nlayer is the LICENSE at https://github.com/naudio/NLayer/blob/master/LICENSE.",
+			"UsedBy": [
+				"Frtbox.Audio"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/naudio/NLayer",
+			"Version": "3.0.1",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2018 Mark Heath, Andrew Ward & Contributors"
+			]
+		},
+		{
 			"Name": "Yoga",
+			"Ships": [ "bin/managed/Sandbox.Layout.dll" ],
 			"Comment": "Portions of the managed flexbox layout implementation and its conformance fixtures derive from Yoga 3.2.1. Source-derived code is compiled into Sandbox.Layout; no native Yoga library is required.",
 			"UsedBy": [
 				"Sandbox.Layout"
@@ -19,6 +65,7 @@
 		},
 		{
 			"Name": "Taffy",
+			"Ships": [ "bin/managed/Sandbox.Layout.dll" ],
 			"Comment": "Portions of the managed grid layout implementation and the block/grid conformance fixtures derive from Taffy. Source-derived code is compiled into Sandbox.Layout. Fixture revision: ac2b86929d35b7e0f1d24919595b89b4ce89baa4.",
 			"UsedBy": [
 				"Sandbox.Layout"
@@ -34,10 +81,11 @@
 		},
 		{
 			"Name": "SkiaSharp",
+			"Ships": [ "bin/managed/SkiaSharp*.dll", "bin/win64/libSkiaSharp.dll", "bin/win64/libHarfBuzzSharp.dll", "bin/managed/HarfBuzzSharp.dll" ],
 			"Comment": "SkiaSharp is a cross-platform 2D graphics API for .NET platforms based on Google's Skia Graphics Library. It provides a comprehensive 2D API that can be used across mobile, server and desktop models to render images.",
 			"UsedBy": [
-				"sbox",
-				"sbox-dev"
+				"Sandbox.Engine",
+				"Topten.RichTextKit"
 			],
 			"License": "MIT",
 			"ProjectUrl": "https://github.com/mono/SkiaSharp",
@@ -50,10 +98,11 @@
 		},
 		{
 			"Name": "Material Design Icons",
-			"Comment": "Iconography assets.",
+			"Ships": [ "core/fonts/MaterialSymbols*", "core/materials/gizmo/**", "core/tools/images/{assettypes,cursors,scene_view,common,meshtools,assetbrowser,animgraph_editor,modeldoc_editor,hammer,dockmanager,image}/**" ],
+			"Comment": "Iconography assets, including the Material Symbols Outlined font in game/core/fonts and the gizmo sprites, asset type icons, cursors and the editor's tool images (mapping tools, docks, menus, badges) engine/Tools/CoreContent/generate.py renders from it; the drawn marks among the tool images (mesh selection modes, booleans, viewport layouts) are original work, as asset_provenance.json lists.",
 			"UsedBy": [
-				"sbox-dev",
-				"sbox"
+				"frtbox-dev",
+				"frtbox"
 			],
 			"License": "Apache-2.0",
 			"ProjectUrl": "https://github.com/google/material-design-icons/",
@@ -63,231 +112,35 @@
 			]
 		},
 		{
-			"Name": "Twemoji Mozilla",
-			"Comment": "COLR emoji font used as a fallback on Linux and macOS. Graphics are Twemoji (CC-BY-4.0).",
+			"Name": "Qt6",
+			"Comment": "Application framework / GUI toolkit for the editor: qtbase and qtsvg from the official open-source builds, dynamically linked by toolframework2 (engine/Native/qtglue). The license file also carries the notices of the components bundled in the modules shipped (Core, Gui and its plugins, Widgets, Svg; DBus and ICU on Linux), for the builds of every supported platform. Source code: https://download.qt.io/official_releases/qt/6.8/6.8.3/. Distributing the editor (Qt here, Qt Advanced Docking System below) needs a written offer of the corresponding source, which whoever distributes it keeps available itself (a copy of these archives), not only these links.",
 			"UsedBy": [
-				"sbox",
-				"sbox-dev"
-			],
-			"License": "Apache-2.0",
-			"ProjectUrl": "https://github.com/mozilla/twemoji-colr",
-			"Version": "0.7.0",
-			"Linkage": "static",
-			"Modified": true,
-			"Copyright": [
-				"2016-2018 Mozilla Foundation",
-				"2020 Twitter, Inc and other contributors"
-			]
-		},
-		{
-			"Name": "MurmurHash3",
-			"Comment": "Non-cryptographic hash (public domain).",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "Public-Domain",
-			"ProjectUrl": "https://github.com/aappleby/smhasher/",
-			"Linkage": "static",
-			"Copyright": [
-				"Austin Appleby"
-			]
-		},
-		{
-			"Name": "Qt5",
-			"Comment": "Application framework / GUI toolkit (dynamically linked). Source code and modifications: https://github.com/Facepunch/qt",
-			"UsedBy": [
-				"sbox-dev"
+				"toolframework2"
 			],
 			"License": "LGPL-3.0-only",
-			"ProjectUrl": "https://doc.qt.io/archives/qt-5.15/licenses-used-in-qt.html",
-			"Version": "5",
+			"ProjectUrl": "https://doc.qt.io/qt-6/licenses-used-in-qt.html",
+			"Version": "6.8.3",
 			"Linkage": "dynamic",
 			"Copyright": [
-				"2018 The Qt Company Ltd. and other contributors"
+				"The Qt Company Ltd. and other contributors"
 			]
 		},
 		{
-			"Name": "zlib",
-			"Comment": "General-purpose compression library.",
+			"Name": "LLVM C++ runtime",
+			"Ships": [ "bin/win64/libc++.dll", "bin/win64/libunwind.dll", "bin/win64/meshopt.dll", "bin/win64/frtbox_assetlib.dll", "bin/win64/frtbox_spirvopt.dll" ],
+			"Comment": "libc++ and libunwind from the llvm-mingw toolchain (20261020): the C++ runtime Qt 6 and toolframework2 load on Windows, deployed beside them, and linked statically into the C++ libraries nativedeps.py builds for Windows: meshopt and frtbox_assetlib, which every export ships, and frtbox_spirvopt, which exports leave out with the shader compiler.",
 			"UsedBy": [
-				"vrad3"
+				"toolframework2",
+				"meshopt",
+				"frtbox_assetlib",
+				"frtbox_spirvopt"
 			],
-			"License": "Zlib",
-			"ProjectUrl": "https://github.com/madler/zlib/",
-			"Linkage": "static",
-			"Copyright": [
-				"1995-2024 Jean-loup Gailly and Mark Adler"
-			]
-		},
-		{
-			"Name": "mimalloc",
-			"Comment": "mimalloc is a compact general purpose allocator with excellent performance.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "MIT License",
-			"ProjectUrl": "https://github.com/microsoft/mimalloc",
-			"Version": "3.1.5",
-			"Linkage": "static",
-			"Copyright": [
-				"2018-2025 Microsoft Corporation",
-				"2018-2025 Daan Leijen"
-			]
-		},
-		{
-			"Name": "OpenImageDenoise",
-			"Comment": "Denoising library for Monte Carlo rendered images.",
-			"UsedBy": [
-				"embree"
-			],
-			"License": "Apache-2.0",
-			"ProjectUrl": "https://github.com/RenderKit/oidn/",
+			"License": "Apache-2.0 WITH LLVM-exception",
+			"ProjectUrl": "https://github.com/mstorsjo/llvm-mingw",
+			"Version": "20261020",
 			"Linkage": "dynamic",
 			"Copyright": [
-				"Intel Corporation and contributors"
-			]
-		},
-		{
-			"Name": "Halton Sampler",
-			"Comment": "Low-discrepancy Halton sequence sampler.",
-			"UsedBy": [
-				"lightinglib"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/lgruen/halton",
-			"Linkage": "header-only",
-			"Copyright": [
-				"2012 Leonhard Gruenschloss"
-			]
-		},
-		{
-			"Name": "SFMT",
-			"Comment": "SIMD-oriented Fast Mersenne Twister PRNG.",
-			"UsedBy": [
-				"lightinglib"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://github.com/MersenneTwister-Lab/SFMT/",
-			"Linkage": "static",
-			"Copyright": [
-				"2006, 2007 Mutsuo Saito",
-				"2006, 2007 Makoto Matsumoto",
-				"2006, 2007 Hiroshima University",
-				"2012 Mutsuo Saito",
-				"2012 Makoto Matsumoto",
-				"2012 Hiroshima University",
-				"2012 The University of Tokyo"
-			]
-		},
-		{
-			"Name": "lz4",
-			"Comment": "LZ4 fast compression library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-2-Clause",
-			"ProjectUrl": "https://github.com/lz4/lz4/",
-			"Linkage": "static",
-			"Copyright": [
-				"2011-2020 Yann Collet"
-			]
-		},
-		{
-			"Name": "zstd",
-			"Comment": "Zstandard (Zstd) compression library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://github.com/facebook/zstd/",
-			"Linkage": "static",
-			"Copyright": [
-				"2016-present Facebook, Inc."
-			]
-		},
-		{
-			"Name": "meshoptimizer",
-			"Comment": "Mesh optimization and compression routines.",
-			"UsedBy": [
-				"resourcecompiler",
-				"modellib"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/zeux/meshoptimizer",
-			"Linkage": "static",
-			"Copyright": [
-				"2016-2025 Arseny Kapoulkine"
-			]
-		},
-		{
-			"Name": "DirectXTex",
-			"Comment": "DirectXTex texture processing and loading library (BC7 CPU decompression).",
-			"UsedBy": [
-				"resourcecompiler"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/microsoft/DirectXTex/",
-			"Version": "161",
-			"Linkage": "static",
-			"Copyright": [
-				"Microsoft Corporation"
-			]
-		},
-		{
-			"Name": "LZMA SDK",
-			"Comment": "LZMA compression SDK (dual license: LGPL 2.1 or CPL 1.0 with special linking exception).",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "Public-Domain",
-			"ProjectUrl": "https://spdx.org/licenses/LZMA-SDK-9.22.html",
-			"Version": "9.2",
-			"Linkage": "static",
-			"Copyright": [
-				"1999-2006 Igor Pavlov"
-			]
-		},
-		{
-			"Name": "ANTLR 3",
-			"Comment": "ANTLR v3 runtime and C runtime (parser generator support) used for shader preprocessing (Very Custom).",
-			"UsedBy": [
-				"shadercompiler"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://www.antlr.org/",
-			"Version": "3.2",
-			"Linkage": "static",
-			"Modified": true,
-			"Copyright": [
-				"2010 Terence Parr"
-			]
-		},
-		{
-			"Name": "mcpp",
-			"Comment": "mcpp C/C++ preprocessor.",
-			"UsedBy": [
-				"schemacompiler"
-			],
-			"License": "BSD-2-Clause",
-			"ProjectUrl": "https://mcpp.sourceforge.net/",
-			"Linkage": "static",
-			"Copyright": [
-				"1998, 2002-2008 Kiyoshi Matsui"
-			]
-		},
-		{
-			"Name": "ufbx",
-			"Comment": "Single source file FBX import library.",
-			"UsedBy": [
-				"resourcecompiler",
-				"modeldoc",
-				"hammer"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/ufbx/ufbx",
-			"Linkage": "static",
-			"Copyright": [
-				"2020 Samuli Raivio"
+				"LLVM Project contributors"
 			]
 		},
 		{
@@ -305,9 +158,10 @@
 		},
 		{
 			"Name": "VHACD",
-			"Comment": "Volumetric Hierarchical Approximate Convex Decomposition.",
+			"Ships": [ "bin/managed/Sandbox.Tools.dll" ],
+			"Comment": "Volumetric Hierarchical Approximate Convex Decomposition, ported to C# in Sandbox.Tools/MapEditor/Import/ConvexDecomposition.",
 			"UsedBy": [
-				"quickhull"
+				"Sandbox.Tools"
 			],
 			"License": "BSD-3-Clause",
 			"ProjectUrl": "https://github.com/kmammou/v-hacd/",
@@ -317,366 +171,12 @@
 			]
 		},
 		{
-			"Name": "AMD Compressonator",
-			"Comment": "ATI/AMD Compressonator texture compression utilities/library.",
-			"UsedBy": [
-				"resourcecompiler",
-				"bitmap"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/GPUOpen-Tools/compressonator/",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"2016 Advanced Micro Devices, Inc.",
-				"2004-2006 ATI Technologies Inc."
-			]
-		},
-		{
-			"Name": "OpenEXR",
-			"Comment": "High dynamic-range image file format library (OpenEXR/IlmBase).",
-			"UsedBy": [
-				"vrad3",
-				"alembic"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://github.com/AcademySoftwareFoundation/openexr/",
-			"Version": "2.2.1",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"2006-2017 Industrial Light & Magic, a division of Lucasfilm Entertainment Company Ltd.",
-				"Portions contributed by others (see upstream repository)"
-			]
-		},
-		{
-			"Name": "libebur128",
-			"Comment": "EBU R128 loudness measurement library.",
-			"UsedBy": [
-				"resourcecompiler"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/jiixyj/libebur128/",
-			"Linkage": "static",
-			"Copyright": [
-				"2011 Jan Kokemüller"
-			]
-		},
-		{
-			"Name": "Alembic",
-			"Comment": "Open computer graphics interchange framework (geometry/cache data).",
-			"UsedBy": [
-				"modeldoc"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://github.com/alembic/alembic/",
-			"Linkage": "static",
-			"Copyright": [
-				"2009-2015 Lucasfilm Entertainment Company Ltd. or Lucasfilm Ltd.",
-				"2009-2015 Sony Pictures Imageworks Inc."
-			]
-		},
-		{
-			"Name": "DirectX Shader Compiler",
-			"Comment": "HLSL compiler (planned replacement by Slang).",
-			"UsedBy": [
-				"shaderpreprocessing"
-			],
-			"License": "Apache-2.0-with-LLVM-Exception",
-			"ProjectUrl": "https://github.com/microsoft/DirectXShaderCompiler",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"Microsoft Corporation",
-				"Portions 2003-2024 LLVM Project"
-			]
-		},
-		{
-			"Name": "Slang",
-			"Comment": "Shading language & compiler; compiles our HLSL shaders to SPIR-V.",
-			"UsedBy": [
-				"Borealis.Slang"
-			],
-			"License": "Apache-2.0-with-LLVM-Exception",
-			"ProjectUrl": "https://github.com/shader-slang/slang",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"NVIDIA Corporation & Affiliates",
-				"The Khronos Group Inc.",
-				"Slang contributors"
-			]
-		},
-		{
-			"Name": "embree",
-			"Comment": "Intel Embree ray tracing kernels (embree3 for vrad3; embree4 via steamaudio).",
-			"UsedBy": [
-				"vrad3",
-				"steamaudio"
-			],
-			"License": "Apache-2.0",
-			"ProjectUrl": "https://github.com/embree/embree/",
-			"Linkage": "static",
-			"Copyright": [
-				"2009-2024 Intel Corporation"
-			]
-		},
-		{
-			"Name": "etc2comp",
-			"Comment": "ETC2 / EAC texture compression utilities.",
-			"UsedBy": [
-				"resourcecompiler"
-			],
-			"License": "Apache-2.0",
-			"ProjectUrl": "https://github.com/google/etc2comp/",
-			"Linkage": "static",
-			"Copyright": [
-				"2015 Etc2Comp Authors"
-			]
-		},
-		{
-			"Name": "ISPCTextureCompressor",
-			"Comment": "Intel ISPC texture compressor (e.g. BC7).",
-			"UsedBy": [
-				"resourcecompiler"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/GameTechDev/ISPCTextureCompressor/",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"2017 Intel Corporation"
-			]
-		},
-		{
-			"Name": "jsoncpp",
-			"Comment": "C++ JSON parsing/manipulation library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/open-source-parsers/jsoncpp/",
-			"Linkage": "static",
-			"Copyright": [
-				"2007-2010 Baptiste Lepilleur and The JsonCpp Authors"
-			]
-		},
-		{
-			"Name": "Oculus LipSync",
-			"Comment": "Real-time phoneme / lip sync solution.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "Oculus-SDK",
-			"ProjectUrl": "https://developers.meta.com/horizon/licenses/audio-3.3",
-			"Linkage": "dynamic"
-		},
-		{
-			"Name": "recastnavigation",
-			"Comment": "Navigation mesh generation & pathfinding (heavily modified). We use both recastnavigation & dotrecast",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "Zlib",
-			"ProjectUrl": "https://github.com/recastnavigation/recastnavigation/",
-			"Linkage": "static",
-			"Modified": true,
-			"Copyright": [
-				"Mikko Mononen",
-				"Piotr Piastucki",
-				"choi ikpil"
-			]
-		},
-		{
-			"Name": "RenderDoc",
-			"Comment": "Graphics debugging & capture (headers only in build integration).",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/baldurk/renderdoc/",
-			"Version": "1.5.0",
-			"Linkage": "header-only",
-			"Copyright": [
-				"2014-2024 Baldur Karlsson"
-			]
-		},
-		{
-			"Name": "SDL3",
-			"Comment": "Cross-platform windowing, input, audio (runtime).",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "Zlib",
-			"ProjectUrl": "https://github.com/libsdl-org/SDL/",
-			"Version": "3.2.0",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"1997-2025 Sam Lantinga"
-			]
-		},
-		{
-			"Name": "SPIRV-Tools",
-			"Comment": "SPIR-V optimization, validation and reflection tooling. Also provides the id canonicalization that glslang's SPVRemapper used to.",
-			"UsedBy": [
-				"shaderpreprocessing"
-			],
-			"License": "Apache-2.0",
-			"ProjectUrl": "https://github.com/KhronosGroup/SPIRV-Tools/",
-			"Linkage": "static",
-			"Copyright": [
-				"2015-2024 The Khronos Group Inc."
-			]
-		},
-		{
-			"Name": "SPIRV-Headers",
-			"Comment": "SPIRV-Headers",
-			"UsedBy": [
-				"shaderpreprocessing"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/KhronosGroup/SPIRV-Headers/",
-			"Linkage": "static",
-			"Copyright": [
-				"2015-2024 The Khronos Group Inc."
-			]
-		},
-		{
-			"Name": "SPIRV-Reflect",
-			"Comment": "SPIRV-Reflect is a lightweight library that provides a C/C++ reflection API for SPIR-V shader bytecode in Vulkan applications",
-			"UsedBy": [
-				"shaderpreprocessing"
-			],
-			"License": "Apache-2.0",
-			"ProjectUrl": "https://github.com/KhronosGroup/SPIRV-Reflect/",
-			"Linkage": "static",
-			"Copyright": [
-				"2017-2018 Google Inc."
-			]
-		},
-		{
-			"Name": "stb",
-			"Comment": "Single-file public domain-ish libraries (image, truetype, etc.).",
-			"UsedBy": [
-				"resourcecompiler",
-				"engine2"
-			],
-			"License": "Public-Domain",
-			"ProjectUrl": "https://github.com/nothings/stb/",
-			"Linkage": "header-only",
-			"Copyright": [
-				"Sean Barrett and stb contributors"
-			]
-		},
-		{
-			"Name": "Steam Audio",
-			"Comment": "Audio propagation, occlusion and reverb simulation.",
-			"UsedBy": [
-				"steamaudio"
-			],
-			"License": "Apache-2.0",
-			"ProjectUrl": "https://github.com/ValveSoftware/steam-audio/",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"Valve Corporation"
-			]
-		},
-		{
-			"Name": "tinyexr",
-			"Comment": "Tiny OpenEXR loader/saver.",
-			"UsedBy": [
-				"resourcecompiler"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/syoyo/tinyexr",
-			"Linkage": "header-only",
-			"Copyright": [
-				"2020 Syoyo Fujita and contributors"
-			]
-		},
-		{
-			"Name": "Wuffs",
-			"Comment": "Wrangling Untrusted File Formats Safely (image decoding library).",
-			"UsedBy": [
-				"bitmap"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/google/wuffs/",
-			"Linkage": "header-only",
-			"Copyright": [
-				"2023 The Wuffs Authors"
-			]
-		},
-		{
-			"Name": "volk",
-			"Comment": "Meta-loader for Vulkan function pointers.",
-			"UsedBy": [
-				"rendersystem"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/zeux/volk/",
-			"Linkage": "header-only",
-			"Copyright": [
-				"2018-2025 Arseny Kapoulkine"
-			]
-		},
-		{
-			"Name": "Vulkan Memory Allocator",
-			"Comment": "Easy to integrate Vulkan memory allocation library",
-			"UsedBy": [
-				"rendersystem"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator",
-			"Linkage": "static",
-			"Copyright": [
-				"2017-2025 Advanced Micro Devices, Inc."
-			]
-		},
-		{
-			"Name": "Vulkan Headers",
-			"Comment": "Vulkan header files and API registry",
-			"UsedBy": [
-				"rendersystem"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/KhronosGroup/Vulkan-Headers",
-			"Linkage": "static",
-			"Copyright": [
-				"2015-2023 The Khronos Group Inc."
-			]
-		},
-		{
-			"Name": "Mesa KosmicKrisp",
-			"Comment": "Mesa Vulkan-on-Metal driver for macOS on Apple Silicon. Loaded as libvulkan_kosmickrisp.dylib in place of a platform Vulkan loader.",
-			"UsedBy": [
-				"rendersystem"
-			],
-			"License": "MIT AND BSD-3-Clause AND SGI-B-2.0",
-			"ProjectUrl": "https://github.com/facepunch/mesa-kosmickrisp",
-			"Version": "26.3.0-devel",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"Mesa contributors",
-				"1999-2007 Brian Paul",
-				"2025 LunarG, Inc.",
-				"2025 Google LLC"
-			]
-		},
-		{
-			"Name": "Box3D",
-			"Comment": "Physics Engine",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "MIT",
-			"ProjectUrl": "http://github.com/izabu/box3d/",
-			"Linkage": "static",
-			"Copyright": [
-				"2022 Dirk Gregorius",
-				"2022 Erin Catto"
-			]
-		},
-		{
 			"Name": "xxhash",
-			"Comment": "Fast non-cryptographic hash (xxhas3 entry normalized).",
+			"Ships": [ "bin/managed/Sandbox.System.dll" ],
+			"Comment": "XXH3, in-tree as .NET's System.IO.Hashing copy (Sandbox.System/Utility/Hashing, Sandbox.Generator/Util/Hashing), which is based on xxHash.",
 			"UsedBy": [
-				"engine2"
+				"Sandbox.System",
+				"Sandbox.Generator"
 			],
 			"License": "BSD-2-Clause",
 			"ProjectUrl": "https://github.com/Cyan4973/xxHash/",
@@ -686,23 +186,26 @@
 			]
 		},
 		{
-			"Name": "Facepunch.ActionGraphs",
-			"Comment": "Facepunch internal ActionGraphs package.",
+			"Name": "JetBrains.Annotations",
+			"Ships": [ "bin/managed/JetBrains.Annotations.dll" ],
+			"Comment": "Code annotation attributes, referenced by our Facepunch.ActionGraphs stand-in and used by the editor.",
 			"UsedBy": [
-				"engine2"
+				"Facepunch.ActionGraphs",
+				"Sandbox.Tools"
 			],
-			"License": "Proprietary",
-			"ProjectUrl": "https://github.com/Facepunch/ActionGraphs",
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/JetBrains/JetBrains.Annotations",
 			"Linkage": "dynamic",
 			"Copyright": [
-				"Facepunch Studios Ltd."
+				"2016-2024 JetBrains s.r.o."
 			]
 		},
 		{
 			"Name": "Fleck",
+			"Ships": [ "bin/managed/Fleck.dll" ],
 			"Comment": "WebSocket server implementation for .NET.",
 			"UsedBy": [
-				"engine2"
+				"Sandbox.Engine"
 			],
 			"License": "MIT",
 			"ProjectUrl": "https://github.com/statianzo/Fleck/",
@@ -712,23 +215,11 @@
 			]
 		},
 		{
-			"Name": "K4os.Compression.LZ4",
-			"Comment": "Managed LZ4 codec (core).",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/MiloszKrajewski/K4os.Compression.LZ4/blob/master/LICENSE",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"2017 Milosz Krajewski"
-			]
-		},
-		{
 			"Name": "LiteDB",
+			"Ships": [ "bin/managed/LiteDB.dll" ],
 			"Comment": "Embedded NoSQL database for .NET.",
 			"UsedBy": [
-				"engine2"
+				"Sandbox.Engine"
 			],
 			"License": "MIT",
 			"ProjectUrl": "https://github.com/mbdavid/LiteDB/",
@@ -738,10 +229,43 @@
 			]
 		},
 		{
-			"Name": "dotnet",
-			"Comment": "s&box relies heavily on .NET and the work of the .NET Foundation and contributors. We use the following .NET components (all MIT licensed): Roslyn, Microsoft.CodeAnalysis.Analyzers, Microsoft.Extensions.Caching.Memory, and the .NET Runtime (Base Class Libraries).",
+			"Name": "K4os.Compression.LZ4",
+			"Ships": [ "bin/managed/K4os.Compression.LZ4*.dll" ],
+			"Comment": "LZ4 compression for .NET: K4os.Compression.LZ4 and K4os.Compression.LZ4.Streams, which the managed backend uses in place of the engine's native LZ4 glue.",
 			"UsedBy": [
-				"engine2"
+				"Frtbox.Backend"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/MiloszKrajewski/K4os.Compression.LZ4",
+			"Version": "1.3.8",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2017 Milosz Krajewski"
+			]
+		},
+		{
+			"Name": "K4os.Hash.xxHash",
+			"Ships": [ "bin/managed/K4os.Hash.xxHash.dll" ],
+			"Comment": "xxHash for .NET, a dependency of K4os.Compression.LZ4.Streams (frame checksums).",
+			"UsedBy": [
+				"Frtbox.Backend"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/MiloszKrajewski/K4os.Hash.xxHash",
+			"Version": "1.0.8",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2017 Milosz Krajewski"
+			]
+		},
+		{
+			"Name": "dotnet",
+			"Ships": [ "bin/managed/coreclr.dll", "bin/managed/System.Private.CoreLib.dll", "bin/managed/Microsoft.CodeAnalysis.dll" ],
+			"Comment": "f&rtbox relies heavily on .NET and the work of the .NET Foundation and contributors. We use the following .NET components (all MIT licensed): Roslyn, Microsoft.CodeAnalysis.Analyzers, Microsoft.Extensions.Caching.Memory, and the .NET Runtime (Base Class Libraries); the build precompiles our own assemblies with the runtime's ReadyToRun compiler, crossgen2 (from NuGet, pinned in engine/Tools/NativeDeps/deps.json). The repository also vendors MIT-licensed .NET Foundation sources: ASP.NET Core Components (engine/Microsoft.AspNetCore.Components) and the Razor compiler (engine/Sandbox.Razor/Microsoft.AspNetCore.Razor.Language); the crash reporter uses Microsoft.Diagnostics.Runtime (ClrMD) and Microsoft.Diagnostics.NETCore.Client.",
+			"UsedBy": [
+				"Sandbox.Engine",
+				"Sandbox.System",
+				"CrashReporter"
 			],
 			"License": "MIT",
 			"ProjectUrl": "https://github.com/dotnet/",
@@ -752,9 +276,10 @@
 		},
 		{
 			"Name": "Svg.Skia",
-			"Comment": "SVG rendering via SkiaSharp.",
+			"Ships": [ "bin/managed/Svg.Skia.dll", "bin/managed/Svg.Model.dll", "bin/managed/ShimSkiaSharp.dll" ],
+			"Comment": "SVG rendering via SkiaSharp: Svg.Skia, Svg.Model and ShimSkiaSharp (MIT, per their package metadata). Svg.Custom, built from SVG.NET, is the SVG.NET entry.",
 			"UsedBy": [
-				"engine2"
+				"Sandbox.Engine"
 			],
 			"License": "MIT",
 			"ProjectUrl": "https://github.com/wieslawsoltes/Svg.Skia/",
@@ -765,9 +290,10 @@
 		},
 		{
 			"Name": "Azure SDK for dotnet",
+			"Ships": [ "bin/managed/Azure.*.dll" ],
 			"Comment": "Azure client SDK (Azure.Messaging.WebPubSub)",
 			"UsedBy": [
-				"engine2"
+				"Sandbox.Engine"
 			],
 			"License": "MIT",
 			"ProjectUrl": "https://github.com/Azure/azure-sdk-for-net",
@@ -778,9 +304,9 @@
 		},
 		{
 			"Name": "nvpatch",
-			"Comment": "NVIDIA patching / update helper (internal or third-party).",
+			"Comment": "Tool that marks the game executables to prefer a discrete NVIDIA GPU; SboxBuild's nvpatch step runs it from engine/ThirdParty/nvpatch, which holds its runtime configuration files.",
 			"UsedBy": [
-				"engine2"
+				"SboxBuild"
 			],
 			"License": "Apache-2.0",
 			"ProjectUrl": "https://github.com/toptensoftware/nvpatch",
@@ -790,95 +316,8 @@
 			"Linkage": "dynamic"
 		},
 		{
-			"Name": "bc7enc_rdo",
-			"Comment": "BC7 texture encoder (bc7enc_rdo) used via bc7enc.dll for texture compression, plus its statically linked entropy reduction transform for RDO texture encoding.",
-			"UsedBy": [
-				"resourcecompiler"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/richgel999/bc7enc_rdo/",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"2020-2021 Richard Geldreich, Jr."
-			]
-		},
-		{
-			"Name": "LAME",
-			"Comment": "LAME MP3 encoder (libmp3lame).",
-			"UsedBy": [
-				"soundssystem"
-			],
-			"License": "LGPL-2.1-or-later",
-			"ProjectUrl": "https://lame.sourceforge.io/",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"Rogério Brito",
-				"Robert Hegemann",
-				"Alexander Leidinger",
-				"Gabriel Bouvigne",
-				"Mike Cheng",
-				"Frank Klemm",
-				"Naoki Shibata",
-				"Mark Taylor",
-				"Takehiro Tominaga",
-				"Roberto Amorim",
-				"Josep Maria Antolín Segura",
-				"John Dahlstrom",
-				"John Dee",
-				"Dominique Duvivier",
-				"Albert Faber",
-				"Joseph Flynn",
-				"Peter Gubanov",
-				"Guillaume Lessard",
-				"Steve Lhomme",
-				"Don Melton",
-				"Darin Morrison",
-				"Kyle VanderBeek"
-			]
-		},
-		{
-			"Name": "Sentry Native SDK",
-			"Comment": "Error and crash reporting (sentry.dll).",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/getsentry/sentry-native/",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"2019 Sentry",
-				"Functional Software, Inc."
-			]
-		},
-		{
-			"Name": "NVIDIA Nsight Aftermath",
-			"Comment": "GPU crash dump/diagnostics library (GFSDK_Aftermath_Lib.x64.dll).",
-			"UsedBy": [
-				"engine2"
-			],
-			"ProjectUrl": "https://docs.nvidia.com/nsight-aftermath/",
-			"License": "NVIDIA-Aftermath",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"2018-2024 NVIDIA Corporation. All rights reserved."
-			]
-		},
-		{
-			"Name": "vswhere",
-			"Comment": "Microsoft Visual Studio discovery utility (vswhere.exe).",
-			"UsedBy": [
-				"buildtools"
-			],
-			"License": "MIT",
-			"ProjectUrl": "https://github.com/microsoft/vswhere/",
-			"Linkage": "dynamic",
-			"Copyright": [
-				"Microsoft Corporation"
-			]
-		},
-		{
 			"Name": "Qt Advanced Docking System",
-			"Comment": "Qt Advanced Docking System lets you create customizable layouts using a full featured window docking system similar to what is found in many popular integrated development environments (IDEs) such as Visual Studio.",
+			"Comment": "Qt Advanced Docking System lets you create customizable layouts using a full featured window docking system similar to what is found in many popular integrated development environments (IDEs) such as Visual Studio. Built from source against Qt 6 and dynamically linked by toolframework2 (engine/Native/qtglue). Built from source by engine/Native/qtglue at the pinned commit; source code: https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System/tree/023ce95934fecfd4cf5c672c9c404fabe0f54923",
 			"UsedBy": [
 				"toolframework2"
 			],
@@ -887,14 +326,15 @@
 			"Linkage": "dynamic",
 			"Copyright": [
 				"2017 Uwe Kindler"
-			]
+			],
+			"Version": "5.1.1"
 		},
 		{
 			"Name": "MonoMod",
+			"Ships": [ "bin/managed/MonoMod.*.dll" ],
 			"Comment": "A flexible and easily extensible runtime detouring library, supporting x86/x86_64 on .NET Framework, .NET Core, and Mono.",
 			"UsedBy": [
-				"sbox",
-				"sbox-dev"
+				"Sandbox.Hotload"
 			],
 			"License": "MIT",
 			"ProjectUrl": "https://github.com/MonoMod/MonoMod/",
@@ -904,172 +344,27 @@
 			]
 		},
 		{
-			"Name": "dav1d",
-			"Comment": "AV1 cross-platform decoder focused on speed and correctness.",
+			"Name": "FidelityFX FSR",
+			"Ships": [ "core/shaders/**/ffx_*.h", "core/shaders/**/downsample_spd.shader" ],
+			"Comment": "AMD FidelityFX Super Resolution 1 v1.0.2: game/core/shaders/common/ffx/ffx_a.h and ffx_fsr1.h, unchanged from ffx-fsr/ in the public MIT release (GPUOpen-Effects/FidelityFX-FSR, master), whose license.txt is the license file.",
 			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-2-Clause",
-			"ProjectUrl": "https://code.videolan.org/videolan/dav1d",
-			"Linkage": "static",
-			"Copyright": [
-				"2018-2025 VideoLAN and dav1d authors"
-			]
-		},
-		{
-			"Name": "SVT-AV1",
-			"Comment": "Scalable Video Technology for AV1 encoder.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-3-Clause-Clear",
-			"ProjectUrl": "https://gitlab.com/AOMediaCodec/SVT-AV1",
-			"Linkage": "static",
-			"Copyright": [
-				"2021 Alliance for Open Media"
-			]
-		},
-		{
-			"Name": "libvpx",
-			"Comment": "VP9 video codec library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://chromium.googlesource.com/webm/libvpx",
-			"Linkage": "static",
-			"Copyright": [
-				"2010 The WebM Project authors"
-			]
-		},
-		{
-			"Name": "libyuv",
-			"Comment": "YUV color space conversion and scaling library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://chromium.googlesource.com/libyuv/libyuv",
-			"Linkage": "static",
-			"Copyright": [
-				"2011 The LibYuv Project Authors"
-			]
-		},
-		{
-			"Name": "libopus",
-			"Comment": "Opus interactive audio codec library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://opus-codec.org/",
-			"Linkage": "static",
-			"Copyright": [
-				"2001-2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon"
-			]
-		},
-		{
-			"Name": "libwebp",
-			"Comment": "WebP image codec library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://chromium.googlesource.com/webm/libwebp",
-			"Linkage": "static",
-			"Copyright": [
-				"2010 Google Inc."
-			]
-		},
-		{
-			"Name": "libwebm",
-			"Comment": "WebM container format parser and muxer library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://chromium.googlesource.com/webm/libwebm",
-			"Linkage": "static",
-			"Copyright": [
-				"2010 Google Inc."
-			]
-		},
-		{
-			"Name": "minimp4",
-			"Comment": "Minimalistic MP4 mux/demux single-header library.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "CC0-1.0",
-			"ProjectUrl": "https://github.com/lieff/minimp4",
-			"Linkage": "static",
-			"Copyright": [
-				"lieff"
-			]
-		},
-		{
-			"Name": "dr_libs",
-			"Comment": "Single-header audio decoding libraries (dr_flac, dr_mp3, dr_wav).",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "MIT-0",
-			"ProjectUrl": "https://github.com/mackron/dr_libs",
-			"Linkage": "static",
-			"Copyright": [
-				"2020 David Reid"
-			]
-		},
-		{
-			"Name": "PFFFT",
-			"Comment": "Pretty Fast FFT — real/complex FFT used by the sound system and Steam Audio.",
-			"UsedBy": [
-				"engine2",
-				"steamaudio"
-			],
-			"License": "BSD-3-Clause",
-			"ProjectUrl": "https://github.com/marton78/pffft",
-			"Linkage": "static",
-			"Copyright": [
-				"2020 Dario Mambro",
-				"2019 Hayati Ayguen",
-				"2013 Julien Pommier",
-				"2004 University Corporation for Atmospheric Research (UCAR)"
-			]
-		},
-		{
-			"Name": "libcurl",
-			"Comment": "HTTP client library for URL transfers.",
-			"UsedBy": [
-				"engine2"
-			],
-			"License": "curl",
-			"ProjectUrl": "https://curl.se/libcurl/",
-			"Linkage": "static",
-			"Copyright": [
-				"1996-2026 Daniel Stenberg and many contributors"
-			]
-		},
-		{
-			"Name": "FidelityFX SDK",
-			"Comment": "AMD FidelityFX Super Resolution upscaling technologies. Includes FSR1 (spatial) and FSR3 (temporal) used by the rendering pipeline. Bundles a glslangValidator binary to build its shaders, licensed separately under licenses/glslang.",
-			"UsedBy": [
-				"engine2"
+				"game/core/shaders"
 			],
 			"License": "MIT",
-			"ProjectUrl": "https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+			"ProjectUrl": "https://github.com/GPUOpen-Effects/FidelityFX-FSR",
 			"Linkage": "static",
 			"Copyright": [
-				"2024 Advanced Micro Devices, Inc.",
-				"glslangValidator: 2002-2024 The Khronos Group Inc., 2012-2016 LunarG, Inc., 2013-2016 Google, Inc."
+				"2021 Advanced Micro Devices, Inc.",
+				"2014 Michal Drobot"
 			]
 		},
 		{
 			"Name": "Bend Studio Screen Space Shadows",
+			"Ships": [ "core/shaders/**/bend_sss_gpu.hlsl", "core/shaders/**/screen_space_shadows_cs.shader", "bin/managed/Sandbox.Engine.dll" ],
 			"Comment": "Bend Studio's wavefront screen-space contact shadow technique (SIGGRAPH 2023). The GPU projection code is included in shaders/common/thirdparty/bend_sss_gpu.hlsl and the CPU dispatch list builder is ported in the ScreenSpaceShadows component.",
 			"UsedBy": [
-				"sbox",
-				"sbox-dev"
+				"frtbox",
+				"frtbox-dev"
 			],
 			"License": "Apache-2.0",
 			"ProjectUrl": "https://www.bendstudio.com/blog/inside-bend-screen-space-shadows/",
@@ -1080,10 +375,11 @@
 		},
 		{
 			"Name": "Intel CMAA2",
+			"Ships": [ "core/shaders/**/cmaa2.hlsl", "core/shaders/**/cmaa2.slangh" ],
 			"Comment": "CMAA2 kernels adapted in shaders/common/thirdparty/cmaa2.hlsl. Includes nested MIT-licensed Microsoft packing helper code.",
 			"UsedBy": [
-				"sbox",
-				"sbox-dev"
+				"frtbox",
+				"frtbox-dev"
 			],
 			"License": "Apache-2.0",
 			"ProjectUrl": "https://github.com/GameTechDev/CMAA2",
@@ -1093,6 +389,704 @@
 			"Copyright": [
 				"2018 Intel Corporation",
 				"2015 Microsoft Corporation"
+			]
+		},
+		{
+			"Name": "Roboto",
+			"Ships": [ "core/fonts/Roboto-*.ttf", "core/fonts/RobotoCondensed-*.ttf" ],
+			"Comment": "Font files in game/core/fonts (fetched by engine/Tools/CoreContent/fetch_fonts.py).",
+			"UsedBy": [
+				"frtbox-dev",
+				"frtbox"
+			],
+			"License": "Apache-2.0",
+			"ProjectUrl": "https://github.com/googlefonts/roboto-2",
+			"Version": "2.138",
+			"Linkage": "static",
+			"Copyright": [
+				"2011 Google Inc."
+			]
+		},
+		{
+			"Name": "Roboto Mono",
+			"Ships": [ "core/fonts/RobotoMono-*.ttf" ],
+			"Comment": "Font files in game/core/fonts (fetched by engine/Tools/CoreContent/fetch_fonts.py).",
+			"UsedBy": [
+				"frtbox-dev",
+				"frtbox"
+			],
+			"License": "OFL-1.1",
+			"ProjectUrl": "https://github.com/googlefonts/RobotoMono",
+			"Version": "3.001 (7bf0b33178844cc7d0c9915b746ece1be7f46bea)",
+			"Linkage": "static",
+			"Copyright": [
+				"2015 The Roboto Mono Project Authors"
+			]
+		},
+		{
+			"Name": "Inter",
+			"Ships": [ "core/fonts/Inter-*.ttf" ],
+			"Comment": "Font files in game/core/fonts; the editor's default font (fetched by engine/Tools/CoreContent/fetch_fonts.py).",
+			"UsedBy": [
+				"frtbox-dev",
+				"frtbox"
+			],
+			"License": "OFL-1.1",
+			"ProjectUrl": "https://github.com/rsms/inter",
+			"Version": "4.1",
+			"Linkage": "static",
+			"Copyright": [
+				"2016 The Inter Project Authors"
+			]
+		},
+		{
+			"Name": "Poppins",
+			"Ships": [ "core/fonts/Poppins-*.ttf" ],
+			"Comment": "Font files in game/core/fonts (fetched by engine/Tools/CoreContent/fetch_fonts.py).",
+			"UsedBy": [
+				"frtbox-dev",
+				"frtbox"
+			],
+			"License": "OFL-1.1",
+			"ProjectUrl": "https://github.com/itfoundry/Poppins",
+			"Version": "4.004 (google/fonts 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5)",
+			"Linkage": "static",
+			"Copyright": [
+				"2020 The Poppins Project Authors"
+			]
+		},
+		{
+			"Name": "Kenney Interface Sounds",
+			"Ships": [ "core/sounds/kenney/ui/{click_001,confirmation_003,drop_001,drop_002,error_00?,maximize_007,maximize_008,minimize_008,select_006}.wav" ],
+			"Comment": "The interface sounds upstream's core sound events name, decoded from the pack's .ogg files by engine/Tools/CoreContent/kenney_sounds.py.",
+			"UsedBy": [
+				"frtbox-dev",
+				"frtbox"
+			],
+			"License": "CC0-1.0",
+			"ProjectUrl": "https://kenney.nl/assets/interface-sounds",
+			"Version": "1.0",
+			"Linkage": "static",
+			"Copyright": [
+				"Kenney (www.kenney.nl)"
+			]
+		},
+		{
+			"Name": "Kenney UI Audio",
+			"Ships": [ "core/sounds/kenney/ui/{mouseclick1,rollover2}.wav" ],
+			"Comment": "The interface sounds upstream's core sound events name, decoded from the pack's .ogg files by engine/Tools/CoreContent/kenney_sounds.py. The pack's own License.txt (licenses/kenney-ui-audio) calls it \"UI SFX Set\" by Kenney Vleugels (Kenney.nl).",
+			"UsedBy": [
+				"frtbox-dev",
+				"frtbox"
+			],
+			"License": "CC0-1.0",
+			"ProjectUrl": "https://kenney.nl/assets/ui-audio",
+			"Linkage": "static",
+			"Copyright": [
+				"Kenney (www.kenney.nl)"
+			]
+		},
+		{
+			"Name": "Steamworks SDK",
+			"Ships": [ "bin/win64/steam_api64.dll", "bin/linuxsteamrt64/libsteam_api.so" ],
+			"Comment": "Valve's Steamworks API redistributable, version 1.65: steam_api64.dll in game/bin/win64 and libsteam_api.so in game/bin/linuxsteamrt64, loaded at run time by Frtbox.Backend.Steam. The one proprietary redistributable the project ships, under the Steamworks SDK Access Agreement; not committed. engine/Frtbox.Backend.Steam/fetch_deps.py takes the files from the Steamworks.NET.AnyCPU NuGet package and checks them against pinned SHA-256 hashes: that package's MIT license covers the Steamworks.NET wrapper code only, not Valve's binaries, and the wrapper itself is not used.",
+			"UsedBy": [
+				"Frtbox.Backend.Steam"
+			],
+			"License": "Proprietary",
+			"ProjectUrl": "https://partner.steamgames.com/doc/sdk",
+			"Version": "1.65",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"Valve Corporation"
+			]
+		},
+		{
+			"Name": "llvm-mingw runtime",
+			"Ships": [ "bin/win64/ufbx.dll", "bin/win64/meshopt.dll", "bin/win64/frtbox_assetlib.dll", "bin/win64/box3d.dll", "bin/win64/box2d.dll", "bin/win64/frtbox_spirvopt.dll", "bin/win64/toolframework2.dll" ],
+			"Comment": "The Windows toolchain of toolframework2 (the editor's Qt glue) and of the libraries nativedeps.py builds with -static for Windows (ufbx, meshopt, frtbox_assetlib, Box3D, Box2D, which every export ships, and frtbox_spirvopt, which exports leave out with the shader compiler): the mingw-w64 runtime (ZPL-2.1-style mingw-w64 licence, winpthreads under MIT, whose notices go with binaries) and compiler-rt (Apache-2.0 with LLVM exceptions) are statically linked into each; libc++ and libunwind ship as the LLVM C++ runtime.",
+			"UsedBy": [
+				"toolframework2",
+				"ufbx",
+				"meshopt",
+				"frtbox_assetlib",
+				"box3d",
+				"box2d",
+				"frtbox_spirvopt"
+			],
+			"License": "Apache-2.0 WITH LLVM-exception AND ZPL-2.1 AND MIT",
+			"ProjectUrl": "https://github.com/mstorsjo/llvm-mingw",
+			"Version": "20261020",
+			"Linkage": "static",
+			"Copyright": [
+				"LLVM Project contributors",
+				"mingw-w64 project contributors"
+			]
+		},
+		{
+			"Name": "ICU",
+			"Ships": [ "bin/dotnet/shared/Microsoft.NETCore.App/*/libicu*.so*", "bin/linuxsteamrt64/libicu*.so*" ],
+			"Comment": "International Components for Unicode on Linux: the app-local ICU the Linux dedicated server's .NET runtime loads (Microsoft.ICU.ICU4C.Runtime.linux-x64 72.1.0.3, laid beside the framework by SboxBuild linux-server), and the ICU Qt 6's Linux libraries load, which the Qt glue installs beside them. licenses/icu is the package's LICENSE (ICU-LICENSE.txt): the Unicode licence and the third-party terms of the data it bundles.",
+			"UsedBy": [
+				"frtbox-server",
+				"toolframework2"
+			],
+			"License": "Unicode-DFS-2016 AND ICU AND BSD-3-Clause AND BSD-2-Clause",
+			"ProjectUrl": "https://icu.unicode.org/",
+			"Version": "72.1",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2016 and later Unicode, Inc. and others",
+				"1995-2016 International Business Machines Corporation and others"
+			]
+		},
+		{
+			"Name": "Topten.RichTextKit",
+			"Ships": [ "bin/managed/Topten.RichTextKit.dll" ],
+			"Comment": "Rich text layout and rendering for SkiaSharp, vendored as source in engine/ThirdParty/Topten.RichTextKit and compiled into Topten.RichTextKit. Its Unicode property tables (Resources/*.trie) are generated from the Unicode Character Database.",
+			"UsedBy": [
+				"Sandbox.Engine"
+			],
+			"License": "Apache-2.0 AND Unicode-DFS-2016",
+			"ProjectUrl": "https://github.com/toptensoftware/RichTextKit",
+			"Linkage": "static",
+			"Modified": true,
+			"Copyright": [
+				"2019-2020 Topten Software",
+				"1991-2016 Unicode, Inc."
+			]
+		},
+		{
+			"Name": "Html Agility Pack",
+			"Ships": [ "bin/managed/Sandbox.System.dll" ],
+			"Comment": "HTML parser, vendored as source in engine/Sandbox.System/Html and compiled into Sandbox.System.",
+			"UsedBy": [
+				"Sandbox.System"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/zzzprojects/html-agility-pack",
+			"Linkage": "static",
+			"Modified": true,
+			"Copyright": [
+				"2014-2017 ZZZ Projects Inc."
+			]
+		},
+		{
+			"Name": "Facepunch.Breen",
+			"Comment": "The embeddable C#-like scripting language for .NET (NuGet package Facepunch.Breen) which Sandbox.Engine/Systems/Scripting (.csx scripts, Sandbox.ScriptSystem) is built on. From NuGet as a binary only: no project URL, a repository element with no URL, no public source. It declares the MIT license expression on nuget.org and ships its MIT LICENSE file. rules.json allows only this reviewed version and pins its Breen.dll by hash.",
+			"Ships": [ "bin/managed/Breen.dll" ],
+			"UsedBy": [
+				"Sandbox.Engine"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://www.nuget.org/packages/Facepunch.Breen",
+			"Version": "1.0.9",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2026 Garry Newman"
+			]
+		},
+		{
+			"Name": "Sentry",
+			"Ships": [ "bin/managed/Sentry.dll" ],
+			"Comment": "Sentry SDK for .NET; the crash reporter reads and writes its envelope format. Nothing is sent: there is no crash reporting service.",
+			"UsedBy": [
+				"Sandbox.System",
+				"CrashReporter"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/getsentry/sentry-dotnet",
+			"Version": "5.15.1",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2018 Sentry"
+			]
+		},
+		{
+			"Name": "Humanizer",
+			"Ships": [ "bin/managed/Humanizer.dll" ],
+			"Comment": "String, date and number humanization.",
+			"UsedBy": [
+				"Sandbox.System"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/Humanizr/Humanizer",
+			"Version": "2.14.1",
+			"Linkage": "dynamic",
+			"Copyright": [
+				".NET Foundation and Contributors"
+			]
+		},
+		{
+			"Name": "NLog",
+			"Ships": [ "bin/managed/NLog.dll" ],
+			"Comment": "Logging.",
+			"UsedBy": [
+				"Sandbox.System"
+			],
+			"License": "BSD-3-Clause",
+			"ProjectUrl": "https://github.com/NLog/NLog",
+			"Version": "5.3.4",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2004-2024 Jaroslaw Kowalski, Kim Christensen, Julian Verdurmen"
+			]
+		},
+		{
+			"Name": "Refit",
+			"Ships": [ "bin/managed/Refit.dll" ],
+			"Comment": "Typed REST client, behind the offline service API.",
+			"UsedBy": [
+				"Sandbox.Services"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/reactiveui/refit",
+			"Version": "8.0.0",
+			"Linkage": "dynamic",
+			"Copyright": [
+				".NET Foundation and Contributors"
+			]
+		},
+		{
+			"Name": "Zio",
+			"Ships": [ "bin/managed/Zio.dll" ],
+			"Comment": "Virtual file system abstraction.",
+			"UsedBy": [
+				"Sandbox.Filesystem"
+			],
+			"License": "BSD-2-Clause",
+			"ProjectUrl": "https://github.com/xoofx/zio",
+			"Version": "0.23.0",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2017-2025 Alexandre Mutel"
+			]
+		},
+		{
+			"Name": "protobuf-net",
+			"Ships": [ "bin/managed/protobuf-net*.dll" ],
+			"Comment": "Protocol Buffers serializer for .NET.",
+			"UsedBy": [
+				"Sandbox.Services"
+			],
+			"License": "Apache-2.0",
+			"ProjectUrl": "https://github.com/protobuf-net/protobuf-net",
+			"Version": "3.2.45",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2008 onwards Marc Gravell"
+			]
+		},
+		{
+			"Name": "Mono.Cecil",
+			"Ships": [ "bin/managed/Mono.Cecil*.dll" ],
+			"Comment": "Reading and writing .NET assemblies.",
+			"UsedBy": [
+				"Sandbox.Engine",
+				"Sandbox.Hotload"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/jbevain/cecil",
+			"Version": "0.11.6",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2008-2015 Jb Evain",
+				"2008-2011 Novell, Inc."
+			]
+		},
+		{
+			"Name": "Vestris.ResourceLib",
+			"Ships": [ "bin/managed/Vestris.ResourceLib.dll" ],
+			"Comment": "Reading and writing Win32 resources in executables.",
+			"UsedBy": [
+				"Sandbox.System"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/resourcelib/resourcelib",
+			"Version": "2.2.0",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2008-2016 Daniel Doubrovkine, Vestris Inc."
+			]
+		},
+		{
+			"Name": "ExCSS",
+			"Ships": [ "bin/managed/ExCSS.dll" ],
+			"Comment": "CSS parser, a dependency of Svg.Skia.",
+			"UsedBy": [
+				"Sandbox.Engine"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/TylerBrinks/ExCSS",
+			"Version": "4.2.3",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2024 Tyler Brinks"
+			]
+		},
+		{
+			"Name": "SVG.NET",
+			"Ships": [ "bin/managed/Svg.Custom.dll" ],
+			"Comment": "SVG document model, built into Svg.Custom.dll (from the SVG.NET submodule of Svg.Skia 2.0.0.4); MS-PL per the package metadata and the submodule's license.txt.",
+			"UsedBy": [
+				"Sandbox.Engine"
+			],
+			"License": "MS-PL",
+			"ProjectUrl": "https://github.com/svg-net/SVG",
+			"Version": "Svg.Custom 2.0.0.4",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"SVG.NET contributors"
+			]
+		},
+		{
+			"Name": "iced",
+			"Ships": [ "bin/managed/MonoMod.Iced.dll" ],
+			"Comment": "x86/x64 disassembler and assembler, shipped as MonoMod.Iced.dll with MonoMod.",
+			"UsedBy": [
+				"Sandbox.Hotload"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/icedland/iced",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2018-present iced project and contributors"
+			]
+		},
+		{
+			"Name": "FastNoise",
+			"Ships": [ "bin/managed/Sandbox.System.dll" ],
+			"Comment": "Noise generation, vendored as engine/Sandbox.System/ThirdParty/FastNoise.cs.",
+			"UsedBy": [
+				"Sandbox.System"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/Auburn/FastNoiseLite",
+			"Linkage": "static",
+			"Copyright": [
+				"2017 Jordan Peck"
+			]
+		},
+		{
+			"Name": "XeGTAO",
+			"Ships": [ "core/shaders/**/XeGTAO.*", "core/shaders/**/xe_gtao.slangh" ],
+			"Comment": "Ground-truth ambient occlusion, vendored as game/core/shaders/common/thirdparty/XeGTAO.h and XeGTAO.hlsl.",
+			"UsedBy": [
+				"game/core/shaders"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/GameTechDev/XeGTAO",
+			"Linkage": "static",
+			"Copyright": [
+				"2016-2021 Intel Corporation"
+			]
+		},
+		{
+			"Name": "Activision envmap filtering",
+			"Ships": [ "core/shaders/**/envmap/coeffs_*.hlsl", "core/shaders/**/envmap/coeffs_*.slangh", "core/shaders/**/envmap_filtering.slangh" ],
+			"Comment": "Environment map filtering coefficients and code: game/core/shaders/common/thirdparty/envmap/coeffs_*.hlsl and part of game/core/shaders/envmap_filtering.hlsl.",
+			"UsedBy": [
+				"game/core/shaders"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://research.activision.com/",
+			"Linkage": "static",
+			"Copyright": [
+				"2016 Activision Publishing, Inc."
+			]
+		},
+		{
+			"Name": "Inigo Quilez SDF",
+			"Ships": [ "core/shaders/**/sdf.hlsl", "core/shaders/**/sdf.slangh" ],
+			"Comment": "2D signed distance functions in game/core/shaders/Hud/sdf.hlsl.",
+			"UsedBy": [
+				"game/core/shaders"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://iquilezles.org/articles/distfunctions2d/",
+			"Linkage": "static",
+			"Copyright": [
+				"2021 Inigo Quilez"
+			]
+		},
+		{
+			"Name": "Fluent UI Emoji",
+			"Comment": "Emoji artwork embedded as SVG in engine/Launcher/PanelGallery/Gallery/GallerySvgArtwork.cs.",
+			"UsedBy": [
+				"panelgallery"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/microsoft/fluentui-emoji",
+			"Linkage": "static",
+			"Copyright": [
+				"Microsoft Corporation"
+			]
+		},
+		{
+			"Name": "Bullet convex hull",
+			"Ships": [ "bin/managed/Sandbox.Tools.dll" ],
+			"Comment": "Bullet's divide-and-conquer convex hull (btConvexHullComputer), adapted to C# in engine/Sandbox.Tools/MapEditor/Import/ConvexDecomposition/HullBoundary.cs.",
+			"UsedBy": [
+				"Sandbox.Tools"
+			],
+			"License": "Zlib",
+			"ProjectUrl": "https://github.com/bulletphysics/bullet3",
+			"Linkage": "static",
+			"Copyright": [
+				"2011 Ole Kniemeyer, MAXON"
+			]
+		},
+		{
+			"Name": "Box2D",
+			"Comment": "The 2D physics engine the backend's physics module (engine/Frtbox.Backend.Physics) forwards engine/box2d.def's calls to: built from its public repository at a pinned commit by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache, loaded at run time as box2d. Also Box2D 2.4's dynamic AABB tree (b2DynamicTree), the base of engine/Borealis/Culling/SpatialTree.cs.",
+			"Ships": [ "bin/win64/box2d.dll", "bin/linuxsteamrt64/libbox2d.so", "bin/managed/Borealis.dll" ],
+			"UsedBy": [
+				"Frtbox.Backend.Physics",
+				"Borealis"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/erincatto/box2d",
+			"Version": "3.2-dev",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2019 Erin Catto",
+				"2022 Erin Catto"
+			]
+		},
+		{
+			"Name": "Box3D",
+			"Ships": [ "bin/win64/box3d.dll", "bin/linuxsteamrt64/libbox3d.so" ],
+			"Comment": "The 3D physics engine the backend's physics module (engine/Frtbox.Backend.Physics) calls directly, through bindings generated from its public headers (engine/Frtbox.Box3D). Built from its public repository at a pinned commit by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache, loaded at run time as box3d.",
+			"UsedBy": [
+				"Frtbox.Box3D"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/erincatto/box3d",
+			"Version": "0.1.0",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2026 Erin Catto"
+			]
+		},
+		{
+			"Name": "Esoterica",
+			"Comment": "Animation graph variations, ported from Esoterica into game/editor/AnimGraph (Variation, VariationDataNode, VariationEditor).",
+			"UsedBy": [
+				"game/editor/AnimGraph"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/BobbyAnguelov/Esoterica",
+			"Linkage": "static",
+			"Copyright": [
+				"2022-2024 Bobby Anguelov",
+				"2024-2026 Bobby Anguelov and Kirill Bazhenov"
+			]
+		},
+		{
+			"Name": "SDL_GameControllerDB",
+			"Ships": [ "core/cfg/gamecontrollerdb.txt" ],
+			"Comment": "Game controller mappings, game/core/cfg/gamecontrollerdb.txt.",
+			"UsedBy": [
+				"game/core"
+			],
+			"License": "Zlib",
+			"ProjectUrl": "https://github.com/mdqinc/SDL_GameControllerDB",
+			"Linkage": "static",
+			"Copyright": [
+				"1997-2025 Sam Lantinga"
+			]
+		},
+		{
+			"Name": "DirectX-Graphics-Samples",
+			"Ships": [ "core/shaders/**/downsample_cs.shader" ],
+			"Comment": "The Gaussian blur path of game/core/shaders/downsample_cs.shader, from MiniEngine's BlurCS.hlsl.",
+			"UsedBy": [
+				"game/core/shaders"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/microsoft/DirectX-Graphics-Samples",
+			"Linkage": "static",
+			"Copyright": [
+				"2015 Microsoft"
+			]
+		},
+		{
+			"Name": "ufbx",
+			"Ships": [ "bin/win64/ufbx.dll", "bin/linuxsteamrt64/libufbx.so" ],
+			"Comment": "FBX import: built from its public source by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache, loaded at run time.",
+			"UsedBy": [
+				"model import"
+			],
+			"License": "MIT OR Unlicense",
+			"ProjectUrl": "https://github.com/ufbx/ufbx",
+			"Version": "0.23.1",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2020 Samuli Raivio"
+			]
+		},
+		{
+			"Name": "frtbox_assetlib",
+			"Ships": [ "bin/win64/frtbox_assetlib.dll", "bin/linuxsteamrt64/libfrtbox_assetlib.so" ],
+			"Comment": "The asset importer's native library: our flat C shim (engine/Native/assetlib) over the libraries compiled into it (MikkTSpace, stb, tinyexr and miniz, listed separately) and linked against ufbx, built by engine/Tools/NativeDeps/nativedeps.py and shipped in builds and exported games. Ours, under the engine's licence.",
+			"UsedBy": [
+				"model and texture import"
+			],
+			"License": "MIT",
+			"ProjectUrl": "engine/Native/assetlib",
+			"Version": "1",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"f&rtbox contributors"
+			]
+		},
+		{
+			"Name": "MikkTSpace",
+			"Ships": [ "bin/win64/frtbox_assetlib.dll", "bin/linuxsteamrt64/libfrtbox_assetlib.so" ],
+			"Comment": "Tangent generation for imported meshes, compiled into frtbox_assetlib from its public source by engine/Tools/NativeDeps/nativedeps.py.",
+			"UsedBy": [
+				"model and texture import"
+			],
+			"License": "Zlib",
+			"ProjectUrl": "https://github.com/mmikk/MikkTSpace",
+			"Version": "3e895b49",
+			"Linkage": "static",
+			"Copyright": [
+				"2011 Morten S. Mikkelsen"
+			]
+		},
+		{
+			"Name": "stb",
+			"Ships": [ "bin/win64/frtbox_assetlib.dll", "bin/linuxsteamrt64/libfrtbox_assetlib.so" ],
+			"Comment": "stb_image: PNG, JPEG, TGA, BMP, PSD, GIF and Radiance HDR decoding, compiled into frtbox_assetlib from its public source by engine/Tools/NativeDeps/nativedeps.py.",
+			"UsedBy": [
+				"model and texture import"
+			],
+			"License": "MIT OR Unlicense",
+			"ProjectUrl": "https://github.com/nothings/stb",
+			"Version": "6b5799ba",
+			"Linkage": "static",
+			"Copyright": [
+				"2017 Sean Barrett"
+			]
+		},
+		{
+			"Name": "tinyexr",
+			"Ships": [ "bin/win64/frtbox_assetlib.dll", "bin/linuxsteamrt64/libfrtbox_assetlib.so" ],
+			"Comment": "OpenEXR decoding, compiled into frtbox_assetlib from its public source by engine/Tools/NativeDeps/nativedeps.py.",
+			"UsedBy": [
+				"model and texture import"
+			],
+			"License": "BSD-3-Clause",
+			"ProjectUrl": "https://github.com/syoyo/tinyexr",
+			"Version": "3.4.0",
+			"Linkage": "static",
+			"Copyright": [
+				"2014 - Present, Syoyo Fujita and many contributors"
+			]
+		},
+		{
+			"Name": "miniz",
+			"Ships": [ "bin/win64/frtbox_assetlib.dll", "bin/linuxsteamrt64/libfrtbox_assetlib.so" ],
+			"Comment": "Deflate for tinyexr, compiled into frtbox_assetlib from its public source by engine/Tools/NativeDeps/nativedeps.py with it.",
+			"UsedBy": [
+				"model and texture import"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/richgel999/miniz",
+			"Version": "tinyexr 3.4.0",
+			"Linkage": "static",
+			"Copyright": [
+				"2013-2014 RAD Game Tools and Valve Software",
+				"2010-2014 Rich Geldreich and Tenacious Software LLC"
+			]
+		},
+		{
+			"Name": "bc7enc",
+			"Ships": [ "bin/win64/frtbox_assetlib.dll", "bin/linuxsteamrt64/libfrtbox_assetlib.so" ],
+			"Comment": "BC7 block compression of imported and generated textures (bc7enc.c, and bc7decomp for checking its output), compiled into frtbox_assetlib from its public source by engine/Tools/NativeDeps/nativedeps.py. Offered under MIT or the Unlicense; used under MIT.",
+			"UsedBy": [
+				"model and texture import"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/richgel999/bc7enc",
+			"Version": "f66c2e48",
+			"Linkage": "static",
+			"Copyright": [
+				"2020 Richard Geldreich, Jr."
+			]
+		},
+		{
+			"Name": "meshoptimizer",
+			"Ships": [ "bin/win64/meshopt.dll", "bin/linuxsteamrt64/libmeshopt.so" ],
+			"Comment": "Meshlets, LODs and vertex decoding for Borealis: built from its public source by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache, loaded at run time as meshopt.",
+			"UsedBy": [
+				"Borealis.Backend",
+				"Borealis.Source2"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://github.com/zeux/meshoptimizer",
+			"Version": "1.3",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2016-2026 Arseny Kapoulkine"
+			]
+		},
+		{
+			"Name": "SPIRV-Tools",
+			"Ships": [ "bin/win64/frtbox_spirvopt.dll" ],
+			"Comment": "The SPIR-V optimizer Borealis.Slang runs over every shader Slang compiles (vfx's recipe, engine/Borealis.Slang/Compiler/SpirvOptimizer.cs): SPIRV-Tools' optimizer and SPIRV-Headers built from their public release tags by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache and linked statically with our shim (engine/Native/spirvopt) into frtbox_spirvopt. The build's shader stage compiles with it, so an export carries optimized shaders and, like Slang, leaves the library out (StandaloneExporter's DllBlacklist); the editor and the dev client optimize with it what they compile at run time. licenses/spirv-tools has SPIRV-Tools' Apache-2.0 license and SPIRV-Headers' license.",
+			"UsedBy": [
+				"Borealis.Slang"
+			],
+			"License": "Apache-2.0 AND MIT",
+			"ProjectUrl": "https://github.com/KhronosGroup/SPIRV-Tools",
+			"Version": "vulkan-sdk-1.4.363.0",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"2015-2026 The Khronos Group Inc.",
+				"Google LLC"
+			]
+		},
+		{
+			"Name": "Slang",
+			"Comment": "The shader compiler Borealis compiles with: Slang's public release, fetched by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache. The release's builds include the projects its README lists (unordered_dense, fast_float, glslang, LZ4, miniz, SPIRV-Headers, SPIRV-Tools), and gfx.dll is slang-rhi; the Windows release also links mimalloc statically into its libraries, which the README doesn't list (Slang's CMake turns SLANG_ENABLE_MIMALLOC and SLANG_ENABLE_SPIRV_TOOLS_MIMALLOC on for a Windows MSVC shared build, and off for the Linux one). The license file has each one's license from the commit Slang v2026.14 pins. slang-llvm.dll (LLVM, whose Apache-2.0 WITH LLVM-exception and legacy NCSA texts are in the file) and gfx.dll are staged for the editor and left out of exports.",
+			"Ships": [ "bin/win64/slang*.dll", "bin/linuxsteamrt64/libslang*.so" ],
+			"UsedBy": [
+				"Borealis shader compilation"
+			],
+			"License": "Apache-2.0 WITH LLVM-exception",
+			"ProjectUrl": "https://github.com/shader-slang/slang",
+			"Version": "2026.14",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"NVIDIA Corporation & Affiliates",
+				"The Khronos Group Inc.",
+				"Slang contributors",
+				"2015-2018 Google, Inc.",
+				"2022 Martin Leitner-Ankerl",
+				"2021 The fast_float authors",
+				"2011-2020 Yann Collet",
+				"2018-2021 Microsoft Corporation, Daan Leijen",
+				"2013-2014 RAD Game Tools and Valve Software",
+				"2010-2014 Rich Geldreich and Tenacious Software LLC",
+				"LLVM Team, University of Illinois at Urbana-Champaign"
+			]
+		},
+		{
+			"Name": "Mesa Lavapipe",
+			"Comment": "Mesa's software Vulkan driver, for render tests with no GPU: mesa-dist-win's public MSVC build, fetched by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache. Tests only; never shipped.",
+			"UsedBy": [
+				"render tests"
+			],
+			"License": "MIT",
+			"ProjectUrl": "https://gitlab.freedesktop.org/mesa/mesa",
+			"Version": "26.2.4",
+			"Linkage": "dynamic",
+			"Copyright": [
+				"1999-2007 Brian Paul",
+				"Mesa contributors",
+				"2017-2020 pal1000"
 			]
 		}
 	]

@@ -27,7 +27,7 @@
 
 
 	<ItemGroup>
-		<PackageReference Include="Facepunch.ActionGraphs" Version="1.9.28" />
+		<ProjectReference Include="../Frtbox.ActionGraphs/Frtbox.ActionGraphs.csproj" />
 		<PackageReference Include="Facepunch.Breen" Version="1.0.9" />
 		<PackageReference Include="Fleck" Version="1.2.0" />
 		<PackageReference Include="LiteDB" Version="5.0.21" />
@@ -65,9 +65,7 @@
 	<ItemGroup>
 		<PackageReference Include="SkiaSharp" Version="4.157.0" />
 		<PackageReference Include="SkiaSharp.HarfBuzz" Version="4.157.0" />
-		<Reference Include="System.Speech">
-			<HintPath>../ThirdParty/System.Speech.dll</HintPath>
-		</Reference>
+		<PackageReference Include="System.Speech" Version="10.0.0" />
 	</ItemGroup>
 
 	<Target Name="_ResolveCopyLocalNuGetPkgXmls" AfterTargets="ResolveReferences">

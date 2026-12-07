@@ -30,11 +30,10 @@ public static partial class Graphics
 	static void RenderUiOverlay()
 	{
 		// An exported game has no menu, just its loading screen
-		if ( Application.IsStandalone )
-		{
-			StandaloneLoadingScreen.Render();
+		// f&rtbox: every client draws that loading screen, and one with a menu host draws its UI over it
+		StandaloneLoadingScreen.Render();
+		if ( IMenuDll.Current is null )
 			return;
-		}
 
 		// Wanted again after a pause: simulate it next frame, rather than draw what it built before
 		EngineLoop.MenuUIOverlayWanted = EngineLoop.LoopFrames;

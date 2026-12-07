@@ -27,6 +27,12 @@ internal sealed class BackendTexture : GpuTexture
 	/// </summary>
 	internal string LoadedPath;
 
+	/// <summary>
+	/// A deferred child view's target (<see cref="BackendDevice.MakeReadableLater"/>): its view is submitted and the texture made
+	/// readable before the parent's lists that sample it, which are recorded first, so they sample it as readable.
+	/// </summary>
+	internal bool ReadableWhenSampled;
+
 	public BackendTexture( BackendDevice device, TextureHandle handle, in TextureDesc desc, string name )
 	{
 		this.device = device;
@@ -1089,7 +1095,7 @@ internal sealed class BackendMaterial : GpuMaterial, IStreamDependent
 	{
 		pending = false;
 		// Read the map before the inputs to pair with Widen, which publishes new inputs before clearing the map.
-		if ( Volatile.Read( ref variants ).TryGetValue( key, out var known ) )
+		if ( Volatile.Read( ref variants ).TryGetValue( key, out var known ) && (known is not null || NoneStillCurrent( library )) )
 		{
 			stale = keyed is not null && !ReferenceEquals( keyed, Volatile.Read( ref shaderInputsNow ) );
 			return stale ? null : known;
@@ -1181,6 +1187,29 @@ internal sealed class BackendMaterial : GpuMaterial, IStreamDependent
 	/// <summary>Whether a variant is kept under <paramref name="key"/> (<paramref name="gpuDriven"/>: a GPU-driven one), for tests.</summary>
 	internal bool Keeps( string key, bool gpuDriven = false ) => Volatile.Read( ref gpuDriven ? ref gpuDrivenVariants : ref variants ).ContainsKey( key );
 
+	// f&rtbox: the shader files' generation (ShaderLibrary.FilesGeneration) the kept variants that are none were made in
+	long noneGeneration;
+
+	/// <summary>
+	/// f&amp;rtbox: whether the variants kept as none (a module that didn't compile, with no programs to draw from) still are:
+	/// once a shader file was written or the folders shaders include from changed (a game mounted after a prewarm of the last
+	/// run's stages compiled its shaders without their library's headers), they're dropped and made again when next asked
+	/// for, as the material's file reloading would.
+	/// </summary>
+	bool NoneStillCurrent( ShaderLibrary library )
+	{
+		var generation = library?.FilesGeneration ?? 0;
+		if ( Volatile.Read( ref noneGeneration ) == generation ) return true;
+		lock ( variantsGate )
+		{
+			Volatile.Write( ref variants, variants.Where( v => v.Value is not null ).ToDictionary( v => v.Key, v => v.Value ) );
+			Volatile.Write( ref gpuDrivenVariants, gpuDrivenVariants.Where( v => v.Value is not null ).ToDictionary( v => v.Key, v => v.Value ) );
+			Volatile.Write( ref noneGeneration, generation );
+		}
+
+		return false;
+	}
+
 	/// <summary>Add a variant made from load <paramref name="loaded"/> to a map, unless another got there first: the one kept.</summary>
 	ShaderVariant Keep( ref Dictionary<string, ShaderVariant> map, string key, ShaderVariant variant, int loaded )
 	{
@@ -1208,7 +1237,7 @@ internal sealed class BackendMaterial : GpuMaterial, IStreamDependent
 	{
 		pending = false;
 		// Read the map before the inputs to match Widen's publication order.
-		if ( Volatile.Read( ref gpuDrivenVariants ).TryGetValue( key, out var known ) )
+		if ( Volatile.Read( ref gpuDrivenVariants ).TryGetValue( key, out var known ) && (known is not null || NoneStillCurrent( library )) )
 		{
 			stale = keyed is not null && !ReferenceEquals( keyed, Volatile.Read( ref shaderInputsNow ) );
 			return stale ? null : known;
@@ -1394,36 +1423,12 @@ internal sealed class BackendMaterial : GpuMaterial, IStreamDependent
 	}
 
 	/// <summary>
-	/// A bool attribute of the material as native's <c>GetBoolAttributeOrDefault</c> reads it: the compiled material's,
-	/// else what its shader's forward static combos export (<c>BoolAttribute( NeedsLightProbe, ... )</c>).
+	/// A bool attribute of the material as native's <c>GetBoolAttributeOrDefault</c> reads it: the material's own (a shader
+	/// with only a module exports none from compiled combos, as upstream reads it).
 	/// </summary>
 	internal bool Attribute( string name, bool fallback )
 	{
 		if ( File?.IntAttributes is { } own && own.TryGetValue( name, out var set ) ) return set != 0;
-		if ( Shader is not { } shader || (shader.Mode( "Forward" ) ?? shader.Mode( "VrForward" )) is not { } mode ) return fallback;
-
-		foreach ( var type in (ReadOnlySpan<ShaderProgramType>)[ShaderProgramType.Features, ShaderProgramType.Vertex, ShaderProgramType.Pixel] )
-		{
-			if ( shader[type] is not { } program ) continue;
-			var id = shader.StaticComboId( program, mode, Features );
-			if ( !program.HasCombo( id ) ) continue;
-
-			StaticCombo combo;
-			try
-			{
-				combo = program.LoadCombo( id );
-			}
-			catch ( System.IO.InvalidDataException )
-			{
-				continue;
-			}
-
-			foreach ( var attribute in combo.Attributes )
-			{
-				if ( attribute.Value is bool value && string.Equals( attribute.Name, name, StringComparison.OrdinalIgnoreCase ) ) return value;
-			}
-		}
-
 		return fallback;
 	}
 

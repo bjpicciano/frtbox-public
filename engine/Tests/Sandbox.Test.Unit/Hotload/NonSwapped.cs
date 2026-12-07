@@ -542,6 +542,7 @@ public class HashSetInterferenceTest : HotloadFixtureTestBase
 				set.Add( i );
 			}
 
+			set.Add( fixture.OldInstance ); // f&rtbox: an instance of a swapped type, so the set is refilled rather than left as it is (KeyedCollectionUpgrader.Unchanged)
 			Interference.Total = set.Count;
 
 			await fixture.BuildNewAsync();

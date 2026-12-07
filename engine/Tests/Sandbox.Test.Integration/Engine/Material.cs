@@ -128,4 +128,15 @@ public class MaterialTest
 			material?.Destroy();
 		}
 	}
+
+	/// <summary>
+	/// A material's surface is the one its file names (PhysicsSurfaceProperties): what a mesh's collision takes from its faces' materials.
+	/// </summary>
+	[TestMethod]
+	public void SurfaceIsTheOneItsFileNames()
+	{
+		var metal = NativeEngine.g_pPhysicsSystem.GetSurfacePropertyController().AddProperty( "metal", "default", "" );
+		Assert.AreEqual( metal.m_nIndex, Material.Load( "materials/tools/toolsnodraw_metal.vmat" ).native.GetPhysicsSurfaceProperties() );
+		Assert.AreEqual( -1, Material.Load( "materials/dev/primary_white.vmat" ).native.GetPhysicsSurfaceProperties() );
+	}
 }

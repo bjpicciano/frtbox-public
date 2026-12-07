@@ -30,7 +30,7 @@ public partial class Window : AssetSystem.IEventListener
 		};
 		_externalChangesDialog = popup;
 
-		popup.MessageLabel.Text = $"The asset '{asset.Name}' has been modified outside of the s&box editor.\n\nPress Reload to discard any unsaved changes and load the new version.\nPress Keep My Work to overwrite the external changes with your working copy.";
+		popup.MessageLabel.Text = $"The asset '{asset.Name}' has been modified outside of the f&rtbox editor.\n\nPress Reload to discard any unsaved changes and load the new version.\nPress Keep My Work to overwrite the external changes with your working copy.";
 		popup.ButtonLayout.Spacing = 4;
 		popup.ButtonLayout.AddStretchCell();
 

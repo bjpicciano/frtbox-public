@@ -362,6 +362,7 @@ public sealed partial class NavMesh : IDisposable
 			await LoadFromBake();
 			if ( generation != Generation || disposed ) return false;
 			bakeMissing = !string.IsNullOrEmpty( _bakedDataPath ) && bakedTiles is null;
+			if ( !await LoadDerivedBake( world, generation ) ) return false; // f&rtbox: the navmesh a scene without a bake generated, kept from an earlier load (Frtbox/NavMesh.DerivedBake.cs)
 
 			Retarget();
 			UpdateBounds( world );
@@ -381,6 +382,7 @@ public sealed partial class NavMesh : IDisposable
 			}
 		}
 
+		if ( generation == Generation && !disposed ) _ = KeepDerivedBake( world ); // f&rtbox: kept for the next load
 		return true;
 	}
 

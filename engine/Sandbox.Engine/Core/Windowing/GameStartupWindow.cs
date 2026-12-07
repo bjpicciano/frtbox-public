@@ -81,7 +81,7 @@ internal sealed class GameStartupWindow : IDisposable
 		ThreadSafe.AssertIsMainThread();
 		if ( OperatingSystem.IsLinux() ) Sdl.SetHint( "SDL_VIDEO_X11_NET_WM_PING", "0" );
 
-		standalone = Application.IsStandalone;
+		standalone = Frtbox.GameClient.ShowsOnlyTheGame; // f&rtbox: every client shows only the game (Frtbox.GameClient)
 		GameWindow.WindowMode requested;
 		using ( ProfileScope.Open( "GameStartupWindow.VideoMode" ) )
 		{

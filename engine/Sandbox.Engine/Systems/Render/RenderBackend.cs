@@ -192,12 +192,6 @@ internal abstract class RenderBackend
 	/// </summary>
 	public virtual void ReadBuffer( GpuBuffer buffer, Span<byte> data, long offset ) => throw new NotSupportedException( $"{GetType().Name} can't read buffers back." );
 
-	/// <summary>
-	/// The first <paramref name="most"/> bytes of a compiled resource (<c>_c</c> appended unless it's there) as this
-	/// device finds its content, or null.
-	/// </summary>
-	public virtual byte[] ReadCompiledPrefix( string path, long most ) => null;
-
 	/// <summary>Where this device's sheet cache places sprite sheets (<see cref="SheetData"/>).</summary>
 	protected readonly SheetCache Sheets = new();
 

@@ -9,13 +9,9 @@ namespace Sandbox.Engine;
 [SkipHotload]
 internal static class ErrorReporter
 {
-#if RETAIL
-	internal static bool IsUsingSentry => !Application.IsStandalone && !Application.IsUnitTest;
-	internal static string ManagedDsn => "https://4f8440da406da20cfc2834a214f2ffad@o13219.ingest.sentry.io/5715364";
-#else
+	// No crash or exception reporting service: errors go to the local log only.
 	internal static bool IsUsingSentry => false;
 	internal static string ManagedDsn => null;
-#endif
 
 	public static void Initialize()
 	{

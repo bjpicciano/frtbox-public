@@ -181,84 +181,14 @@ public class GuidTests
 		Assert.AreEqual( resource.Guid, Guid.Parse( "8288cd80-e793-44ba-a9d6-10503d715b7f" ) );
 	}
 
-	[DataTestMethod]
-	[DataRow( false )]
-	[DataRow( true )]
-	public void BakedModelReferencesRoundTrip( bool unknownGuids )
-	{
-		var folder = Path.GetFileName( _testPath );
-		var paths = new[] { $"{folder}/aggregate_0.vmdl", $"{folder}/aggregate_1.vmdl" };
-		var guids = new[] { Guid.NewGuid(), Guid.NewGuid() };
-		var json = new string[2];
-		var bytes = new byte[2][];
-		var models = new Model[2];
-
-		for ( int i = 0; i < models.Length; i++ )
-		{
-			WriteMeta( paths[i], guids[i] );
-			File.WriteAllBytes( Path.Combine( _assetsPath, paths[i] + "_c" ), CreateAggregateModel( i + 2 ).SaveToVmdl() );
-			MetaChanged( paths[i] );
-		}
-
-		for ( int i = 0; i < models.Length; i++ )
-		{
-			var model = Model.Load( new ResourceId { Guid = guids[i], Path = $"{folder}/stale_{i}.vmdl" } );
-			models[i] = model;
-
-			Assert.IsNotNull( model );
-			Assert.IsFalse( model.IsError );
-			Assert.IsFalse( model.IsProcedural );
-			Assert.AreEqual( "sbox_procedural_model.vmdl", model.native.GetModelName() );
-			Assert.AreEqual( paths[i], model.ResourcePath );
-			Assert.AreEqual( paths[i].FastHash64(), model.ResourceIdLong );
-			Assert.AreEqual( guids[i], model.Guid );
-			Assert.AreEqual( i + 2, model.MeshInfo.TotalDrawCalls );
-			Assert.AreSame( model, Model.Load( paths[i] ) );
-
-			var reference = JsonNode.Parse( Json.Serialize( model ) ).AsObject();
-			Assert.AreEqual( paths[i], reference["Path"].GetValue<string>() );
-			Assert.AreEqual( guids[i], reference["Id"].GetValue<Guid>() );
-			if ( unknownGuids )
-				reference["Id"] = Guid.NewGuid();
-			json[i] = reference.ToJsonString();
-			bytes[i] = Game.TypeLibrary.ToBytes( model );
-			Game.Resources.RegisterPath( paths[i] );
-		}
-
-		Assert.AreNotEqual( models[0].ResourceIdLong, models[1].ResourceIdLong );
-		Assert.IsFalse( bytes[0].SequenceEqual( bytes[1] ) );
-
-		for ( int i = 0; i < models.Length; i++ )
-			UnloadModel( models[i] );
-
-		for ( int i = 0; i < models.Length; i++ )
-		{
-			Assert.IsFalse( Game.Resources.TryGet<Model>( paths[i], out _ ) );
-			var restored = Json.Deserialize<Model>( json[i] );
-			Assert.AreNotSame( models[i], restored );
-			Assert.AreEqual( paths[i], restored.ResourcePath );
-			AssertAggregateModel( restored, i + 2 );
-			UnloadModel( restored );
-		}
-
-		for ( int i = 0; i < models.Length; i++ )
-		{
-			Assert.IsFalse( Game.Resources.TryGet<Model>( paths[i], out _ ) );
-			var restored = Game.TypeLibrary.FromBytes<Model>( bytes[i] );
-			Assert.IsNotNull( restored );
-			Assert.AreEqual( paths[i], restored.ResourcePath );
-			AssertAggregateModel( restored, i + 2 );
-			Assert.AreSame( restored, Game.TypeLibrary.FromBytes<Model>( bytes[i] ) );
-		}
-	}
+	// f&rtbox: no tests of models saved with SaveToVmdl and loaded back from the compiled file: it writes Valve's compiled format, which this engine never reads
 
 	[TestMethod]
 	public void MaterialAttributesFollowResourceReload()
 	{
-		var engine = Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE" );
 		var path = $"{Path.GetFileName( _testPath )}/world_mapping.vmat";
 		var source = Path.Combine( _assetsPath, path );
-		void Compile( int width, int height )
+		void Save( int width, int height )
 		{
 			File.WriteAllText( source, $$"""
 				"Layer0"
@@ -272,29 +202,10 @@ public class GuidTests
 					}
 				}
 				""" );
-			// The content worker compiles one asset as the editor does: unlit is a Slang module alone, which the native
-			// resource compiler can't compile a material of
-			var start = new ProcessStartInfo( Path.Combine( engine, "bin", "managed", OperatingSystem.IsWindows() ? "contentworker.exe" : "contentworker" ) )
-			{
-				UseShellExecute = false,
-				CreateNoWindow = true,
-				RedirectStandardOutput = true,
-				RedirectStandardError = true
-			};
-			foreach ( var arg in new[] { "-searchpaths", $"core|{_assetsPath}", "-compile", source } )
-				start.ArgumentList.Add( arg );
-			using var process = Process.Start( start );
-			var output = process.StandardOutput.ReadToEndAsync();
-			var error = process.StandardError.ReadToEndAsync();
-			if ( !process.WaitForExit( 60000 ) )
-			{
-				process.Kill( entireProcessTree: true );
-				Assert.Fail( "Material compiler timed out" );
-			}
-			Assert.AreEqual( 0, process.ExitCode, output.Result + error.Result );
+			// The material loads from this source as written: nothing compiles it
 		}
 
-		Compile( 128, 64 );
+		Save( 128, 64 );
 		var material = Material.Load( path );
 		Assert.IsNotNull( material );
 		var attributes = material.Attributes;
@@ -315,7 +226,7 @@ public class GuidTests
 		}
 		Assert.IsTrue( AlignToGrid().AlmostEqual( new Vector2( 0.75f, 1.5f ) ) );
 
-		Compile( 96, 96 );
+		Save( 96, 96 );
 		NativeEngine.g_pResourceSystem.ReloadResource( path );
 		Assert.AreSame( material, Material.Load( path ) );
 		Assert.AreSame( attributes, material.Attributes );
@@ -323,64 +234,10 @@ public class GuidTests
 		Assert.AreEqual( 96, attributes.GetInt( "WorldMappingHeight" ) );
 		Assert.IsTrue( AlignToGrid().AlmostEqual( Vector2.One ) );
 
-		Compile( 0, 0 );
+		Save( 0, 0 );
 		NativeEngine.g_pResourceSystem.ReloadResource( path );
 		Assert.AreEqual( 0, attributes.GetInt( "WorldMappingWidth" ) );
 		Assert.AreEqual( 0, attributes.GetInt( "WorldMappingHeight" ) );
-	}
-
-	[TestMethod]
-	public void NamedModelReloadsFromDisk()
-	{
-		var folder = Path.GetFileName( _testPath );
-		var path = $"{folder}/named_aggregate.vmdl";
-		var temporary = CreateAggregateModel( 3, path );
-		Assert.AreSame( temporary, Model.Load( path ) );
-
-		File.WriteAllBytes( Path.Combine( _assetsPath, path + "_c" ), temporary.SaveToVmdl() );
-		NativeEngine.g_pResourceSystem.ReloadResource( path );
-		var saved = Model.FromNative( NativeGlue.Resources.GetModel( path, Guid.Empty ) );
-
-		Assert.IsNotNull( saved );
-		Assert.AreNotSame( temporary, saved );
-		Assert.IsFalse( saved.IsProcedural );
-		Assert.AreEqual( path, saved.ResourcePath );
-		Assert.AreEqual( path, saved.native.GetModelName() );
-		UnloadModel( temporary );
-		Assert.AreSame( saved, Model.Load( path ) );
-		AssertAggregateModel( saved, 3 );
-	}
-
-	[TestMethod]
-	public void BuilderGameDataSurvivesSavingAndReloading()
-	{
-		var folder = Path.GetFileName( _testPath );
-		var path = $"{folder}/model_game_data.vmdl";
-		var temporary = Model.Builder.WithName( path )
-			.AddCollisionBox( new Vector3( 8 ) )
-			.WithData( new ModelPropData { Health = 75, Explosive = true, ExplosionDamage = 80, ExplosionRadius = 256 } )
-			.WithData<ModelBreakPiece[]>( [
-				new() { PieceName = "piece", Model = "models/dev/box.vmdl", Offset = new Vector3( 1, 2, 3 ), FadeTime = 20, CollisionTags = "debris" }
-			] )
-			.Create();
-
-		File.WriteAllBytes( Path.Combine( _assetsPath, path + "_c" ), temporary.SaveToVmdl() );
-		NativeEngine.g_pResourceSystem.ReloadResource( path );
-		var saved = Model.FromNative( NativeGlue.Resources.GetModel( path, Guid.Empty ) );
-
-		Assert.IsNotNull( saved );
-		Assert.AreNotSame( temporary, saved );
-		Assert.IsFalse( saved.IsProcedural );
-		Assert.AreEqual( 75f, saved.Data.Health );
-		Assert.IsTrue( saved.Data.Explosive );
-		Assert.AreEqual( 80f, saved.Data.ExplosionDamage );
-		Assert.AreEqual( 256f, saved.Data.ExplosionRadius );
-		var piece = saved.GetData<ModelBreakPiece[]>().Single();
-		Assert.AreEqual( "piece", piece.PieceName );
-		Assert.AreEqual( "models/dev/box.vmdl", piece.Model );
-		Assert.AreEqual( new Vector3( 1, 2, 3 ), piece.Offset );
-		Assert.AreEqual( 20f, piece.FadeTime );
-		Assert.AreEqual( "debris", piece.CollisionTags );
 	}
 
 	static Model CreateAggregateModel( int drawCalls, string name = null )
@@ -439,8 +296,8 @@ public class GuidTests
 	{
 		WriteMeta( relativePath, guid );
 
-		var src = File.ReadAllBytes( Path.Combine( _assetsPath, "model.vmdl_c" ) );
-		File.WriteAllBytes( Path.Combine( _assetsPath, relativePath + "_c" ), src );
+		var src = File.ReadAllBytes( Path.Combine( _assetsPath, "model.vmdl" ) );
+		File.WriteAllBytes( Path.Combine( _assetsPath, relativePath ), src );
 	}
 
 	void WriteMeta( string relativePath, Guid guid )
@@ -511,8 +368,8 @@ public class GuidTests
 	{
 		WriteMeta( relativePath, guid );
 
-		var src = File.ReadAllBytes( Path.Combine( _assetsPath, "test.scene_c" ) );
-		File.WriteAllBytes( Path.Combine( _assetsPath, relativePath + "_c" ), src );
+		var src = File.ReadAllBytes( Path.Combine( _assetsPath, "test.scene" ) );
+		File.WriteAllBytes( Path.Combine( _assetsPath, relativePath ), src );
 	}
 
 	/// <summary>

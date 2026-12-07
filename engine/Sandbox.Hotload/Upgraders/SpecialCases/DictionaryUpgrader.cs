@@ -11,10 +11,10 @@ namespace Sandbox.Upgraders.SpecialCases;
 /// <summary>
 /// Base upgrader for <see cref="IDictionary"/> implementations.
 /// </summary>
-internal abstract class BaseDictionaryUpgrader( Type genericTypeDefinition )
+internal abstract partial class BaseDictionaryUpgrader( Type genericTypeDefinition ) // f&rtbox: partial, for Frtbox/CollectionWrappers.cs
 	: KeyedCollectionUpgrader<DictionaryEntry>( genericTypeDefinition )
 {
-	private sealed class Wrapper<TKey, TValue>( IDictionary<TKey, TValue> dict ) : ICollectionWrapper
+	private sealed partial class Wrapper<TKey, TValue>( IDictionary<TKey, TValue> dict ) : ICollectionWrapper // f&rtbox: partial, for Frtbox/CollectionWrappers.cs
 	{
 		public IEnumerator<DictionaryEntry> GetEnumerator() => dict
 			.Select( x => new DictionaryEntry( x.Key!, x.Value ) )
@@ -35,6 +35,7 @@ internal abstract class BaseDictionaryUpgrader( Type genericTypeDefinition )
 	protected override object GetKey( DictionaryEntry item ) => item.Key;
 	protected override ICollectionWrapper Wrap( object collection )
 	{
+		if ( WrapCached( collection ) is { } wrapped ) return wrapped; // f&rtbox: as BaseSetUpgrader.Wrap
 		var typeArgs = collection.GetType().GetGenericArguments();
 		var wrapperType = typeof( Wrapper<,> ).MakeGenericType( typeArgs );
 

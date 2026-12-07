@@ -13,6 +13,8 @@ internal partial class ManagedWriter : BaseWriter
 	{
 	}
 
+	private bool ManagedBackend => definitions.Route.IsManaged;
+
 	public override void Generate()
 	{
 		Header();
@@ -22,8 +24,71 @@ internal partial class ManagedWriter : BaseWriter
 
 		StartBlock( $"namespace {definitions.ManagedNamespace}" );
 		{
-			Exports();
-			NativeInterop();
+			if ( ManagedBackend )
+			{
+				BackendInterop();
+			}
+			else
+			{
+				Exports();
+				NativeInterop();
+			}
+		}
+		EndBlock();
+	}
+
+	private void BackendInterop()
+	{
+		StartBlock( "internal unsafe static partial class NativeInterop" );
+		{
+			WriteLine( "static bool _initialized;" );
+			WriteLine();
+			WriteLine( "/// <summary> False: this binding set is served by a managed backend, not a native library. </summary>" );
+			WriteLine( "internal static bool UsesNativeLibrary => false;" );
+			WriteLine();
+			WriteLine( $"internal const string BackendAssembly = \"{definitions.Route.Assembly}\";" );
+			WriteLine();
+
+			StartBlock( "internal static void Initialize()" );
+			{
+				WriteLine( "if ( _initialized ) return;" );
+				WriteLine( "CallBackend( \"Bind\" );" );
+				WriteLine( "_initialized = true;" );
+			}
+			EndBlock();
+			WriteLine();
+
+			StartBlock( "internal static void Free()" );
+			{
+				WriteLine( "if ( !_initialized ) return;" );
+				WriteLine( "CallBackend( \"Unbind\" );" );
+				WriteLine( "_initialized = false;" );
+			}
+			EndBlock();
+			WriteLine();
+
+			StartBlock( "static void CallBackend( string method )" );
+			{
+				WriteLine( "System.Reflection.Assembly assembly;" );
+				WriteLine( "try { assembly = System.Reflection.Assembly.Load( new System.Reflection.AssemblyName( BackendAssembly ) ); }" );
+				WriteLine( "catch ( System.IO.FileNotFoundException )" );
+				StartBlock( null );
+				WriteLine( "// Not in the host's dependency list: look beside the wrapper assembly, where the backend builds to." );
+				WriteLine( "var dir = System.IO.Path.GetDirectoryName( typeof( NativeInterop ).Assembly.Location );" );
+				WriteLine( "var path = System.IO.Path.Combine( dir, BackendAssembly + \".dll\" );" );
+				WriteLine( "// A host with its own copy of the engine's assemblies (an addon's unit tests build to the project's output folder):" );
+				WriteLine( "// the backend of the engine it runs on, which FRTBOX_ENGINE names." );
+				WriteLine( "if ( !System.IO.File.Exists( path ) && System.Environment.GetEnvironmentVariable( \"FRTBOX_ENGINE\" ) is { Length: > 0 } engine )" );
+				WriteLine( "\tpath = System.IO.Path.Combine( engine, \"bin\", \"managed\", BackendAssembly + \".dll\" );" );
+				WriteLine( "assembly = System.Reflection.Assembly.LoadFrom( path );" );
+				EndBlock();
+				WriteLine();
+				WriteLine( $"var type = assembly.GetType( \"{BackendAbi.BindingClass( definitions )}\", true );" );
+				WriteLine( "var fn = type.GetMethod( method, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic );" );
+				WriteLine( "try { fn.Invoke( null, null ); }" );
+				WriteLine( "catch ( System.Reflection.TargetInvocationException e ) when ( e.InnerException != null ) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw( e.InnerException ); }" );
+			}
+			EndBlock();
 		}
 		EndBlock();
 	}
@@ -59,6 +124,9 @@ internal partial class ManagedWriter : BaseWriter
 			WriteLine( "static readonly object _initLock = new();" );
 			WriteLine( "static IntPtr _nativeLibraryHandle;" );
 			WriteLine( "static bool _initialized;" );
+			WriteLine();
+			WriteLine( "/// <summary> True: this binding set is served by a native library. </summary>" );
+			WriteLine( "internal static bool UsesNativeLibrary => true;" );
 			WriteLine();
 
 			ErrorFunction();

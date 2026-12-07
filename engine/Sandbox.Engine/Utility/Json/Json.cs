@@ -232,6 +232,7 @@ public static partial class Json
 		var type = target.GetType();
 
 		var propertyDict = DeserializePropertyCache[type];
+		var asParsed = TakeAsParsed( root ); // f&rtbox: JSON just parsed and changed by nothing since (GameResource.KeepAsParsed)
 
 		foreach ( var property in root )
 		{
@@ -241,7 +242,7 @@ public static partial class Json
 				continue;
 			}
 
-			var parsedValue = property.Value.Deserialize( prop.PropertyType, options );
+			var parsedValue = (asParsed ? CloneAsDeserialized( property.Value, prop.PropertyType ) : null) ?? property.Value.Deserialize( prop.PropertyType, options ); // f&rtbox: a clone, without the round trip (Frtbox/JsonAsParsed.cs)
 			prop.SetValue( target, parsedValue );
 		}
 	}

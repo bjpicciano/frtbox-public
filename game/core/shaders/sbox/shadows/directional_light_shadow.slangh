@@ -103,7 +103,7 @@ struct DirectionalLightShadow
 				return 0.0;
 		}
 
-		// Agreement among the central four taps lets most receivers skip the full tent.
+		// The central four taps all lit lets most receivers skip the full tent (SampleShadowTentCentre).
 	#ifndef FORCE_BILINEAR_PCF_SHADOWS_ONLY
 		if ( UserShadowFilterQuality >= 3 )
 		{

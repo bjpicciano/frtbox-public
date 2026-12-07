@@ -286,7 +286,7 @@ public partial class SceneObject
 
 		var draws = ModelDraws.For( model );
 		var materials = DrawMaterials( draws );
-		var mask = MeshGroupMask;
+		var mask = Frtbox.ModelPartsStandIn.Drawn( model, MeshGroupMask );
 
 		Material whole = null;
 		if ( _overrideList is not null )
@@ -294,7 +294,7 @@ public partial class SceneObject
 			foreach ( var entry in _overrideList )
 			{
 				if ( entry.Attribute != 0 ) continue;
-				whole = entry.Material;
+				whole = entry.Material is { } overriding && !overriding.native.IsNull ? overriding : null;
 				break;
 			}
 		}
@@ -303,6 +303,9 @@ public partial class SceneObject
 		{
 			var draw = draws.Draws[i];
 			var material = materials[i];
+
+			// f&rtbox: a material destroyed while a draw still names it draws as none, where native's handle kept it alive
+			if ( material is not null && material.native.IsNull ) material = null;
 
 			// The draw's flags: worked out from its material (UpdateDrawCallFlags) when its mesh instance has draw data of its
 			// own, else the model's mesh's. Those are read each time: native works them out again in place, for every object

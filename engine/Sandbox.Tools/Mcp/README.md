@@ -1,12 +1,12 @@
-# MCP tools and sbox-cli
+# MCP tools and frtbox-cli
 
-For agent-facing usage, see the [`sbox-cli` skill](../../Launcher/SboxCli/skills/sbox-cli/SKILL.md),
-which ships beside the executable and is printed by `sbox-cli --skill sbox-cli`. Agents find it
-through a small bootstrap skill ([`bootstrap/sbox`](../../Launcher/SboxCli/bootstrap/sbox/SKILL.md),
-also published as `Facepunch/sbox-skills`), installed for the user. The editor offers it once when
-it finds Claude Code or Codex; Editor Preferences › AI Agents and `sbox-cli --skill-install` manage it.
+For agent-facing usage, see the [`frtbox-cli` skill](../../Launcher/SboxCli/skills/frtbox-cli/SKILL.md),
+which ships beside the executable and is printed by `frtbox-cli --skill frtbox-cli`. Agents find it
+through a small bootstrap skill ([`bootstrap/frtbox`](../../Launcher/SboxCli/bootstrap/frtbox/SKILL.md)),
+installed for the user. The editor offers it once when
+it finds Claude Code or Codex; Editor Preferences › AI Agents and `frtbox-cli --skill-install` manage it.
 
-`game/bin/managed/sbox-cli.exe` is a .NET 10 console application that keeps one MCP connection
+`game/bin/managed/frtbox-cli.exe` is a .NET 10 console application that keeps one MCP connection
 open over stdin/stdout, or makes a single call with `--call`. It has no engine dependencies of its own. Editors expose a local
 named pipe by default, controlled by **Project Settings > AI > Enable MCP Communication**;
 games expose one when launched with `-mcp`. The pipe is restricted to the current
@@ -19,27 +19,26 @@ cooperate with cancellation.
 
 ```powershell
 # Discover running instances that support the new transport.
-game/bin/managed/sbox-cli.exe --list
+game/bin/managed/frtbox-cli.exe --list
 
 # One call against the editor for the project in the current directory, then exit.
-game/bin/managed/sbox-cli.exe --call editor_status
-game/bin/managed/sbox-cli.exe --call search_tools '{"query":"scene"}'
+game/bin/managed/frtbox-cli.exe --call editor_status
+game/bin/managed/frtbox-cli.exe --call search_tools '{"query":"scene"}'
 
 # Attach; closing the CLI leaves the process running. Takes a PID, a project, or nothing for
 # the project containing the current directory (or the only instance, outside any project).
-game/bin/managed/sbox-cli.exe --connect
-game/bin/managed/sbox-cli.exe --connect 12345
+game/bin/managed/frtbox-cli.exe --connect
+game/bin/managed/frtbox-cli.exe --connect 12345
 
 # Attach to the project's editor if it's open, otherwise launch and own one.
-game/bin/managed/sbox-cli.exe --project C:/projects/my-game
+game/bin/managed/frtbox-cli.exe --project C:/projects/my-game
 
 # Create a project from a template, like the launcher does. Prints the new .sbproj path.
-game/bin/managed/sbox-cli.exe --templates
-game/bin/managed/sbox-cli.exe --new "My Game" --template game.minimal --in C:/projects
+game/bin/managed/frtbox-cli.exe --templates
+game/bin/managed/frtbox-cli.exe --new "My Game" --template game.minimal --in C:/projects
 
 # Launch and own a game.
-game/bin/managed/sbox-cli.exe --game C:/projects/my-game/my-game.sbproj
-game/bin/managed/sbox-cli.exe --game facepunch.sandbox
+game/bin/managed/frtbox-cli.exe --game C:/projects/my-game/my-game.sbproj
 ```
 
 A project is a `.sbproj` or the directory containing it. Inside a project, the CLI only ever
@@ -63,7 +62,7 @@ Do not start a new CLI for every request. Each request/response is one UTF-8 JSO
 Wait for the initialization response before sending subsequent messages. Its `instructions`
 explain tool discovery, conventions and the session exchange directory. `_meta` contains `pid`,
 `kind`, `project` and `exchangeDirectory` for programs. The unique directory is created under
-`%TEMP%/sbox-cli/`; use it for scripts, screenshots and other files shared with the instance.
+`%TEMP%/frtbox-cli/`; use it for scripts, screenshots and other files shared with the instance.
 It is retained after disconnect so outputs remain usable. Copy wanted outputs to the project,
 then remove the session directory when finished. Discovery alone does not create directories.
 
@@ -279,9 +278,9 @@ per tool. The current ones:
 
 ## Trying it out
 
-From the project directory, `sbox-cli --call search_tools '{"query":"car"}'` finds your tool and
-`sbox-cli --call find_cars` calls it. For an MCP client, configure a stdio server with the full
-path to `sbox-cli.exe` and `["--connect"]` (or `["--project"]`) as arguments; the client's working
+From the project directory, `frtbox-cli --call search_tools '{"query":"car"}'` finds your tool and
+`frtbox-cli --call find_cars` calls it. For an MCP client, configure a stdio server with the full
+path to `frtbox-cli.exe` and `["--connect"]` (or `["--project"]`) as arguments; the client's working
 directory selects the project.
 
 Then ask it to `search_tools` for yours and call it. `read_console` shows what the editor logged,

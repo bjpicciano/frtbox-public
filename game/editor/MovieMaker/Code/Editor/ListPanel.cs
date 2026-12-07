@@ -67,12 +67,6 @@ public sealed class ListPanel : MovieEditorPanel
 
 			menu.AddOption( "Export Video..", "video_file", () => VideoExportWindow.Show( session, session.LoopTimeRange ) );
 
-			// Help
-
-			menu.AddHeading( "Help" );
-			menu.AddOption( "Documentation", "help", () => EditorUtility.OpenFile( MovieEditor.HelpUrl ) )
-				.ToolTip = "Open the MovieMaker documentation.";
-
 			menu.OpenAt( fileGroup.ScreenRect.BottomLeft );
 		} );
 

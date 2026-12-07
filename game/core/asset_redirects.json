@@ -1,0 +1,190 @@
+{
+	"Comment": "Placeholders of our own for asset paths that existing projects reference but nobody ships any more. Read through engine/Frtbox.Assets/Redirects/AssetRedirectTable.cs, which documents the format. In short: one of Path, Prefix (ends with /) or Glob (* within a folder, ** across folders), a To of the same type (models, materials and textures only; never JSON resources such as .clothing), and a Why. A redirect applies only when the requested path resolves to no real file; the loaded resource keeps the requested path as its name, and saving writes that path back, never To.",
+	"Redirects": [
+		{
+			"Path": "models/citizen/citizen.vmdl",
+			"To": "models/frtbox/placeholder_human.vmdl",
+			"Why": "The player model that scenes, the player controller and the dresser load by name."
+		},
+		{
+			"Glob": "models/citizen/**/*.vmdl",
+			"To": "models/frtbox/placeholder_human.vmdl",
+			"Why": "Other bodies and variants of the player model."
+		},
+		{
+			"Glob": "models/citizen_human/**/*.vmdl",
+			"To": "models/frtbox/placeholder_human.vmdl",
+			"Why": "Human player models; engine code and the game.playercontroller template load models/citizen_human/human.vmdl."
+		},
+		{
+			"Glob": "models/citizen_mannequin/**/*.vmdl",
+			"To": "models/frtbox/mannequin/mannequin.vmdl",
+			"Why": "The old mannequin; ours stands in for it."
+		},
+		{
+			"Glob": "models/player/**/*.vmdl",
+			"To": "models/frtbox/mannequin/mannequin.vmdl",
+			"Why": "Player models from the old content package."
+		},
+		{
+			"Glob": "models/citizen/**/*.vmat",
+			"To": "materials/frtbox/mannequin/mannequin_body.vmat",
+			"Why": "Player skins (citizen_skin_grey.vmat and others) that code and the dresser apply as material overrides."
+		},
+		{
+			"Glob": "models/citizen_human/**/*.vmat",
+			"To": "materials/frtbox/mannequin/mannequin_body.vmat",
+			"Why": "Human body skins applied as material overrides."
+		},
+		{
+			"Glob": "models/citizen_clothes/hair/*brow*/**/*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "Eyebrows, eyelashes and facial hair sit in the hair folder; a hair cap for each would pile up on the head."
+		},
+		{
+			"Glob": "models/citizen_clothes/hair/*lash*/**/*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "As above: eyelashes."
+		},
+		{
+			"Glob": "models/citizen_clothes/hair/*beard*/**/*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "As above: beards."
+		},
+		{
+			"Glob": "models/citizen_clothes/hair/*stache*/**/*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "As above: moustaches."
+		},
+		{
+			"Glob": "models/citizen_clothes/hair/*stubble*/**/*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "As above: stubble."
+		},
+		{
+			"Glob": "models/citizen_clothes/hair/**/*.vmdl",
+			"To": "models/frtbox/garments/hair.vmdl",
+			"Why": "Hair: a stand-in garment made in code on the placeholder human's skeleton (engine/Frtbox.Backend.Animation/Citizen/PlaceholderGarments.cs), as each kind below."
+		},
+		{
+			"Glob": "models/citizen_clothes/hat/**/*.vmdl",
+			"To": "models/frtbox/garments/hat.vmdl",
+			"Why": "Hats."
+		},
+		{
+			"Glob": "models/citizen_clothes/shirt/**/*.vmdl",
+			"To": "models/frtbox/garments/shirt.vmdl",
+			"Why": "Shirts and t-shirts."
+		},
+		{
+			"Glob": "models/citizen_clothes/jacket/**/*.vmdl",
+			"To": "models/frtbox/garments/jacket.vmdl",
+			"Why": "Jackets and coats: a shell a little thicker than a shirt's, so they cover one."
+		},
+		{
+			"Glob": "models/citizen_clothes/jumper/**/*.vmdl",
+			"To": "models/frtbox/garments/jacket.vmdl",
+			"Why": "Jumpers and hoodies, over a shirt as a jacket is."
+		},
+		{
+			"Glob": "models/citizen_clothes/vest/**/*.vmdl",
+			"To": "models/frtbox/garments/jacket.vmdl",
+			"Why": "Vests, over a shirt."
+		},
+		{
+			"Glob": "models/citizen_clothes/trousers/**/*.vmdl",
+			"To": "models/frtbox/garments/trousers.vmdl",
+			"Why": "Trousers."
+		},
+		{
+			"Glob": "models/citizen_clothes/shorts/**/*.vmdl",
+			"To": "models/frtbox/garments/shorts.vmdl",
+			"Why": "Shorts."
+		},
+		{
+			"Glob": "models/citizen_clothes/dress/**/*.vmdl",
+			"To": "models/frtbox/garments/dress.vmdl",
+			"Why": "Dresses and skirts."
+		},
+		{
+			"Glob": "models/citizen_clothes/full_outfit/**/*.vmdl",
+			"To": "models/frtbox/garments/dress.vmdl",
+			"Why": "Whole outfits: torso and hips."
+		},
+		{
+			"Glob": "models/citizen_clothes/shoes/**/*.vmdl",
+			"To": "models/frtbox/garments/shoes.vmdl",
+			"Why": "Shoes and boots."
+		},
+		{
+			"Glob": "models/citizen_clothes/gloves/**/*.vmdl",
+			"To": "models/frtbox/garments/gloves.vmdl",
+			"Why": "Gloves."
+		},
+		{
+			"Glob": "models/citizen_clothes/**/*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "Other clothing (underwear, which every outfit gets and a trousers shell would hide or fight with, makeup, glasses, jewellery, seasonal items) draws nothing."
+		},
+		{
+			"Glob": "models/citizen_clothes/**/*.vmat",
+			"To": "materials/default.vmat",
+			"Why": "Clothing materials used as overrides."
+		},
+		{
+			"Glob": "models/first_person/**/*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "First-person arms. No placeholder arms yet, and nothing in view is better than a box over the camera."
+		},
+		{
+			"Glob": "weapons/**/v_*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "View models (v_*), drawn in first person over the camera; nothing in view is better than a box."
+		},
+		{
+			"Glob": "weapons/**/*.vmdl",
+			"To": "models/frtbox/placeholder_item.vmdl",
+			"Why": "World models of weapons, ammo boxes and shells: a small box on the ground keeps pickups visible and physical."
+		},
+		{
+			"Glob": "models/weapons/sbox_*/**/v_*.vmdl",
+			"To": "models/frtbox/empty.vmdl",
+			"Why": "View models of the weapon packages scenestaging uses (v_m4a1, v_usp, v_toolgun, ...)."
+		},
+		{
+			"Glob": "models/weapons/sbox_*/**/*.vmdl",
+			"To": "models/frtbox/placeholder_item.vmdl",
+			"Why": "World models and ammo boxes of the same weapon packages."
+		},
+		{
+			"Path": "models/citizen_props/beachball.vmdl",
+			"To": "models/dev/sphere.vmdl",
+			"Why": "A ball: the dev sphere still rolls and bounces."
+		},
+		{
+			"Glob": "models/citizen_props/**/*.vmdl",
+			"To": "models/frtbox/placeholder_prop.vmdl",
+			"Why": "Props (crate01, roadcone01, chair01, wheel01, ...): a 32-unit placeholder box standing on its base, as props stand on their origin."
+		},
+		{
+			"Glob": "models/citizen_gibs/**/*.vmdl",
+			"To": "models/frtbox/placeholder_item.vmdl",
+			"Why": "Gibs: small placeholder boxes that still fly and bounce."
+		},
+		{
+			"Glob": "models/sbox_props/**/*.vmdl",
+			"To": "models/frtbox/placeholder_prop.vmdl",
+			"Why": "Prop packages (wooden_crate, watermelon, barriers, shrubs, trees) the menu backdrop, templates and scenestaging place."
+		},
+		{
+			"Glob": "models/sbox/**/*.vmdl",
+			"To": "models/frtbox/placeholder_prop.vmdl",
+			"Why": "Models from the old content package."
+		},
+		{
+			"Glob": "materials/sbox/**/*.vmat",
+			"To": "materials/dev/gray_grid_8.vmat",
+			"Why": "Materials from the old content package; a grid keeps surfaces readable."
+		}
+	]
+}

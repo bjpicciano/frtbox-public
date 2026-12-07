@@ -72,23 +72,11 @@ public partial class AssetBrowser : Widget
 				return true;
 			}
 
+			// Other installed games' content (mount://) isn't browsed: f&rtbox doesn't read it
 			if ( absolutePath.StartsWith( "mount://", StringComparison.OrdinalIgnoreCase ) )
 			{
-				var sourceName = absolutePath.Substring( 8 );
-
-				var i = sourceName.IndexOf( '/' );
-				string ident = i == -1 ? sourceName : sourceName.Substring( 0, i );
-				string relative = i == -1 ? "" : sourceName[i..];
-
-				var host = Sandbox.Mounting.Directory.Get( ident );
-				if ( host is null )
-				{
-					location = null;
-					return false;
-				}
-
-				location = new MountLocation( host, absolutePath.TrimEnd( '/' ) );
-				return true;
+				location = null;
+				return false;
 			}
 
 			if ( Directory.Exists( absolutePath ) )

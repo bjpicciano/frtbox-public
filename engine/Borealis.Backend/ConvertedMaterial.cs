@@ -11,7 +11,7 @@ namespace Borealis.Backend;
 /// Fills a surface's material record from a compiled <c>.vmat</c>. Fields match their <c>[Source]</c> or a
 /// VFX-prefixed name, including textures and render-state fields.
 /// </summary>
-internal sealed class ConvertedMaterial : SurfaceMaterial
+internal sealed partial class ConvertedMaterial : SurfaceMaterial
 {
 	static readonly string[] Prefixes = ["g_t", "g_fl", "g_f", "g_v", "g_n", "g_b", ""];
 
@@ -230,7 +230,7 @@ internal sealed class ConvertedMaterial : SurfaceMaterial
 	static HashSet<string> NamedFeatures( PassModule module ) => namedFeatures.GetValue( module, static m =>
 		new HashSet<string>( m.BindingNames().Where( n => n.StartsWith( "F_", StringComparison.OrdinalIgnoreCase ) ), StringComparer.OrdinalIgnoreCase ) );
 
-	static Dictionary<string, bool> DeclaredAttributes( string path, IReadOnlyDictionary<string, int> ints )
+	internal static Dictionary<string, bool> DeclaredAttributes( string path, IReadOnlyDictionary<string, int> ints )
 	{
 		var module = ModuleOf( path );
 		var named = module is null ? null : NamedFeatures( module );
@@ -426,7 +426,7 @@ internal sealed class ConvertedMaterial : SurfaceMaterial
 	/// A surface's module (its material inputs generated from its struct, <see cref="SurfaceDeclarations"/>), read again when
 	/// its file changes; null when it isn't a surface (or there's no file).
 	/// </summary>
-	static PassModule ModuleOf( string path )
+	internal static PassModule ModuleOf( string path )
 	{
 		if ( string.IsNullOrEmpty( path ) || !System.IO.File.Exists( path ) ) return null;
 		var written = System.IO.File.GetLastWriteTimeUtc( path );

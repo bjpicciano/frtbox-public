@@ -7,7 +7,7 @@
 	-->
 
 	<ItemGroup>
-		<PackageReference Include="Facepunch.ActionGraphs" />
+		<ProjectReference Include="..\..\Frtbox.ActionGraphs\Frtbox.ActionGraphs.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

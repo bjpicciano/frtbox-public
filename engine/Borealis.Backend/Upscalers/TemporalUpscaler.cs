@@ -22,6 +22,7 @@ public enum TemporalUpscalerKind
 public sealed unsafe class TemporalUpscaler : IDisposable
 {
 	const string LibraryName = "borealis_upscalers";
+	static readonly bool UpscalerLibraryAllowed = false;
 
 	/// <summary>The images a frame's upscale reads and writes, as the library takes them.</summary>
 	[StructLayout( LayoutKind.Sequential )]
@@ -78,6 +79,10 @@ public sealed unsafe class TemporalUpscaler : IDisposable
 
 	static bool Load()
 	{
+		// f&rtbox: borealis_upscalers is Facepunch's closed native library (FidelityFX and NVIDIA NGX behind it) and is not
+		// loaded; no upscaler is available, so every view renders at its own size.
+		if ( !UpscalerLibraryAllowed ) return false;
+
 		lock ( loadLock )
 		{
 			if ( tried ) return library != 0;

@@ -98,7 +98,7 @@ internal partial class NetworkSystem
 		var hello = new ServerInfo
 		{
 			ServerName = Networking.ServerName,
-			ServerData = Networking.ServerData,
+			ServerData = Frtbox.LocalSessionGame.ServerDataFor( channel ),
 			MaxPlayers = Networking.MaxPlayers,
 			MapName = Networking.MapName,
 			EngineVersion = 234,

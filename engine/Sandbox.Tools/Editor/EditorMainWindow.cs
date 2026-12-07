@@ -155,7 +155,7 @@ public class EditorMainWindow : DockWindow, IUndoSystemProvider
 		Current = this;
 		Visible = false;
 		Enabled = false;
-		WindowTitle = "s&box editor";
+		WindowTitle = "f&rtbox editor";
 		DeleteOnClose = true;
 		FullScreenManager = new();
 
@@ -234,11 +234,11 @@ public class EditorMainWindow : DockWindow, IUndoSystemProvider
 			var help = MenuBar.AddMenu( "Help" );
 
 			help.AddOption( "Open Log Folder", "source", () => EditorUtility.OpenFolder( FileSystem.Root.GetFullPath( "/logs/" ) ) );
-			help.AddOption( "Developer Documentation", "article", () => EditorUtility.OpenFolder( "https://sbox.game/dev/" ) );
-			help.AddOption( "Report a Bug", "bug_report", () => EditorUtility.OpenFolder( "https://github.com/Facepunch/sbox-public/issues" ) );
+			help.AddOption( "Documentation (upstream s&&box)", "article", () => EditorUtility.OpenFolder( "https://sbox.game/dev/doc/" ) );
+			help.AddOption( "Report a Bug", "bug_report", () => EditorUtility.OpenFolder( "https://github.com/bjpicciano/frtbox-public/issues" ) );
 
 			help.AddSeparator();
-			help.AddOption( "About s&box editor", "info", () =>
+			help.AddOption( "About f&&rtbox editor", "info", () =>
 			{
 				var aboutWidget = new AboutWidget();
 				aboutWidget.SetModal( true, true );
@@ -588,7 +588,7 @@ public class EditorMainWindow : DockWindow, IUndoSystemProvider
 
 	public void UpdateEditorTitle( string title )
 	{
-		Title = $"{title} - s&box editor{(Global.IsApiConnected ? "" : " - offline")}";
+		Title = $"{title} - f&rtbox editor";
 	}
 
 	void BuildRecentScenes()

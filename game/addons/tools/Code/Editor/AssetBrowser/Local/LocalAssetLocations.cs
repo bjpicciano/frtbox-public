@@ -87,7 +87,7 @@ public class LocalAssetLocations : AssetLocations
 		//
 		// Base
 		//
-		BaseContentNode = new TreeNode.SmallHeader( "dns", "s&box" );
+		BaseContentNode = new TreeNode.SmallHeader( "dns", "f&rtbox" );
 
 		{
 			var d = new DirectoryInfo( FileSystem.Root.GetFullPath( "/addons/citizen/assets/" ) );

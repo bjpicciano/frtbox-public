@@ -26,49 +26,33 @@ public partial class ServiceApi : IDisposable
 	/// </summary>
 	public IAiApi Ai { get; }
 
-	HttpClient client;
-
-	public ServiceApi( string url = "https://public.facepunch.com/sbox" )
+	// f&rtbox: there is no Facepunch backend: every API is answered in-process, the url is ignored and nothing is sent
+	public ServiceApi( string url = null )
 	{
-		var refitSettings = new RefitSettings
-		{
-			UrlParameterFormatter = new ParameterFormatter(),
-		};
-
-#pragma warning disable CA2000 // Dispose objects before losing scope
-		// HttpClient will dispose the handlers
-		client = new HttpClient( new LoggingHandler( new HttpClientHandler() ) )
-		{
-			BaseAddress = new Uri( url )
-		};
-#pragma warning restore CA2000 // Dispose objects before losing scope
-
-		Package = RestService.For<IPackageApi>( client, refitSettings );
-		Version = RestService.For<IVersionApi>( client, refitSettings );
-		Stats = RestService.For<IStatsApi>( client, refitSettings );
-		Leaderboards = RestService.For<ILeaderboardApi>( client, refitSettings );
-		Achievements = RestService.For<IAchievementApi>( client, refitSettings );
-		Player = RestService.For<IPlayerApi>( client, refitSettings );
-		News = RestService.For<INewsApi>( client, refitSettings );
-		Jam = RestService.For<IJamApi>( client, refitSettings );
-		Notification = RestService.For<INotificationApi>( client, refitSettings );
-		Storage = RestService.For<IStorageApi>( client, refitSettings );
-		Utility = RestService.For<IUtilityApi>( client, refitSettings );
-		Code = RestService.For<ICodeApi>( client, refitSettings );
-		Forum = RestService.For<IForumApi>( client, refitSettings );
-		Platform = RestService.For<IPlatformApi>( client, refitSettings );
-		Workshop = RestService.For<IWorkshopApi>( client, refitSettings );
-		Ai = RestService.For<IAiApi>( client, refitSettings );
+		Package = Offline.OfflineApi.Create<IPackageApi>();
+		Version = Offline.OfflineApi.Create<IVersionApi>();
+		Stats = Offline.OfflineApi.Create<IStatsApi>();
+		Leaderboards = Offline.OfflineApi.Create<ILeaderboardApi>();
+		Achievements = Offline.OfflineApi.Create<IAchievementApi>();
+		Player = Offline.OfflineApi.Create<IPlayerApi>();
+		News = Offline.OfflineApi.Create<INewsApi>();
+		Jam = Offline.OfflineApi.Create<IJamApi>();
+		Notification = Offline.OfflineApi.Create<INotificationApi>();
+		Storage = Offline.OfflineApi.Create<IStorageApi>( Offline.OfflineMode.Unreachable );
+		Utility = Offline.OfflineApi.Create<IUtilityApi>();
+		Code = Offline.OfflineApi.Create<ICodeApi>();
+		Forum = Offline.OfflineApi.Create<IForumApi>();
+		Platform = Offline.OfflineApi.Create<IPlatformApi>();
+		Workshop = Offline.OfflineApi.Create<IWorkshopApi>();
+		Ai = Offline.OfflineApi.Create<IAiApi>( Offline.OfflineMode.Unreachable );
 	}
 
 	public void SetApiKey( string apiKey )
 	{
-		client.DefaultRequestHeaders.Add( "Authorization", $"Bearer {apiKey}" );
 	}
 
 	public void Dispose()
 	{
-		client?.Dispose();
 	}
 }
 

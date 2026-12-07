@@ -189,8 +189,94 @@ public sealed class SlangOutput
 	/// <summary>Entries in it.</summary>
 	public int Count => entries.Count;
 
-	/// <summary>The compiled file of the source at <paramref name="source"/>.</summary>
-	public static string PathOf( string source ) => source + Suffix;
+	/// <summary>
+	/// f&amp;rtbox: where the offline compiles of sources are kept (the build's shader stage fills it for the engine's shaders,
+	/// the editor for a project's, an export carries it): each named for its source's file name and a hash of its bytes, so
+	/// a copy of the game in another folder finds them. Null: beside the source only, as upstream.
+	/// </summary>
+	public static string Folder { get; set; }
+
+	/// <summary>
+	/// The compiled file of the source at <paramref name="source"/>. With <see cref="Folder"/> set (every game, editor and
+	/// build) a source's is in it, whatever is beside the source: s&amp;box compiles a project's shaders into files beside
+	/// them, in Valve's format or in this one, and those are s&amp;box's, never read here nor written over (the two engines
+	/// would compile over each other's on every switch). Only a compile with no source (a package's, shipped alone) is the
+	/// file itself. Without a folder (tools, tests) it is beside the source as upstream, unless a file of another format is
+	/// there, whose source compiles to <see cref="ForeignFolder"/>.
+	/// </summary>
+	public static string PathOf( string source )
+	{
+		if ( Folder is { } folder && File.Exists( source ) ) return Path.Combine( folder, $"{Path.GetFileName( source )}.{ContentHash( source )}.slangout" );
+		var beside = source + Suffix;
+		var exists = File.Exists( beside );
+		// One that can't be opened this moment (being replaced) is taken as ours: nothing reads or writes it unchecked (At, Write)
+		if ( exists && IsOurs( beside ) != false ) return beside;
+		if ( Folder is null && !exists ) return beside;
+		return Path.Combine( Folder ?? ForeignFolder, $"{Path.GetFileName( source )}.{ContentHash( source )}.slangout" );
+	}
+
+	/// <summary>Where compiles go of a source with a compiled file of another format beside it, while <see cref="Folder"/> isn't set (tools, tests).</summary>
+	static string ForeignFolder => Path.Combine( Path.GetTempPath(), "frtbox-shadercache" );
+
+	/// <summary>
+	/// f&amp;rtbox: the file in <see cref="Folder"/> naming the Slang (its build tag) and optimizer its records were compiled with,
+	/// written by the build's shader stage (<see cref="RecordCompiler"/>). Where Slang isn't installed (an export, which ships
+	/// without it) cache keys name the compiler from it, so the records it carries are found; where Slang is, they name that
+	/// Slang, and a record made by another compiles again.
+	/// </summary>
+	public const string CompilerFile = "compiler.txt";
+
+	/// <summary>Records the compiler in <paramref name="slangDirectory"/> in <see cref="Folder"/>'s <see cref="CompilerFile"/>, when it's installed and that says otherwise.</summary>
+	public static void RecordCompiler( string slangDirectory )
+	{
+		if ( Folder is null || CompileCache.InstalledCompiler( slangDirectory ) is not { } compiler ) return;
+		var file = Path.Combine( Folder, CompilerFile );
+		if ( RecordedCompiler( Folder ) == compiler ) return;
+		Directory.CreateDirectory( Folder );
+		File.WriteAllText( file, compiler + "\n" );
+	}
+
+	/// <summary>The compiler <paramref name="folder"/>'s records were compiled with (<see cref="CompilerFile"/>), or null.</summary>
+	internal static string RecordedCompiler( string folder )
+	{
+		if ( folder is null ) return null;
+		try
+		{
+			var text = File.ReadAllText( Path.Combine( folder, CompilerFile ) ).Trim();
+			return text.Length == 0 ? null : text;
+		}
+		catch ( Exception e ) when ( e is IOException or UnauthorizedAccessException )
+		{
+			return null;
+		}
+	}
+
+	static readonly Dictionary<string, (DateTime Time, long Length, string Hash)> contentHashes = new( StringComparer.OrdinalIgnoreCase );
+
+	// A source's place in Folder: its bytes' hash, read again only when the file changed; "none" for a source that isn't there
+	// (a converted core shader's offline compile is named for a core path that has no file)
+	static string ContentHash( string source )
+	{
+		var info = new FileInfo( source );
+		if ( !info.Exists ) return "none";
+		lock ( contentHashes )
+		{
+			if ( contentHashes.TryGetValue( info.FullName, out var known ) && known.Time == info.LastWriteTimeUtc && known.Length == info.Length ) return known.Hash;
+		}
+
+		string hash;
+		try
+		{
+			hash = Convert.ToHexString( System.Security.Cryptography.SHA256.HashData( File.ReadAllBytes( info.FullName ) ) )[..16].ToLowerInvariant();
+		}
+		catch ( Exception e ) when ( e is IOException or UnauthorizedAccessException )
+		{
+			return "none";
+		}
+
+		lock ( contentHashes ) contentHashes[info.FullName] = (info.LastWriteTimeUtc, info.Length, hash);
+		return hash;
+	}
 
 	/// <summary>A compiled file read (<see cref="At"/>): what it was read as, and when it was last asked for.</summary>
 	sealed class Held
@@ -254,7 +340,11 @@ public sealed class SlangOutput
 		byte[] bytes = null;
 		for ( int attempt = 1; bytes is null; attempt++ )
 		{
-			try
+			// A file of another format (s&box's compiled shader) is read no further than its first four bytes
+			var ours = IsOurs( path );
+			if ( ours != true && !File.Exists( path ) ) return null;
+			if ( ours == false ) return new SlangOutput( [] );
+			if ( ours == true ) try
 			{
 				info.Refresh();
 				var time = info.LastWriteTimeUtc;
@@ -282,6 +372,24 @@ public sealed class SlangOutput
 		}
 
 		return output;
+	}
+
+	/// <summary>
+	/// Whether the file at <paramref name="path"/> is a Slang compile by its first four bytes (<see cref="ShaderFormat.IsSlangCompiled"/>);
+	/// null when there's none or it can't be opened now (another process writing or holding it).
+	/// </summary>
+	static bool? IsOurs( string path )
+	{
+		try
+		{
+			using var stream = new FileStream( path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete );
+			Span<byte> start = stackalloc byte[4];
+			return stream.ReadAtLeast( start, 4, throwOnEndOfStream: false ) == 4 && ShaderFormat.IsSlangCompiled( start );
+		}
+		catch ( Exception e ) when ( e is IOException or UnauthorizedAccessException )
+		{
+			return null;
+		}
 	}
 
 	/// <summary>Let go of the files asked for least recently until what's held is within <see cref="Budget"/>, keeping <paramref name="keep"/>. Under <see cref="loaded"/>'s lock.</summary>
@@ -381,6 +489,9 @@ public sealed class SlangOutput
 		}
 
 		var read = dependencies.Distinct().OrderBy( d => d.Name, StringComparer.Ordinal ).ToList();
+		// Never over a compiled file of another format (s&box's beside a project's source): PathOf names somewhere else for those
+		if ( IsOurs( path ) == false ) throw new IOException( $"{path} is a compiled file of another format: not written over" );
+		Directory.CreateDirectory( Path.GetDirectoryName( Path.GetFullPath( path ) ) );
 		var temporary = TemporaryFor( path );
 		try
 		{

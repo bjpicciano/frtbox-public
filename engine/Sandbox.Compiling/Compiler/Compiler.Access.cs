@@ -21,7 +21,7 @@ partial class Compiler
 		var cache = new AccessCheckCache();
 
 		// Largest first, so one big file isn't left running alone at the end
-		var ordered = syntaxTrees.OrderByDescending( x => x.Length ).ToArray();
+		var ordered = AccessTreesToWalk( compiler, output, diagnostics ).OrderByDescending( x => x.Length ).ToArray(); // f&rtbox: only trees the last successful compile didn't check, when that holds (Frtbox/Compiler.AccessReuse.cs)
 
 		// Handed out one at a time rather than in fixed ranges per thread
 		System.Threading.Tasks.Parallel.ForEach( Partitioner.Create( ordered, loadBalance: true ), tree =>
@@ -32,6 +32,7 @@ partial class Compiler
 			foreach ( var diagnostic in walker.Diagnostics )
 				diagnostics.Add( diagnostic );
 		} );
+		AccessCheckDone( compiler, output, diagnostics ); // f&rtbox: what was found, for the next compile to reuse
 
 		output.Diagnostics.AddRange( diagnostics
 			.OrderBy( x => x.Location.SourceTree?.FilePath, StringComparer.OrdinalIgnoreCase )

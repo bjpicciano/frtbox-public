@@ -1,0 +1,38 @@
+// Which backend serves each binding set, keyed by the def's ident. Read by InteropGen (Tools/InteropGen/Backend).
+// A def that isn't listed loads its native library (nativedll), as upstream does.
+//   backend   "managed": a managed assembly fills the function tables; no native library is loaded.
+//   assembly  the backend assembly, loaded by name at startup (never referenced by the engine at compile time).
+//   output    where the backend contract is generated, relative to this file. Not committed.
+//   namespace the contract's C# namespace (default Frtbox.Backend.Bindings); sets sharing an assembly need their own.
+// tools (the Qt widget layer) stays native: our Qt glue, engine/Native/qtglue, is its toolframework2.
+{
+	"engine": {
+		"backend": "managed",
+		"assembly": "Frtbox.Backend",
+		"output": "Frtbox.Backend/Interop.Engine.Backend.cs"
+	},
+	"assetsystem": {
+		"backend": "managed",
+		"assembly": "Frtbox.Backend.Tools",
+		"output": "Frtbox.Backend.Tools/Interop.AssetSystem.Backend.cs",
+		"namespace": "Frtbox.Backend.Tools.Bindings.AssetSystem"
+	},
+	"hammer": {
+		"backend": "managed",
+		"assembly": "Frtbox.Backend.Tools",
+		"output": "Frtbox.Backend.Tools/Interop.Hammer.Backend.cs",
+		"namespace": "Frtbox.Backend.Tools.Bindings.Hammer"
+	},
+	"modeldoc": {
+		"backend": "managed",
+		"assembly": "Frtbox.Backend.Tools",
+		"output": "Frtbox.Backend.Tools/Interop.ModelDoc.Backend.cs",
+		"namespace": "Frtbox.Backend.Tools.Bindings.ModelDoc"
+	},
+	"animgraph": {
+		"backend": "managed",
+		"assembly": "Frtbox.Backend.Tools",
+		"output": "Frtbox.Backend.Tools/Interop.Animgraph.Backend.cs",
+		"namespace": "Frtbox.Backend.Tools.Bindings.Animgraph"
+	}
+}

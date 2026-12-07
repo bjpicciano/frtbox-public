@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Self-contained rather than under engine/Tests: that folder's props pull in shared engine helpers this tool must not depend on. Versions match engine/Tests/Directory.Packages.props. -->
+	<PropertyGroup>
+		<AssemblyName>Frtbox.Audit.Tests</AssemblyName>
+		<RootNamespace>Frtbox.Audit.Tests</RootNamespace>
+		<IsTestProject>true</IsTestProject>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+		<PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+		<PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../FrtboxAudit.csproj" />
+		<!-- A real build of our ActionGraphs stand-in, copied next to the tests, for the build.deny exception test. -->
+		<ProjectReference Include="../../../Frtbox.ActionGraphs/Frtbox.ActionGraphs.csproj" />
+		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+	</ItemGroup>
+
+</Project>

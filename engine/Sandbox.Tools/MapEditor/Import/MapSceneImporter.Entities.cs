@@ -108,7 +108,7 @@ static partial class MapSceneImporter
 			case "light_ortho":
 				// Hammer's bake volumes are editor guides. Ortho lights were removed from the map renderer.
 				warnings.Add( data.TypeName == "light_ortho"
-					? $"Ortho light '{target.Name}' has no renderer in s&box."
+					? $"Ortho light '{target.Name}' has no renderer in f&rtbox."
 					: $"Skipped Hammer bake settings on '{target.Name}'." );
 				break;
 			case "func_shatterglass":

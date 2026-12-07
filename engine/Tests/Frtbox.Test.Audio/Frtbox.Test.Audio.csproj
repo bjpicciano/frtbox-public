@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<RootNamespace>Frtbox.Audio.Tests</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="..\Shared\Allocations.cs" />
+		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<ProjectReference Include="..\..\Frtbox.Audio\Frtbox.Audio.csproj" />
+		<None Include="Fixtures\*.mp3;Fixtures\*.ogg;Fixtures\*.opus;Fixtures\*.flac" CopyToOutputDirectory="PreserveNewest" LinkBase="Fixtures" />
+	</ItemGroup>
+</Project>

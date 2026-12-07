@@ -168,6 +168,7 @@ internal sealed partial class BorealisVulkanRenderBackend
 	void StageTextureUpdate( Texture texture, ReadOnlySpan<byte> data, int x, int y, int z, int width, int height, int depth )
 	{
 		// With what it was made from, which the engine forgets once this returns (Texture.UpdateInternal): UpdateKept
+		KeepMadeFrom( texture );
 		staged.Add( new StagedWrite { Texture = texture, InitialPixels = texture.InitialPixels, InitialColor = texture.InitialColor, Size = data.Length, At = Stage( data ), X = x, Y = y, Z = z, Width = width, Height = height, Depth = depth } );
 		TextureUpdatesStaged++;
 	}

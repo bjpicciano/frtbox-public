@@ -1148,7 +1148,7 @@ public class SettingsCatalog
 			Invoke = () =>
 			{
 				Sandbox.Game.Overlay.CloseAll();
-				Sandbox.Game.Overlay.RunLocalBenchmarks( ["facepunch.benchmark"] );
+				Sandbox.Game.Overlay.RunLocalBenchmarks( [] ); // f&rtbox: the benchmark is a package of the platform's, which nothing here can fetch; the row is not shown
 			}
 		} );
 	}

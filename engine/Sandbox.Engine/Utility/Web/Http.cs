@@ -13,8 +13,7 @@ namespace Sandbox;
 /// </summary>
 public static partial class Http
 {
-	internal const string UserAgent = "facepunch-sbox"; // todo: add version?
-	internal const string Referrer = "https://sbox.facepunch.com/"; // todo: link to current gamemode?
+	internal const string UserAgent = "frtbox"; // todo: add version?
 
 	private static readonly HttpClient Client;
 
@@ -137,8 +136,6 @@ public static partial class Http
 		"steampowered.com",
 		"steamcommunity.com",
 		"steamcdn-a.akamaihd.net",
-		"sbox.game",
-		"facepunch.com",
 	];
 
 	private static bool IsTrustedProxiedHost( Uri uri )
@@ -251,7 +248,6 @@ internal sealed class SboxHttpHandler : DelegatingHandler
 		request.Headers.TryAddWithoutValidation( "User-Agent", Http.UserAgent );
 
 		request.Headers.Remove( "Referer" );
-		request.Headers.TryAddWithoutValidation( "Referer", Http.Referrer );
 	}
 
 	private static bool IsRedirectStatus( HttpStatusCode status ) => status is

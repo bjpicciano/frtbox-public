@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Standalone on purpose: no reference to the engine projects, so the audit builds and runs while the main solution does not. -->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<AssemblyName>Frtbox.Audit</AssemblyName>
+		<RootNamespace>Frtbox.Audit</RootNamespace>
+		<InvariantGlobalization>true</InvariantGlobalization>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Remove="Tests/**" />
+		<None Remove="Tests/**" />
+		<InternalsVisibleTo Include="Frtbox.Audit.Tests" />
+	</ItemGroup>
+
+</Project>

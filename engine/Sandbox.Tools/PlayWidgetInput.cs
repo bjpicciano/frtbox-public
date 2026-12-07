@@ -19,6 +19,7 @@ internal sealed partial class PlayWidgetInput : IHostInputSurface
 		/// <summary>This platform's, or null where SDL wraps the play widget's window and takes its input itself (Windows).</summary>
 		internal static Platform Create()
 		{
+			if ( Automation.Applies ) return new Automation();
 			if ( OperatingSystem.IsLinux() ) return new Linux();
 			if ( OperatingSystem.IsMacOS() ) return new MacOS();
 			return null;

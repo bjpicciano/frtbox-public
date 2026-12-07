@@ -44,6 +44,8 @@ internal static class ConsoleConfig
 	internal static void Save()
 	{
 		if ( !initialized || Application.IsUnitTest ) return;
+		// f&rtbox: a run that leaves no user state saves none, or a test's frame cap would be the next person's
+		if ( !Frtbox.UserState.Allows( "saving key bindings and console variables", x => Log.Info( x ) ) ) return;
 		KeyBindings.Save();
 		_variables?.Save( ConVarSystem.ArchivedNativeVariables );
 	}

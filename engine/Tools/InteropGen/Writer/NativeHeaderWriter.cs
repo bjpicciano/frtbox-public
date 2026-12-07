@@ -23,15 +23,7 @@ internal class NativeHeaderWriter : BaseWriter
 		WriteLine( $"#pragma once" );
 		WriteLine( "" );
 
-		foreach ( string inc in definitions.Includes.Distinct() )
-		{
-			if ( Skip.ShouldSkipInclude( inc ) )
-			{
-				continue;
-			}
-
-			WriteLine( $"#include \"{inc}\"" );
-		}
+		WriteIncludes();
 
 
 		{
@@ -78,6 +70,21 @@ internal class NativeHeaderWriter : BaseWriter
 		WriteLine( "#endif" );
 	}
 
+	protected virtual void WriteIncludes()
+	{
+		foreach ( string inc in definitions.Includes.Distinct() )
+		{
+			if ( Skip.ShouldSkipInclude( inc ) )
+			{
+				continue;
+			}
+
+			WriteLine( $"#include \"{inc}\"" );
+		}
+	}
+
+	protected virtual bool IsOpaqueImport( Class c ) => false;
+
 	private void Imports()
 	{
 		WriteLine( "//" );
@@ -89,7 +96,7 @@ internal class NativeHeaderWriter : BaseWriter
 
 		foreach ( Class c in definitions.ManagedClasses.OrderBy( x => x.NativeOrder() ) )
 		{
-			if ( Skip.ShouldSkip( c ) )
+			if ( Skip.ShouldSkip( c ) || IsOpaqueImport( c ) )
 			{
 				continue;
 			}

@@ -1,0 +1,277 @@
+<Project>
+	<!--
+		Every test project's output folder gets its own copy of everything the engine references (about 0.5 GB each, 4 GB per
+		checkout). Hard links to the one file in the NuGet cache or the referenced project's output cost no disk. Only reference
+		copies are linked: content files stay real copies, so nothing that writes into an output folder can reach a source file.
+	-->
+	<PropertyGroup>
+		<CreateHardLinksForCopyLocalIfPossible Condition="'$(CreateHardLinksForCopyLocalIfPossible)' == ''">true</CreateHardLinksForCopyLocalIfPossible>
+		<CreateHardLinksForAdditionalFilesIfPossible Condition="'$(CreateHardLinksForAdditionalFilesIfPossible)' == ''">true</CreateHardLinksForAdditionalFilesIfPossible>
+	</PropertyGroup>
+
+	<!--
+		The engine's assemblies ship in every exported game, so they don't name the checkout they were built in or the user
+		who built it: the PDB path in each image, the source paths in its PDB and [CallerFilePath] values become /_/.
+		Test projects keep real paths, for their failures' stack traces.
+	-->
+	<PropertyGroup Condition="'$(PathMap)' == '' and !$(MSBuildProjectDirectory.Replace('\', '/').ToLowerInvariant().Contains('/engine/tests/'))">
+		<PathMap>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))=/_/</PathMap>
+	</PropertyGroup>
+
+	<!--
+		The SDK asks git for the checkout's commit and origin and writes them into every assembly: the informational version
+		("1.0.1+<sha>") and the SourceLink map in each PDB, whose id the image records. Nothing reads either, the origin is
+		private, and each commit changed every assembly's bytes, so the build after any commit compiled every project again
+		and the ReadyToRun stage made every image again. Without them an unchanged project builds to the same bytes.
+	-->
+	<PropertyGroup>
+		<EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+		<EnableSourceLink>false</EnableSourceLink>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+	</PropertyGroup>
+
+	<!-- Sentry's build targets stamp every assembly that references it with its project folder (AssemblyMetadata "Sentry.ProjectDirectory", for Sentry's source context, which nothing here sends); there is no switch for it -->
+	<Target Name="FrtboxDropSentryProjectDirectory" AfterTargets="WriteSentryAttributes" BeforeTargets="CoreCompile" Condition="'$(SentryAttributesFile)' != ''">
+		<ItemGroup>
+			<Compile Remove="$(IntermediateOutputPath)$(SentryAttributesFile)" />
+		</ItemGroup>
+	</Target>
+
+	<!-- Upstream's .ico files are Facepunch branding and not in the repository. The launchers use ours (engine/Launcher/Shared/Icons); a tool whose icon is missing builds without one. -->
+	<PropertyGroup Condition="'$(ApplicationIcon)' != '' and !Exists('$([System.IO.Path]::Combine($(MSBuildProjectDirectory), $(ApplicationIcon)))')">
+		<ApplicationIcon></ApplicationIcon>
+	</PropertyGroup>
+
+	<!--
+		System.Speech's lib/ assembly is a stub that throws PlatformNotSupportedException. Without a RuntimeIdentifier the working
+		Windows one only lands in runtimes/win/lib/, and the launchers load assemblies flat from game/bin/managed (deps.json is not
+		used), so a Windows build copies the Windows one flat in place of the stub. Other platforms keep the stub.
+	-->
+	<Target Name="UseWindowsSystemSpeech" AfterTargets="ResolvePackageAssets" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+		<ItemGroup>
+			<_WindowsSystemSpeech Include="@(RuntimeTargetsCopyLocalItems)" Condition="'%(RuntimeTargetsCopyLocalItems.NuGetPackageId)' == 'System.Speech' and '%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)' == 'win' and '%(RuntimeTargetsCopyLocalItems.AssetType)' == 'runtime'" />
+		</ItemGroup>
+		<ItemGroup Condition="'@(_WindowsSystemSpeech)' != ''">
+			<RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'System.Speech'" />
+			<RuntimeCopyLocalItems Include="@(_WindowsSystemSpeech)" DestinationSubDirectory="" />
+		</ItemGroup>
+	</Target>
+	<!-- Frtbox.QtGlue.ToolsTest drives the real editor widgets and needs these assemblies' internals, as the Sandbox.Test.* projects do. -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.Engine' or '$(MSBuildProjectName)' == 'Sandbox.Tools'">
+		<InternalsVisibleTo Include="Frtbox.QtGlue.ToolsTest" />
+	</ItemGroup>
+
+	<!--
+		Borealis.Source2's project file is upstream's. The dictionary it embeds is Valve's and is not in the repository, and the
+		documentation of what is left still names the removed readers (RemovedUpstreamPaths) in its cross-references. Our
+		importer's models set how a buffer is made again (MeshVertexBuffer.Again), which is internal.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Borealis.Source2'">
+		<EmbeddedResource Remove="Compression\VfxDictionary.zdict" />
+		<InternalsVisibleTo Include="Frtbox.Backend.Resources" />
+	</ItemGroup>
+	<PropertyGroup Condition="'$(MSBuildProjectName)' == 'Borealis.Source2'">
+		<NoWarn>$(NoWarn);CS1574</NoWarn>
+	</PropertyGroup>
+
+	<!-- Borealis.Vulkan.Test's project file is upstream's. Its tests read content from source as the engine does (ContentFiles.DefaultSource, Frtbox.Backend.Resources), and the three shaders deleted with Valve's copyright and not re-authored (ReplacedUpstreamPaths) are copied only where they exist: their tests are inconclusive without them. -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Borealis.Vulkan.Test'">
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Frtbox.Backend.Resources/Frtbox.Backend.Resources.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Frtbox.Import/Frtbox.Import.csproj" />
+		<None Remove="Data\static_overlay.shader" Condition="!Exists('$(MSBuildProjectDirectory)\Data\static_overlay.shader')" />
+		<None Remove="Data\generic.shader" Condition="!Exists('$(MSBuildProjectDirectory)\Data\generic.shader')" />
+		<None Remove="Data\simple.shader" Condition="!Exists('$(MSBuildProjectDirectory)\Data\simple.shader')" />
+	</ItemGroup>
+
+	<!-- The sample's and the lab's sources it compiles in, and its tests of the sample scene, SPIR-V shaders and the lab's rock surfaces: BorealisVulkanSample and BorealisLab are removed upstream paths, which read compiled packages and maps -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Borealis.Vulkan.Test'">
+		<Compile Remove="..\..\Launcher\BorealisVulkanSample\SampleScene.cs" />
+		<Compile Remove="..\..\Launcher\BorealisVulkanSample\BorealisScene.cs" />
+		<Compile Remove="..\..\Launcher\BorealisLab\Maps\PassTotals.cs" />
+		<Compile Remove="AllocationTests.cs" />
+		<Compile Remove="BackendTests.cs" />
+		<Compile Remove="BindlessDefaultsTests.cs" />
+		<Compile Remove="CrashReportTests.cs" />
+		<Compile Remove="DeviceTests.cs" />
+		<Compile Remove="GpuDrivenTests.cs" />
+		<Compile Remove="IndirectDrawTests.cs" />
+		<Compile Remove="MaterialObjectTests.cs" />
+		<Compile Remove="OwnershipTests.cs" />
+		<Compile Remove="PassTotalsTests.cs" />
+		<Compile Remove="PipelineLibraryTests.cs" />
+		<Compile Remove="SurfaceTests.cs" />
+		<Compile Remove="TextureStreamingTests.cs" />
+	</ItemGroup>
+
+	<!-- Its tests of Borealis.Source2's readers (VPKs, entity lumps, its texture reader), which are removed upstream paths: nothing here reads those formats -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Borealis.Vulkan.Test'">
+		<Compile Remove="EntityLumpTests.cs" />
+		<Compile Remove="PngTextureTests.cs" />
+		<Compile Remove="VpkFileTests.cs" />
+	</ItemGroup>
+
+	<!-- Its tests that read compiled content through the readers Borealis.Source2 had: f&rtbox loads content from its source only and never reads a _c file -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Borealis.Vulkan.Test'">
+		<Compile Remove="BakedLightShadowShaderTests.cs" />
+		<Compile Remove="BindingNamesIncludeTests.cs" />
+		<Compile Remove="ContentFilesTests.cs" />
+		<Compile Remove="ContentLifetimeTests.cs" />
+		<Compile Remove="DepthPassTests.cs" />
+		<Compile Remove="EmbeddedSourceTests.cs" />
+		<Compile Remove="GeneratedLevelTests.cs" />
+		<Compile Remove="LightModulatorShaderTests.cs" />
+		<Compile Remove="LightParityTests.cs" />
+		<Compile Remove="MaterialReloadTests.cs" />
+		<Compile Remove="MaterialServiceTests.cs" />
+		<Compile Remove="MaterialSetInCodeTests.cs" />
+		<Compile Remove="MaterialShaderSetInCodeTests.cs" />
+		<Compile Remove="MeshletTests.cs" />
+		<Compile Remove="ObjectAttributeTests.cs" />
+		<Compile Remove="PassCombinationsTests.cs" />
+		<Compile Remove="RecordTests.cs" />
+		<Compile Remove="ShaderAttributesTests.cs" />
+		<Compile Remove="ShaderFileTests.cs" />
+		<Compile Remove="ShaderScanTests.cs" />
+		<Compile Remove="SkinningTests.cs" />
+		<Compile Remove="StandaloneModuleTests.cs" />
+		<Compile Remove="TextureCopySizeTests.cs" />
+		<Compile Remove="UploadBudgetTests.cs" />
+		<Compile Remove="ZstdTests.cs" />
+	</ItemGroup>
+
+	<!-- Its tests built on GpuDrivenTests' scenes, which draw the lab's rock surfaces (above) -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Borealis.Vulkan.Test'">
+		<Compile Remove="HiZBuildTests.cs" />
+		<Compile Remove="HiZExemptionTests.cs" />
+		<Compile Remove="IdsNormalsTests.cs" />
+		<Compile Remove="IdsViewTests.cs" />
+		<Compile Remove="MovedMeshTests.cs" />
+		<Compile Remove="SkippedCullTests.cs" />
+	</ItemGroup>
+
+	<!-- Sandbox.Compiling's project file is upstream's. EmbeddedRefs\ is not in the repository; without it, the targeting pack's reference assemblies are embedded. -->
+	<Target Name="EmbedTargetingPackReferences" AfterTargets="ResolveTargetingPackAssets" Condition="'$(MSBuildProjectName)' == 'Sandbox.Compiling'">
+		<ItemGroup>
+			<_EmbeddedRefFile Include="EmbeddedRefs\*.dll" />
+		</ItemGroup>
+		<ItemGroup Condition="'@(_EmbeddedRefFile)' == ''">
+			<EmbeddedResource Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+		</ItemGroup>
+	</Target>
+
+	<!-- Sandbox.Services' APIs are answered in-process (Offline.OfflineApi), by what this generator makes from their interfaces -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.Services'">
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Frtbox.Services.Generator/Frtbox.Services.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+	</ItemGroup>
+
+	<!--
+		The managed backend (engine/Frtbox.Backend/README.md). A backend module is one line in FrtboxBackendModule: its
+		project is engine/<Name>/<Name>.csproj. Each one sees the internals of the wrappers it implements (Sandbox.Engine),
+		of the structs they use (Sandbox.System), of the backend runtime and of the other modules (one builds on another
+		by referencing it), and Sandbox.AppSystem references it, so it builds with the solution and every host that
+		boots the engine ships it. FrtboxBackendTest projects test modules and see the same internals.
+	-->
+	<ItemGroup>
+		<FrtboxBackendModule Include="Frtbox.Backend" />
+		<FrtboxBackendModule Include="Frtbox.Backend.Tools" />
+		<FrtboxBackendModule Include="Frtbox.Backend.Steam" />
+		<FrtboxBackendModule Include="Frtbox.Backend.Resources" />
+		<FrtboxBackendModule Include="Frtbox.Backend.Sdl" />
+		<FrtboxBackendModule Include="Frtbox.Backend.Borealis" />
+		<FrtboxBackendModule Include="Frtbox.Backend.Physics" />
+		<FrtboxBackendModule Include="Frtbox.Backend.Animation" />
+		<FrtboxBackendTest Include="Frtbox.Test.Resources" />
+		<FrtboxBackendTest Include="Frtbox.Test.Steam" />
+		<FrtboxBackendTest Include="Frtbox.Test.Animation" />
+		<FrtboxBackendTest Include="Frtbox.Test.Physics" />
+		<FrtboxBackendTest Include="Borealis.Vulkan.Test" />
+	</ItemGroup>
+
+	<!-- The tools backend fills the tool sets' wrappers, which live in Sandbox.Tools, and calls the editor's managed callbacks. -->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.Tools'">
+		<InternalsVisibleTo Include="Frtbox.Backend.Tools" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.System' or '$(MSBuildProjectName)' == 'Sandbox.Engine' or '$(MSBuildProjectName)' == 'Frtbox.Backend' or $(MSBuildProjectName.StartsWith('Frtbox.Backend.'))">
+		<InternalsVisibleTo Include="@(FrtboxBackendModule);@(FrtboxBackendTest)" Exclude="$(MSBuildProjectName)" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.AppSystem'">
+		<ProjectReference Include="@(FrtboxBackendModule->'$(MSBuildThisFileDirectory)%(Identity)/%(Identity).csproj')" />
+	</ItemGroup>
+
+	<!--
+		The host mode each executable and test project runs the backend in (Frtbox.Backend.HostMode), recorded in its
+		runtimeconfig.json so a shipped host carries it. Modules declare the modes they serve; unlisted hosts are clients.
+	-->
+	<PropertyGroup>
+		<FrtboxBackendMode Condition="'$(IsTestProject)' == 'true'">Test</FrtboxBackendMode>
+		<FrtboxBackendMode Condition="'$(MSBuildProjectName)' == 'Sbox-Server' or '$(MSBuildProjectName)' == 'Sbox-Standalone-Server'">Server</FrtboxBackendMode>
+		<FrtboxBackendMode Condition="'$(MSBuildProjectName)' == 'Sbox-Dev' or '$(MSBuildProjectName)' == 'EditorLauncher'">Editor</FrtboxBackendMode>
+		<FrtboxBackendMode Condition="'$(MSBuildProjectName)' == 'ContentWorker' or '$(MSBuildProjectName)' == 'ShaderCompiler' or '$(MSBuildProjectName)' == 'MenuBuild' or '$(MSBuildProjectName)' == 'PackageBuild'">Tool</FrtboxBackendMode>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(FrtboxBackendMode)' != ''">
+		<RuntimeHostConfigurationOption Include="Frtbox.Backend.Mode" Value="$(FrtboxBackendMode)" />
+	</ItemGroup>
+
+	<!--
+		SkiaSharp's own package carries its native library for Windows and macOS only; Linux's comes from these, at the versions
+		SkiaSharp and SkiaSharp.HarfBuzz pin (Sandbox.Engine.csproj). NoDependencies: built without fontconfig, which a
+		headless server may not have; the engine brings its own fonts. Every host boots FontManager, the dedicated server too.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.Engine'">
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.157.0" />
+		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.200" />
+	</ItemGroup>
+
+	<!--
+		The launchers load native libraries from game/bin/win64 (game/bin/linuxsteamrt64 on Linux; NetCore.NativeDllPath) and
+		have no deps.json to find NuGet's runtimes/<rid>/native copies, so without this the first SkiaSharp call loads another
+		architecture's and fails. Facepunch's artifacts used to put them there. Test hosts don't need it: they resolve through
+		deps.json. SboxBuild linux-server stages the Linux ones from a Windows build.
+	-->
+	<Target Name="StageNativeLibrariesForLaunchers" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'Sandbox.Engine' and ($([MSBuild]::IsOSPlatform('Windows')) or $([MSBuild]::IsOSPlatform('Linux')))">
+		<PropertyGroup>
+			<_LauncherNativeRid>linux-x64</_LauncherNativeRid>
+			<_LauncherNativeFolder>linuxsteamrt64</_LauncherNativeFolder>
+			<_LauncherNativeRid Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</_LauncherNativeRid>
+			<_LauncherNativeFolder Condition="$([MSBuild]::IsOSPlatform('Windows'))">win64</_LauncherNativeFolder>
+		</PropertyGroup>
+		<ItemGroup>
+			<_LauncherNative Include="$(OutDir)runtimes/$(_LauncherNativeRid)/native/*" Exclude="$(OutDir)runtimes/$(_LauncherNativeRid)/native/*.pdb" />
+		</ItemGroup>
+		<Copy SourceFiles="@(_LauncherNative)" DestinationFolder="$(OutDir)../$(_LauncherNativeFolder)" SkipUnchangedFiles="true" />
+	</Target>
+
+	<!--
+		What upstream's test projects need here, kept out of their project files so those stay upstream's text.
+		Sandbox.Test.Unit: the menu addon is a removed upstream path, so its source the project compiles in is taken out; SboxBuild's and the launchers' self-contained sources compile in to be tested, and the forwarders are built for ForwarderTests, which runs them from engine/bin/forwarder (nothing here references their assemblies).
+		Sandbox.Test.Integration: upstream's tone.ogg and tone.mp3 were never in its repository, so the audio library's own test tones stand in; simple.shader was deleted with Valve's copyright and not re-authored (ReplacedUpstreamPaths), and its test row is inconclusive without it.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.Test.Unit'">
+		<Compile Remove="..\..\..\game\addons\menu\Code\MenuUI\Front\FriendPartyGrouping.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)Tools\SboxBuild\RemovedUpstreamPaths.cs" Link="Tools\RemovedUpstreamPaths.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)Tools\SboxBuild\Frtbox\ExpectedFailures.cs" Link="Tools\ExpectedFailures.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)Launcher\Shared\EngineVariable.cs" Link="Launcher\EngineVariable.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)Launcher\Forwarder\CommandLine.cs" Link="Launcher\ForwarderCommandLine.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)Launcher\SboxCli\ForwardedProcess.cs" Link="Launcher\ForwardedProcess.cs" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Frtbox.Services.Generator\Frtbox.Services.Generator.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Launcher\Forwarder\Frtbox.Forwarder.csproj" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Launcher\Forwarder\Frtbox.Forwarder.Console.csproj" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Tests\Fixtures\Frtbox.Forwarder.Echo\Frtbox.Forwarder.Echo.csproj" ReferenceOutputAssembly="false" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.Test.Integration'">
+		<None Remove="..\Borealis.Vulkan.Test\Data\simple.shader" Condition="!Exists('$(MSBuildProjectDirectory)\..\Borealis.Vulkan.Test\Data\simple.shader')" />
+		<None Include="$(MSBuildThisFileDirectory)Tests\Frtbox.Test.Audio\Fixtures\tone_stereo_44100.ogg" Link="Resources\Audio\tone.ogg" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="$(MSBuildThisFileDirectory)Tests\Frtbox.Test.Audio\Fixtures\tone_mono_44100.mp3" Link="Resources\Audio\tone.mp3" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<!-- The launchers that take upstream's shared items (Launcher/Shared/LaunchShared.projitems): a load keeps most of what it makes, which collections copy on one thread unless the server collector does it on several; not pinned to cores, which the engine's own workers share -->
+	<ItemGroup Condition="'$(SharedGUID)' == 'bac05cd7-f837-40d3-b917-a6eb28f321ee'">
+		<RuntimeHostConfigurationOption Include="System.GC.Server" Value="true" />
+		<RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4" />
+		<RuntimeHostConfigurationOption Include="System.GC.NoAffinitize" Value="true" />
+	</ItemGroup>
+</Project>

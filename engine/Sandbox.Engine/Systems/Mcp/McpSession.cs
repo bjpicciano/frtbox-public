@@ -21,7 +21,7 @@ internal sealed class McpSession
 		{
 			if ( exchangeDirectory is null )
 			{
-				exchangeDirectory = Path.Combine( Path.GetTempPath(), "sbox-cli", Guid.NewGuid().ToString( "N" ) );
+				exchangeDirectory = Path.Combine( Path.GetTempPath(), "frtbox-cli", Guid.NewGuid().ToString( "N" ) );
 				Directory.CreateDirectory( exchangeDirectory );
 			}
 

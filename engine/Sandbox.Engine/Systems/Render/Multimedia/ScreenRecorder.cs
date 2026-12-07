@@ -39,6 +39,7 @@ internal static class ScreenRecorder
 	[ConCmd( "video" )]
 	public static bool StartRecording()
 	{
+		if ( !_isRecording && Frtbox.NoVideoRecorder.Refused() ) return false; // f&rtbox: no video encoder (README), so nothing starts
 		if ( _isRecording )
 		{
 			StopRecording();

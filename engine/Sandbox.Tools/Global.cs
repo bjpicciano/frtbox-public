@@ -27,12 +27,12 @@ public static class Global
 	/// <summary>
 	/// Front facing identity for the backend
 	/// </summary>
-	public static string BackendTitle => "sbox.game";
+	public static string BackendTitle => "the package backend";
 
 	/// <summary>
 	/// Url for the backend
 	/// </summary>
-	public static string BackendUrl => "https://sbox.game";
+	public static string BackendUrl => null;
 
 	/// <summary>
 	/// Are we connected to the API? (If not, offline mode. Requires Steam Servers to be online to connect..)

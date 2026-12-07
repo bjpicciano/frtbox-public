@@ -14,7 +14,7 @@ internal class Program
 {
 	static int Main( string[] args )
 	{
-		var rootCommand = new RootCommand( "sboxbuild - Build and deployment tool for s&box\n\nRun this from your sbox project root." );
+		var rootCommand = new RootCommand( "sboxbuild - Build and test tool for f&rtbox\n\nRun this from the repo root." );
 
 		// Compound commands (handle multiple related steps with flags)
 		AddBuildCommand( rootCommand );
@@ -23,34 +23,19 @@ internal class Program
 
 		// Individual step commands
 		AddBuildContentCommand( rootCommand );
-		AddTestCommand( rootCommand );
+		Frtbox.FrtboxCommands.AddTestCommand( rootCommand );
 		AddBuildShadersCommand( rootCommand );
 		AddCheckShaderIncludesCommand( rootCommand );
 		AddValveLinesCommand( rootCommand );
-		AddShaderCorpusCommand( rootCommand );
 		AddShaderStatsCommand( rootCommand );
-		AddBorealisRenderTestsCommand( rootCommand );
 		AddGenerateSolutionsCommand( rootCommand );
-		AddSyncPublicRepoCommand( rootCommand );
 		AddWriteVersionCommand( rootCommand );
 		AddNvPatchCommand( rootCommand );
-		AddSignBinariesCommand( rootCommand );
 		AddBuildAddonsCommand( rootCommand );
 		AddBuildMountCommand( rootCommand );
-		AddUploadSymbolsCommand( rootCommand );
-		AddUploadDocsCommand( rootCommand );
-		AddSentryReleaseCommand( rootCommand );
-		AddUploadSteamCommand( rootCommand );
-		AddDiscordPostCommand( rootCommand );
-		AddDownloadPublicArtifactsCommand( rootCommand );
-		AddInstallGitHooksCommand( rootCommand );
-		AddDownloadThirdPartyCommand( rootCommand );
-		AddUploadBuildArtifactsCommand( rootCommand );
-		AddPullRequestNativeCommand( rootCommand );
-		AddPublishBuildCommand( rootCommand );
 		AddSummaryCommand( rootCommand );
-		AddNotifySlackCommand( rootCommand );
-		AddReportBuildCommand( rootCommand );
+
+		Frtbox.FrtboxCommands.Register( rootCommand );
 
 		var timer = Stopwatch.StartNew();
 		var result = rootCommand.Invoke( args );
@@ -137,7 +122,7 @@ internal class Program
 		var forceOption = new Option<bool>( "--force", description: "Compile everything again, current or not", getDefaultValue: () => false );
 		cmd.AddOption( rootOption );
 		cmd.AddOption( forceOption );
-		cmd.SetHandler( ( string root, bool force ) => Environment.ExitCode = (int)new BuildContent( root, force ).Run(), rootOption, forceOption );
+		cmd.SetHandler( ( string root, bool force ) => Environment.ExitCode = (int)Backend.BuildContent( root, force ), rootOption, forceOption );
 		rootCommand.Add( cmd );
 	}
 
@@ -201,60 +186,6 @@ internal class Program
 		rootCommand.Add( cmd );
 	}
 
-	private static void AddShaderCorpusCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "shader-corpus", "Compile the shader corpus (core shaders, BorealisLab surfaces, published Slang and package shaders) and fail on any that stopped compiling" );
-		var corpusOption = new Option<string[]>( "--corpus",
-			description: "A folder of published Slang shaders and package .shader_c files, repeatable. Default: SBOX_SHADER_CORPUS (';'-separated)",
-			getDefaultValue: () => [] )
-		{ AllowMultipleArgumentsPerToken = true };
-		var updateOption = new Option<bool>( "--update",
-			description: "Write the results as the baseline (engine/Tests/ShaderCorpus/baseline.tsv)",
-			getDefaultValue: () => false );
-		var pullRequestOption = new Option<bool>( "--pull-request",
-			description: "On a pull request, run only when it changes the shader library or compiler",
-			getDefaultValue: () => false );
-		var requirePackagesOption = new Option<bool>( "--require-packages",
-			description: "Fail without a package inventory: no corpus folders, no package .shader_c in them, or no package entries in the baseline. Default: SBOX_SHADER_CORPUS_REQUIRED=1",
-			getDefaultValue: () => Environment.GetEnvironmentVariable( "SBOX_SHADER_CORPUS_REQUIRED" ) == "1" );
-		cmd.AddOption( corpusOption );
-		cmd.AddOption( updateOption );
-		cmd.AddOption( pullRequestOption );
-		cmd.AddOption( requirePackagesOption );
-		cmd.SetHandler( ( string[] corpus, bool update, bool pullRequest, bool requirePackages ) =>
-		{
-			Environment.ExitCode = (int)new ShaderCorpus( corpus, update, pullRequest, requirePackages ).Run();
-		}, corpusOption, updateOption, pullRequestOption, requirePackagesOption );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddBorealisRenderTestsCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "borealis-render-tests", "Render Borealis's lab presets with BorealisLab on Lavapipe and check them against Borealis's approved images in engine/Tests/GoldenTruth/Borealis" );
-		var presetOption = new Option<string[]>( "--preset",
-			description: "Only these presets, repeatable. Default: BorealisLab's core suite",
-			getDefaultValue: () => [] )
-		{ AllowMultipleArgumentsPerToken = true };
-		var updateOption = new Option<bool>( "--update",
-			description: "Write the captures as the approved images",
-			getDefaultValue: () => false );
-		var pullRequestOption = new Option<bool>( "--pull-request",
-			description: "On a pull request, run only with the render-tests label, or when it changes rendering (which adds the label); skip with skip-render-tests",
-			getDefaultValue: () => false );
-		var slackOption = new Option<bool>( "--notify-slack",
-			description: "Tell Slack when they fail",
-			getDefaultValue: () => false );
-		cmd.AddOption( presetOption );
-		cmd.AddOption( updateOption );
-		cmd.AddOption( pullRequestOption );
-		cmd.AddOption( slackOption );
-		cmd.SetHandler( ( string[] presets, bool update, bool pullRequest, bool notifySlack ) =>
-		{
-			Environment.ExitCode = (int)new BorealisRenderTests( presets, update, pullRequest, notifySlack ).Run();
-		}, presetOption, updateOption, pullRequestOption, slackOption );
-		rootCommand.Add( cmd );
-	}
-
 	private static void AddShaderStatsCommand( RootCommand rootCommand )
 	{
 		var cmd = new Command( "shader-stats", "Compile every shader combo with AMD's Radeon GPU Analyzer and write register use and occupancy to docs/reference/shader-stats.md" );
@@ -292,31 +223,6 @@ internal class Program
 		rootCommand.Add( cmd );
 	}
 
-	private static void AddSyncPublicRepoCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "sync-public-repo", "Sync master branch to the public repository, or a Steam branch's commit to its public branch" );
-		var dryRunOption = new Option<bool>( "--dry-run",
-			getDefaultValue: () => false );
-		var branchOption = new Option<string>( "--branch", getDefaultValue: () => SyncPublicRepo.MasterBranch,
-			description: "Public branch to update. Another than master syncs --source to it, without tags" );
-		var sourceOption = new Option<string>( "--source",
-			description: "Commit or ref to sync to --branch (default HEAD); only a dry run may name one that isn't checked out" );
-		var artifactsCommitOption = new Option<string>( "--artifacts-commit",
-			description: "Commit the build outputs were built from, when not the source (a PR's merge commit); its native inputs must match" );
-		var keepFilteredOption = new Option<bool>( "--keep-filtered", getDefaultValue: () => false,
-			description: "On a dry run, keep the filtered repository for inspection" );
-		cmd.AddOption( dryRunOption );
-		cmd.AddOption( branchOption );
-		cmd.AddOption( sourceOption );
-		cmd.AddOption( artifactsCommitOption );
-		cmd.AddOption( keepFilteredOption );
-		cmd.SetHandler( ( bool dryRun, string branch, string source, string artifactsCommit, bool keepFiltered ) =>
-		{
-			Environment.ExitCode = (int)new SyncPublicRepo( dryRun, branch, source, artifactsCommit, keepFiltered ).Run();
-		}, dryRunOption, branchOption, sourceOption, artifactsCommitOption, keepFilteredOption );
-		rootCommand.Add( cmd );
-	}
-
 	private static void AddWriteVersionCommand( RootCommand rootCommand )
 	{
 		var cmd = new Command( "write-version", "Write version information to game/.version" );
@@ -328,13 +234,6 @@ internal class Program
 	{
 		var cmd = new Command( "nvpatch", "Apply NvPatch to game executables" );
 		cmd.SetHandler( () => { Environment.ExitCode = (int)new NvPatch().Run(); } );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddSignBinariesCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "sign-binaries", "Sign game binaries using Azure Trusted Signing" );
-		cmd.SetHandler( () => { Environment.ExitCode = (int)new SignBinaries().Run(); } );
 		rootCommand.Add( cmd );
 	}
 
@@ -364,197 +263,10 @@ internal class Program
 		rootCommand.Add( cmd );
 	}
 
-	private static void AddUploadSymbolsCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "upload-symbols", "Upload debug symbols" );
-		cmd.SetHandler( () => { Environment.ExitCode = (int)new UploadSymbols().Run(); } );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddUploadDocsCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "upload-docs", "Upload documentation schema" );
-		cmd.SetHandler( () => { Environment.ExitCode = (int)new UploadDocumentation().Run(); } );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddSentryReleaseCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "sentry-release", "Create and finalize a Sentry release" );
-		cmd.SetHandler( () =>
-		{
-			Environment.ExitCode = (int)new SentryRelease( "fcpnch", "sbox-native" ).Run();
-		} );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddUploadSteamCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "upload-steam", "Upload build to Steam" );
-		var targetOption = new Option<BuildTarget>( "--target",
-			getDefaultValue: () => BuildTarget.Staging );
-		cmd.AddOption( targetOption );
-		cmd.SetHandler( ( BuildTarget target ) =>
-		{
-			string branch = BuildTargetToSteamBranch( target );
-			Environment.ExitCode = (int)new UploadSteam( branch ).Run();
-		}, targetOption );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddDiscordPostCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "discord-post", "Post a build notification to Discord" );
-		var targetOption = new Option<BuildTarget>( "--target",
-			getDefaultValue: () => BuildTarget.Staging );
-		cmd.AddOption( targetOption );
-		cmd.SetHandler( ( BuildTarget target ) =>
-		{
-			var commitMessage = Environment.GetEnvironmentVariable( "COMMIT_MESSAGE" ) ?? "Build completed";
-			if ( commitMessage.TrimStart().StartsWith( '!' ) )
-			{
-				Log.Info( "Skipping Discord notification: commit message starts with '!'." );
-				return;
-			}
-			var version = Utility.VersionName();
-			var message = $"New build ({version}) ready for {target}:\n\n{commitMessage}";
-			Environment.ExitCode = (int)new DiscordPostStep( message, "Build" ).Run();
-		}, targetOption );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddDownloadPublicArtifactsCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "download-public-artifacts", "Download pre-built public artifacts" );
-		var nativeOnlyOption = new Option<bool>( "--native-only",
-			description: "Download only native binaries",
-			getDefaultValue: () => false );
-		var shadersOnlyOption = new Option<bool>( "--shaders-only",
-			description: "Download only compiled shaders, to seed build-shaders",
-			getDefaultValue: () => false );
-		cmd.AddOption( nativeOnlyOption );
-		cmd.AddOption( shadersOnlyOption );
-		cmd.SetHandler( ( bool nativeOnly, bool shadersOnly ) =>
-		{
-			Environment.ExitCode = (int)new DownloadPublicArtifacts( nativeOnly, shadersOnly ).Run();
-		}, nativeOnlyOption, shadersOnlyOption );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddInstallGitHooksCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "install-git-hooks", "Install git hooks that restore public artifacts and bindings after pull, rebase and checkout. Public source distribution only; fails in a full source checkout" );
-		cmd.SetHandler( () => { Environment.ExitCode = (int)new InstallGitHooks().Run(); } );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddDownloadThirdPartyCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "download-thirdparty", "Download third party dependencies built by sbox-thirdparty" );
-		var forceOption = new Option<bool>( "--force",
-			description: "Re-download even if the current release is already extracted",
-			getDefaultValue: () => false );
-		cmd.AddOption( forceOption );
-		cmd.SetHandler( ( bool force ) =>
-		{
-			Environment.ExitCode = (int)new DownloadThirdParty( force ).Run();
-		}, forceOption );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddUploadBuildArtifactsCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "upload-build-artifacts", "Package a runnable build into a zip and upload it to R2" );
-		cmd.SetHandler( () => { Environment.ExitCode = (int)new UploadBuildArtifacts().Run(); } );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddPullRequestNativeCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "pr-native", "Native binaries for a pull request: reuse the public ones when the PR doesn't touch native code, otherwise build them" );
-		var configOption = new Option<BuildConfiguration>( "--config",
-			getDefaultValue: () => BuildConfiguration.Developer );
-		var cleanOption = new Option<bool>( "--clean", getDefaultValue: () => false );
-		cmd.AddOption( configOption );
-		cmd.AddOption( cleanOption );
-		cmd.SetHandler( ( BuildConfiguration config, bool clean ) =>
-		{
-			Environment.ExitCode = (int)PullRequestNative.Run( config, clean );
-		}, configOption, cleanOption );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddPublishBuildCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "publish-build", "Upload the runnable build zip to R2, then report the build to the backend" );
-		cmd.SetHandler( () =>
-		{
-			if ( new UploadBuildArtifacts().Run() != ExitCode.Success )
-			{
-				Environment.ExitCode = (int)ExitCode.Failure;
-				return;
-			}
-
-			// The build is already published; a backend hiccup shouldn't fail the job.
-			if ( new ReportBuild().Run() != ExitCode.Success )
-			{
-				Log.Warning( "Couldn't report the build to the backend." );
-				GitHubActions.Note( "not reported to the backend" );
-			}
-		} );
-		rootCommand.Add( cmd );
-	}
-
 	private static void AddSummaryCommand( RootCommand rootCommand )
 	{
 		var cmd = new Command( "summary", "Write the GitHub Actions job summary from the steps run so far" );
-		var jobStatusOption = new Option<string>( "--job-status",
-			description: "The job's status so far (job.status), to notify Slack about failures",
-			getDefaultValue: () => null );
-		var slackOption = new Option<bool>( "--notify-slack",
-			description: "Send a Slack notification when the job status is failure",
-			getDefaultValue: () => false );
-		cmd.AddOption( jobStatusOption );
-		cmd.AddOption( slackOption );
-		cmd.SetHandler( ( string jobStatus, bool notifySlack ) =>
-		{
-			GitHubActions.WriteSummary();
-
-			if ( notifySlack && jobStatus == "failure" )
-				Environment.ExitCode = (int)NotifySlack.Run();
-		}, jobStatusOption, slackOption );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddNotifySlackCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "notify-slack", "Send a workflow failure notification to Slack" );
-		var messageOption = new Option<string>( "--message",
-			description: "Optional custom message to include",
-			getDefaultValue: () => null );
-		cmd.AddOption( messageOption );
-		cmd.SetHandler( ( string message ) =>
-		{
-			Environment.ExitCode = (int)NotifySlack.Run( message );
-		}, messageOption );
-		rootCommand.Add( cmd );
-	}
-
-	private static void AddReportBuildCommand( RootCommand rootCommand )
-	{
-		var cmd = new Command( "report-build", "Report this build to the backend Test Lab (idempotent by commit)" );
-
-		var targetOption = new Option<BuildTarget>( "--target",
-			description: "Channel this build targets (Staging/Release); only marks the channel's current build when pushed to Steam",
-			getDefaultValue: () => BuildTarget.Staging );
-
-		cmd.AddOption( targetOption );
-
-		cmd.SetHandler( ( BuildTarget target ) =>
-		{
-			Environment.ExitCode = (int)new ReportBuild( target ).Run();
-		}, targetOption );
-
+		cmd.SetHandler( () => GitHubActions.WriteSummary() );
 		rootCommand.Add( cmd );
 	}
 

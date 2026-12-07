@@ -586,7 +586,7 @@ public sealed unsafe partial class Device : IDisposable
 		var buffers = StorageBufferLimit( indexing );
 		if ( buffers < FixedStorageBuffers ) return $"binds {buffers} storage buffers in a pipeline layout, and its bindless and view sets hold {FixedStorageBuffers}";
 		var samplers = Math.Min( indexing.maxPerStageDescriptorUpdateAfterBindSamplers, indexing.maxDescriptorSetUpdateAfterBindSamplers );
-		if ( samplers < Samplers ) return $"binds {samplers} samplers in its bindless set, which s&box's shaders declare {Samplers} of";
+		if ( samplers < Samplers ) return $"binds {samplers} samplers in its bindless set, which the engine's shaders declare {Samplers} of";
 		return null;
 	}
 

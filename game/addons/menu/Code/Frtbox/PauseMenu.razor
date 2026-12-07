@@ -1,0 +1,60 @@
+@using System;
+@using System.Collections.Generic;
+@using Sandbox;
+@using Sandbox.UI;
+@namespace MenuProject.Platform
+@inherits Panel
+
+<root>
+    <div class="window">
+        <PanelHead Icon="pause" Title=@Title />
+
+        <div class="body">
+            <Button class="button resume" Icon="play_arrow" Text="#menu.pause.resume" onclick=@Resume />
+
+            @foreach ( var action in Actions )
+            {
+                <Button class="button action" Icon=@action.Icon Text=@action.Title tooltip=@action.Tooltip onclick=@( () => Press( action ) ) />
+            }
+
+            <Button class="button settings" Icon="settings" Text="#menu.settings" onclick=@Settings />
+            <Button class="button quit" Icon="logout" Text="#menu.pause.quit" onclick=@Quit />
+        </div>
+    </div>
+</root>
+
+@code
+{
+    public Action Resume { get; set; }
+    public Action Settings { get; set; }
+    public Action Quit { get; set; }
+
+    string Title => MenuUtility.GamePackage?.Title ?? "";
+
+    // The editor plays a scene without a game instance
+    internal static bool GameRunning => Game.InGame || (Application.IsEditor && Game.IsPlaying);
+
+    readonly List<MenuUtility.PauseAction> Actions = new();
+
+    protected override void OnParametersSet()
+    {
+        // A game's own buttons (PauseActionAttribute), between Resume and Settings
+        MenuUtility.GetPauseActions( Actions );
+    }
+
+    void Press( MenuUtility.PauseAction action )
+    {
+        if ( action.DismissOnPress ) Resume?.Invoke();
+        action.Press();
+    }
+
+    public override void Tick()
+    {
+        // A game that ends under it (a disconnect) takes it along
+        if ( !GameRunning ) Resume?.Invoke();
+
+        SetClass( "behind", PlatformRoot.Instance?.SettingsOpen == true );
+    }
+
+    protected override int BuildHash() => HashCode.Combine( Title, Actions.Count );
+}

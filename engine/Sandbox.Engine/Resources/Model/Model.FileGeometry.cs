@@ -24,7 +24,7 @@ public partial class Model
 		ModelFile file;
 		try
 		{
-			file = content.TryRead( path ) is { } data ? ModelFile.Read( data, content.TryRead ) : null;
+			file = content.Source?.LoadModel( path );
 		}
 		catch ( Exception e )
 		{

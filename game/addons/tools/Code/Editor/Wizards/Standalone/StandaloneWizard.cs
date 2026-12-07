@@ -26,7 +26,7 @@ partial class StandaloneWizard : BaseWizard
 		Config.Project = project;
 		Config.TargetDir = Path.Combine( project.GetRootPath(), "Exports", dateString );
 		Config.ExecutableName = project.Package.Ident;
-		Config.AppId = 480; // SpaceWar AppID
+		Config.AppId = 0; // not on Steam until one is entered: the export then ships no Steamworks redistributable
 		Config.TargetIcon = RememberedFile( ReviewWizardPage.IconCookie );
 		Config.StartupImage = RememberedFile( ReviewWizardPage.StartupImageCookie );
 

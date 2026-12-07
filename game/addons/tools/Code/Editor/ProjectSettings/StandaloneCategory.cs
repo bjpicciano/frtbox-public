@@ -1,6 +1,6 @@
 namespace Editor.ProjectSettingPages;
 
-[Title( "Game Exporting" ), Icon( "publish" )]
+[Title( "Game Exporting" ), Icon( "save_alt" )]
 internal sealed class StandaloneCategory : ProjectSettingsWindow.Category
 {
 	[Title( "Disable Whitelist" )]
@@ -32,7 +32,7 @@ internal sealed class StandaloneCategory : ProjectSettingsWindow.Category
 			cs.AddRow( so.GetProperty( nameof( IsStandaloneOnly ) ) );
 			cs.AddRow( so.GetProperty( nameof( LoadingScene ) ) );
 
-			BodyLayout.Add( new InformationBox( $"Disabling the whitelist will prevent you from uploading to {Global.BackendTitle}, but will allow you to expose settings like resolution, fullscreen/windowed, etc." ) );
+			BodyLayout.Add( new InformationBox( "Disabling the whitelist lets the game expose settings like resolution and fullscreen/windowed." ) );
 			BodyLayout.Add( cs );
 
 			ListenForChanges( so );

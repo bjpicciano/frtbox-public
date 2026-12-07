@@ -115,7 +115,7 @@ public class SceneRenderingWidget : Frame
 		// swap chain, the Qt paint path serves no purpose and can be suppressed entirely.
 		OnPaintOverride = () => true;
 
-		borealis = BorealisVulkanWindow.FromNativeWindow( (BorealisVulkanRenderBackend)RenderBackend.Default, _widget.winId(), Size * DpiScale, vsync: false );
+		borealis = WidgetWindows.Create( this, Size * DpiScale );
 		if ( borealis is not null ) borealis.Samples = SampleCount( RenderSettings.Instance.AntiAliasQuality.ToEngine() );
 		RenderSettings.Instance.OnVideoSettingsChanged += HandleVideoChanged;
 
@@ -154,7 +154,7 @@ public class SceneRenderingWidget : Frame
 		winIdChanged = false;
 
 		var window = _widget.winId();
-		if ( borealis is not null && borealis.NativeWindow == window ) return true;
+		if ( borealis is not null && (borealis.IsOffscreen || borealis.NativeWindow == window) ) return true;
 
 		var samples = borealis?.Samples ?? SampleCount( RenderSettings.Instance.AntiAliasQuality.ToEngine() );
 		DisposeWindow();

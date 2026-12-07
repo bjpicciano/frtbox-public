@@ -101,7 +101,7 @@ partial class ViewportTools
 	void SpawnDedicatedServer()
 	{
 		using var p = new Process();
-		p.StartInfo.FileName = System.IO.Path.Combine( Environment.CurrentDirectory, OperatingSystem.IsWindows() ? "sbox-server.exe" : "sbox-server" );
+		p.StartInfo.FileName = System.IO.Path.Combine( Environment.CurrentDirectory, OperatingSystem.IsWindows() ? "frtbox-server.exe" : "frtbox-server" );
 		p.StartInfo.WorkingDirectory = Environment.CurrentDirectory;
 
 		p.StartInfo.ArgumentList.Add( "+game" );

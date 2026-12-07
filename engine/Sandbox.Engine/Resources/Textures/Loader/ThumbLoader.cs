@@ -295,8 +295,8 @@ internal static class ThumbLoader
 	{
 		try
 		{
-			var bytes = fs.ReadAllBytes( path ).ToArray();
-			var file = Borealis.Source2.Materials.TextureFile.Read( bytes );
+			// f&rtbox: no compiled texture is read, a shipped thumbnail among them
+			var file = (Borealis.Source2.Materials.TextureFile)null ?? throw new NotSupportedException( "a compiled thumbnail isn't read" );
 			if ( file.Dimension != Borealis.Vulkan.TextureDimension.Texture2D || file.Width <= 0 || file.Height <= 0 || file.Mips <= 0 )
 				return null;
 

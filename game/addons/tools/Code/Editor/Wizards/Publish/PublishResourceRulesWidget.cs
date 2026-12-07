@@ -57,7 +57,7 @@ internal sealed class PublishResourceRulesWidget : PublishSection
 		toolbar.Spacing = 6;
 		agentText.Add( new Label( "AI is good at figuring out which assets your game needs to run. Paste this prompt into your preferred AI tool with access to your project. Or use the suggestions and file lists below to adjust what’s included yourself." ) { Color = Theme.TextLight, WordWrap = true, Alignment = TextFlag.LeftTop } );
 		agent = agentActions.Add( new PublishButton( "Copy agent prompt", "smart_toy", primary: true ) );
-		agent.ToolTip = "Copy a request to review these publishing rules with your coding agent. Includes the current rules, including unsaved edits.";
+		agent.ToolTip = "Copy a request to review these export rules with your coding agent. Includes the current rules, including unsaved edits.";
 		agent.Clicked = () => _ = CopyAgentPrompt();
 		cleanup = actions.Add( new PublishButton( "Clean up rules", "cleaning_services" ) );
 		cleanup.ToolTip = "Remove duplicate rules, rules covered by another include, and redundant includes for automatically packaged font files. Keeps exclusions and rules that may select asset dependencies.";
@@ -107,17 +107,17 @@ internal sealed class PublishResourceRulesWidget : PublishSection
 
 	async Task CopyAgentPrompt()
 	{
-		var cli = Path.GetFullPath( Path.Combine( Environment.CurrentDirectory, "bin", "managed", "sbox-cli.exe" ) );
+		var cli = Path.GetFullPath( Path.Combine( Environment.CurrentDirectory, "bin", "managed", "frtbox-cli.exe" ) );
 		var arguments = JsonSerializer.Serialize( new { resources = Value ?? "", publishUsedAssetsOnly = true } );
 		EditorUtility.Clipboard.Copy( $"""
-			Check that everything needed by this s&box project is included when publishing: {project.ConfigFilePath}
-			Read the publishing skill with: "{cli}" --skill sbox-publishing
-			Start from these publishing settings, including unsaved changes:
+			Check that everything needed by this f&rtbox project is included in a standalone export: {project.ConfigFilePath}
+			Read the exported content skill with: "{cli}" --skill frtbox-exported-content
+			Start from these Exported Content settings, including unsaved changes:
 			{arguments}
 
 			Preview proposed changes and flag unusually large assets, even if referenced.
 			Ask for my confirmation and for Project Settings to be closed before saving the agreed changes directly to the .sbproj. Keep the editor open.
-			Don't delete assets or publish.
+			Don't delete assets or export.
 			""" );
 		agent.Text = "Prompt copied";
 		await Task.Delay( 1500 );

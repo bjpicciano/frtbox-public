@@ -12,10 +12,8 @@ public partial class Shader
 		{
 			var schema = new ShaderSchema { Variables = [], Combos = [] };
 
-			// A Slang compile describes its material inputs in its module (MaterialInputs), not here: an empty schema, as before
-			if ( ReadCompiled() is not { } data || Borealis.Slang.ShaderFormat.IsSlangCompiled( data ) ) return schema;
-
-			var features = Borealis.Source2.Shaders.ShaderFile.Read( data, ResourcePath ).Features;
+			// f&rtbox: a compiled .shader_c isn't read, and a Slang compile describes its inputs in its module: an empty schema
+			Borealis.Source2.Shaders.ShaderProgram features = null;
 			if ( features is null ) return schema;
 
 			for ( int i = 0; i < features.StaticCombos.Length; i++ )
@@ -86,7 +84,7 @@ public partial class Shader
 
 		try
 		{
-			if ( Graphics.BorealisVulkanContent?.TryRead( ResourcePath ) is { } data ) return data;
+			if ( Graphics.BorealisVulkanContent?.Find( ResourcePath, out _ ) is { } found ) return System.IO.File.ReadAllBytes( found );
 
 			var fs = FileSystem.Mounted;
 			var file = ResourcePath + "_c";

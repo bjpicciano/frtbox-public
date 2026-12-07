@@ -20,9 +20,7 @@
     "TickRate": 50,
     "GameNetworkType": "Multiplayer",
     "MapSelect": "Unrestricted",
-    "MapList": [
-      "facepunch.flatgrass"
-    ],
+    "MapList": [],
     "RankType": "None",
     "PerMapRanking": false,
     "LeaderboardType": "None",
@@ -31,7 +29,7 @@
     "ProjectTemplate": {
       "Icon": "sports_esports",
       "Order": -10,
-      "Description": "The bare minimum required to create a game in s&box"
+      "Description": "The bare minimum required to create a game in f&rtbox"
     }
   }
 }

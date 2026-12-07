@@ -149,8 +149,8 @@ float SampleShadowTent( ShadowPCFInput i, uint nAxisTaps )
 }
 
 //--------------------------------------------------------------------------------------------------
-// The central four taps carry over half the tent's weight. Return their common visibility when all are fully lit or
-// shadowed, or -1 to request the full tent.
+// The central four taps carry over half the tent's weight. Return 1 when all are fully lit, or -1 to request the full
+// tent. f&rtbox: not 0 when all four are shadowed: the outer taps still reach the lit side, so that cut the penumbra off.
 //--------------------------------------------------------------------------------------------------
 float SampleShadowTentCentre( ShadowPCFInput i )
 {
@@ -161,7 +161,6 @@ float SampleShadowTentCentre( ShadowPCFInput i )
     float2 vPhase = frac( vGridPosition );
     float2 vFloor = floor( vGridPosition );
     float flMin = 1.0;
-    float flMax = 0.0;
     [unroll]
     for ( uint y = 1; y <= 2; y++ )
     {
@@ -174,11 +173,10 @@ float SampleShadowTentCentre( ShadowPCFInput i )
             float2 vUV = ( ( vFloor + float2( 2 * c0 + 1 ) * 0.5 ) + w1 / ( w0 + w1 ) ) * flGrid;
             float flTap = i.ShadowMap.SampleCmpLevelZero( ShadowDepthPCFSampler, vUV, flCompareDepth );
             flMin = min( flMin, flTap );
-            flMax = max( flMax, flTap );
         }
     }
 
-    return flMin >= 1.0 ? 1.0 : flMax <= 0.0 ? 0.0 : -1.0;
+    return flMin >= 1.0 ? 1.0 : -1.0;
 }
 
 //--------------------------------------------------------------------------------------------------

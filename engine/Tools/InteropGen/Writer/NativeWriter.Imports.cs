@@ -24,6 +24,12 @@ internal partial class NativeWriter
 
 				foreach ( Function f in c.Functions )
 				{
+					if ( IsOpaqueImport( c ) )
+					{
+						WriteLine( $"void* {f.MangledName} = nullptr;" );
+						continue;
+					}
+
 					IEnumerable<string> nativeArgs = c.SelfArg( true, f.Static ).Concat( f.Parameters ).Select( x => $"{x.DelegateType( Side.Native, Dir.Outgoing )} {x.Name}" );
 					string nativeArgS = string.Join( ", ", nativeArgs );
 
@@ -46,7 +52,7 @@ internal partial class NativeWriter
 		WriteLine( "//" );
 		foreach ( Class c in definitions.ManagedClasses.OrderByDescending( x => x.ClassDepth ) )
 		{
-			if ( Skip.ShouldSkip( c ) )
+			if ( Skip.ShouldSkip( c ) || IsOpaqueImport( c ) )
 			{
 				continue;
 			}

@@ -62,7 +62,7 @@ internal static class BorealisVulkanStartup
 		else text.Append( $"Your graphics device \"{first.Name}\" does not meet the minimum requirements to start the game.\n\n" );
 
 		foreach ( var a in e.Adapters ) text.Append( $"{a.Name} (driver {a.DriverVersion}): {a.Missing}\n" );
-		text.Append( "\nMake sure you have the latest graphics drivers installed.\nFor more information see: https://sbox.game/dev/" );
+		text.Append( "\nMake sure you have the latest graphics drivers installed." );
 		return text.ToString();
 	}
 

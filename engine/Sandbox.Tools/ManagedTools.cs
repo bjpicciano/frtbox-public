@@ -252,7 +252,8 @@ internal static class ManagedTools
 				}
 
 				// If we're "in game" these will be passed by the InputRouter whilst we're not focused
-				if ( EditorShortcuts._timeSinceGlobalShortcut <= 0.05f && ev.Key >= KeyCode.F1 && ev.Key <= KeyCode.F12 )
+				// f&rtbox: only the same key, and for longer than upstream's 0.05 s (Frtbox.FunctionKeyDedupe)
+				if ( ev.Key >= KeyCode.F1 && ev.Key <= KeyCode.F12 && Frtbox.FunctionKeyDedupe.QtIsLater( baseKey, EditorShortcuts._timeSinceGlobalShortcut ) )
 					return false;
 
 				// Try with modifier first.

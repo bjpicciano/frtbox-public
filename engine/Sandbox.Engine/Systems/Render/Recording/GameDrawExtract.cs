@@ -607,7 +607,7 @@ internal static class GameDrawExtract
 			if ( !warnedMisses.Add( name ) ) return;
 		}
 
-		Log.Warning( $"A {type.Name} drew nothing in a view its drawing wasn't recorded for ({Graphics.LayerType}{(drawingOverlay ? " overlay" : "")}, view {drawingView:x8}{(drawingInstance != 0 ? $" capture {drawingInstance:x8}" : "")}{(drawingFace >= 0 ? $" face {drawingFace}" : "")}): its drawing runs on the main thread for the views the frame draws, and this one is recorded from the next frame. r_custom_extract counts these." );
+		Frtbox.EngineDiagnostics.Warning( Log, $"A {type.Name} drew nothing in a view its drawing wasn't recorded for ({Graphics.LayerType}{(drawingOverlay ? " overlay" : "")}, view {drawingView:x8}{(drawingInstance != 0 ? $" capture {drawingInstance:x8}" : "")}{(drawingFace >= 0 ? $" face {drawingFace}" : "")}): its drawing runs on the main thread for the views the frame draws, and this one is recorded from the next frame. r_custom_extract counts these." );
 	}
 
 	// What the block the object is drawn in says, for its next recording's view

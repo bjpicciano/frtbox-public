@@ -19,9 +19,11 @@ internal static class ManagedExceptionReporting
 		{
 			client = new SentryClient( new SentryOptions
 			{
-				Dsn = "https://collector@public.facepunch.com/1",
+				// Sentry wants a DSN; this one names no server. The transport hands reports to the backend, which is offline.
+				Dsn = "https://collector@localhost/1",
 				Transport = new ManagedExceptionTransport(),
-				CacheDirectoryPath = Path.Combine( Environment.GetFolderPath( Environment.SpecialFolder.LocalApplicationData ), "sbox", "managed-exceptions" ),
+				// Tests and headless hosts cache in temp: the user's sbox folder belongs to an installed s&box
+				CacheDirectoryPath = Frtbox.UserState.DataFolder( "managed-exceptions", null, transient: Application.IsUnitTest || Application.IsHeadless ),
 				MaxCacheItems = 256,
 				MaxQueueItems = 100,
 				AutoSessionTracking = false,

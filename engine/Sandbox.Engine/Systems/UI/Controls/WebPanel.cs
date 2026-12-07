@@ -119,9 +119,6 @@ public class WebPanel : Panel
 	{
 		if ( url is null ) return false;
 
-		if ( url.StartsWith( "https://sbox.game/" ) )
-			return true;
-
 		if ( url.StartsWith( "http://localhost:5000/" ) )
 			return true;
 

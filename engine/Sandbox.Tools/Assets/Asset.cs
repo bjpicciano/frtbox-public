@@ -469,6 +469,28 @@ public abstract partial class Asset
 		// get compiled path
 		var compiledFilePath = GetCompiledFile( true );
 
+		// Resources load from their source files, so there is no compiled file: a GameResource's source is its JSON
+		if ( string.IsNullOrEmpty( compiledFilePath ) && GetSourceFile( true ) is { Length: > 0 } sourceFilePath && System.IO.File.Exists( sourceFilePath ) && obj.CanLoadFromJson() )
+		{
+			try
+			{
+				var json = System.IO.File.ReadAllText( sourceFilePath );
+				if ( json.StartsWith( "version https://git-lfs.github.com/spec/", StringComparison.Ordinal ) )
+				{
+					Log.Warning( $"Couldn't load {this} from its source: it is a Git LFS pointer, fetch it with git lfs pull" );
+					return allowCreate;
+				}
+
+				obj.LoadFromJson( json );
+				return true;
+			}
+			catch ( System.Exception e )
+			{
+				Log.Warning( e, $"Couldn't load {this} from its source: {e.Message}" );
+				return allowCreate;
+			}
+		}
+
 		if ( string.IsNullOrEmpty( compiledFilePath ) )
 		{
 			if ( allowCreate ) return true;

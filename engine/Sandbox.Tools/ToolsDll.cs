@@ -321,6 +321,10 @@ internal class ToolsDll : IToolsDll
 		if ( modifiers.HasFlag( KeyboardModifiers.Alt ) ) keys = "ALT+" + keys;
 		if ( modifiers.HasFlag( KeyboardModifiers.Ctrl ) ) keys = "CTRL+" + keys;
 
+		// f&rtbox: Qt had the key first (Frtbox.FunctionKeyDedupe)
+		if ( Frtbox.FunctionKeyDedupe.GameIsLater( Sandbox.Engine.KeyTranslation.CodeToString( key ).ToUpperInvariant() ) )
+			return;
+
 		EditorShortcuts.Invoke( keys, true );
 
 		// This is really just here for F5, if we stop the game session and defocus the game window, Qt is going to then run it's event
@@ -400,10 +404,8 @@ internal class ToolsDll : IToolsDll
 		}
 	}
 
-	public async Task OnInitializeHost()
-	{
-		await CloudAsset.AddNewServerPackages();
-	}
+	// f&rtbox: upstream listed the project's cloud packages in the server's package table here, from the platform; there is none
+	public Task OnInitializeHost() => Task.CompletedTask;
 
 	void IToolsDll.RunFrame()
 	{

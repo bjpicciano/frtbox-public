@@ -692,38 +692,7 @@ public partial class ProjectPublisher
 		}
 	}
 
-	internal static void PromptLegalAgreement( ulong id )
-	{
-		var popup = new PopupDialogWidget( "paid" );
-
-		popup.FixedWidth = 650;
-		popup.WindowTitle = "Workshop Legal Agreement Needs Acceptance";
-
-		popup.MessageLabel.Text = $"If you're interested in monetizing your workshop item, You will need to agree to the latest Legal Agreement on Steam before finalizing revenue sharing percentages.";
-
-		popup.ButtonLayout.Spacing = 4;
-		popup.ButtonLayout.AddStretchCell();
-
-		popup.ButtonLayout.Add( new Button.Primary( "Open in Web", "open_in_new" )
-		{
-			Clicked = () =>
-			{
-				EditorUtility.OpenFolder( Storage.GetWorkshopUrl( id ) );
-				popup.Destroy();
-			}
-		} );
-
-		popup.ButtonLayout.Add( new Button( "Ignore", "highlight_off" )
-		{
-			Clicked = () =>
-			{
-				popup.Destroy();
-			}
-		} );
-
-		popup.SetModal( true, true );
-		popup.Hide();
-		popup.Show();
-	}
+	// f&rtbox: no Workshop, so no prompt to accept its legal agreement (only a Workshop upload asks for it)
+	internal static void PromptLegalAgreement( ulong id ) { }
 
 }

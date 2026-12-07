@@ -718,17 +718,18 @@ public sealed partial class BackendDevice
 	}
 
 	/// <summary>
-	/// Read a procedural model's compiled bytes on a worker. The same reader can restore geometry after upload
-	/// and must not hold the model alive; it returns null once the model is gone.
+	/// Make a procedural model's data on a worker (f&amp;rtbox: given as a <see cref="ModelFile"/>, never as compiled bytes). The
+	/// maker can be asked again to restore geometry after upload and must not hold the model alive; it returns null once the
+	/// model is gone.
 	/// </summary>
-	public Task<ModelFile> ReadModelAsync( Func<byte[]> save )
-		=> ReadModelAsync<object>( read => save() is { } bytes ? ModelFile.Read( bytes, read, save ) : null, null, null );
+	public Task<ModelFile> ReadModelAsync( Func<ModelFile> make )
+		=> ReadModelAsync<object>( make, null, null );
 
 	/// <summary>
 	/// Read a procedural model on a worker. The material predicate checks captured draw state without accessing native
 	/// objects or creating materials on the worker.
 	/// </summary>
-	internal Task<ModelFile> ReadModelAsync<T>( Func<Func<string, byte[]>, ModelFile> read, T state, Func<T, int, int, bool> hasRuntimeMaterial )
+	internal Task<ModelFile> ReadModelAsync<T>( Func<ModelFile> read, T state, Func<T, int, int, bool> hasRuntimeMaterial )
 	{
 		Interlocked.Increment( ref readsPending );
 		workItems.Queue();
@@ -739,7 +740,7 @@ public sealed partial class BackendDevice
 			{
 				if ( !(admitted = StartWorkItem( "read" )) ) return null;
 				using var zone = Zones.ModelRead.Start();
-				return read( Content.TryRead ) is { } file ? ReadModelAhead( file, state, hasRuntimeMaterial ) : null;
+				return read() is { } file ? ReadModelAhead( file, state, hasRuntimeMaterial ) : null;
 			}
 			finally
 			{
@@ -987,13 +988,7 @@ public sealed partial class BackendDevice
 
 	// On a worker: the model's file, and its materials' files and textures, read and decoded for the thread that makes them
 	ModelFile ReadModelAhead( string path )
-		=> ReadContent( path ) is { } data ? ReadModelAhead<object>( ModelFile.Read( data, Content.TryRead, () => ReadContent( path ) ), null, null ) : null;
-
-	byte[] ReadContent( string path )
-	{
-		using var zone = Zones.ContentRead.Start();
-		return Content.TryRead( path );
-	}
+		=> Content.Source?.LoadModel( path ) is { } model ? ReadModelAhead<object>( model, null, null ) : null;
 
 	ModelFile ReadModelAhead<T>( ModelFile file, T state, Func<T, int, int, bool> hasRuntimeMaterial )
 	{
@@ -1024,7 +1019,7 @@ public sealed partial class BackendDevice
 		MaterialFile file;
 		using ( Zones.MaterialRead.Start() )
 		{
-			if ( ReadContent( path ) is not { } data || ReadMaterial( data ) is not { } read ) return;
+			if ( Content.Source?.LoadMaterial( path ) is not { } read ) return;
 			file = read;
 		}
 

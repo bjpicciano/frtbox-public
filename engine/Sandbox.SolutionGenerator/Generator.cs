@@ -46,6 +46,15 @@ namespace Sandbox.SolutionGenerator
 			string baseDir = NativeFileSystem.GetCanonicalPath( basePath );
 			string targetDir = NativeFileSystem.GetCanonicalPath( targetPath );
 
+			// f&rtbox: the canonical paths only when each just corrects casing: through a junction one resolves elsewhere and
+			// the relative path between them would lead into the folder holding the link
+			static bool CaseOnly( string given, string canonical ) => string.Equals( Path.TrimEndingDirectorySeparator( Path.GetFullPath( given ) ), Path.TrimEndingDirectorySeparator( canonical ), StringComparison.OrdinalIgnoreCase );
+			if ( !CaseOnly( basePath, baseDir ) || !CaseOnly( targetPath, targetDir ) )
+			{
+				baseDir = Path.GetFullPath( basePath );
+				targetDir = Path.GetFullPath( targetPath );
+			}
+
 			string relativePath = NormalizePath( Path.GetRelativePath( baseDir, targetDir ) );
 
 			if ( string.IsNullOrEmpty( targetFileName ) )
@@ -62,8 +71,13 @@ namespace Sandbox.SolutionGenerator
 			solutionPath = Path.Combine( projectPath, solutionPath );
 			gameExePath = Path.Combine( relativePath, gameExePath );
 
+			// A project outside the engine folder gets project files of our own, beside s&box's editor's (Frtbox.IdeFiles)
+			foreach ( var p in Projects )
+				p.CsprojPath = Frtbox.IdeFiles.ProjectFile( p.Path, p.Name, relativePath );
+
 			foreach ( var p in Projects )
 			{
+				var shared = Frtbox.IdeFiles.IsShared( p.Path, relativePath );
 				var csproj = new Project
 				{
 					ProjectName = p.Name,
@@ -84,7 +98,8 @@ namespace Sandbox.SolutionGenerator
 					IsEditorProject = p.IsEditorProject,
 					IsUnitTestProject = p.IsUnitTestProject,
 					IgnoreFiles = p.IgnoreFiles,
-					CompilerProperties = p.CompilerProperties
+					CompilerProperties = p.CompilerProperties,
+					IntermediatePath = shared ? Frtbox.IdeFiles.IntermediatePath : null
 				};
 
 				foreach ( var proj in p.PackageReferences.Distinct().Order() )
@@ -98,7 +113,7 @@ namespace Sandbox.SolutionGenerator
 					var reference = Projects.FirstOrDefault( x => x.Name == proj || x.PackageIdent == proj );
 					if ( reference != null )
 					{
-						var absolutePath = NormalizePath( $"{reference.Path}/{reference.Name}.csproj" );
+						var absolutePath = NormalizePath( reference.CsprojPath );
 						var path = AttemptAbsoluteToRelative( p.CsprojPath, absolutePath );
 						csproj.ProjectReferences += $"		<ProjectReference Include=\"{System.Web.HttpUtility.HtmlEncode( path )}\" />\n";
 					}
@@ -116,7 +131,7 @@ namespace Sandbox.SolutionGenerator
 					var propertiesPath = Path.Combine( p.Path, "Properties" );
 					Directory.CreateDirectory( propertiesPath );
 
-					var absoluteExePath = Path.Combine( relativePath, OperatingSystem.IsWindows() ? "sbox-dev.exe" : "sbox-dev" );
+					var absoluteExePath = Path.Combine( relativePath, OperatingSystem.IsWindows() ? "frtbox-dev.exe" : "frtbox-dev" );
 					var relativeExePath = AttemptAbsoluteToRelative( propertiesPath, absoluteExePath );
 
 					var launchSettings = new LaunchSettings { Profiles = new() };
@@ -127,7 +142,13 @@ namespace Sandbox.SolutionGenerator
 						CommandLineArgs = $"-project \"{p.SandboxProjectFilePath}\"",
 					} );
 
-					WriteTextIfChanged( Path.Combine( propertiesPath, "launchSettings.json" ), JsonSerializer.Serialize( launchSettings, JsonWriteIndented ) );
+					// Found by its name beside the project file, so shared with s&box's editor's project file there
+					var launchSettingsPath = Path.Combine( propertiesPath, "launchSettings.json" );
+					var launchSettingsJson = JsonSerializer.Serialize( launchSettings, JsonWriteIndented );
+					if ( shared )
+						Frtbox.IdeFiles.WriteShared( Path.GetDirectoryName( solutionPath ), launchSettingsPath, launchSettingsJson );
+					else
+						WriteTextIfChanged( launchSettingsPath, launchSettingsJson );
 				}
 			}
 

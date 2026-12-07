@@ -8,12 +8,13 @@ public class VisualStudio : ICodeEditor
 	public void OpenFile( string path, int? line, int? column )
 	{
 		var sln = CodeEditor.FindSolutionFromPath( System.IO.Path.GetDirectoryName( path ) );
-		Launch( $"\"{sln}\" \"{path}\" \"{line ?? 1}\"" ); // TODO: vsopen doesn't do column but it's an easy add
+		Launch( $"\"{sln}\" \"{path}\" \"{line ?? 1}\"", $"/edit \"{path}\" /command \"Edit.GoTo {line ?? 1}\"" ); // TODO: vsopen doesn't do column but it's an easy add
 	}
 
 	public void OpenSolution()
 	{
-		Launch( $"\"{CodeEditor.AddonSolutionPath()}\"" );
+		var sln = $"\"{CodeEditor.AddonSolutionPath()}\"";
+		Launch( sln, sln );
 	}
 
 	public void OpenAddon( Project addon )
@@ -27,10 +28,21 @@ public class VisualStudio : ICodeEditor
 	/// Uses vsopen to open the file in a currently running instance of Visual Studio.
 	/// Failing that it will launch it.
 	/// </summary>
-	private static void Launch( string arguments )
+	private static void Launch( string arguments, string devenvArguments )
 	{
-		CodeEditorLocator.Launch( $"{Environment.CurrentDirectory}/bin/win64/vsopen.exe", $"\"{FindVisualStudio()}\" {arguments}" );
+		// vsopen isn't shipped here (it was a binary of upstream's bin): without it Visual Studio itself opens what it's given
+		var vsopen = $"{Environment.CurrentDirectory}/bin/win64/vsopen.exe";
+		if ( System.IO.File.Exists( vsopen ) )
+			CodeEditorLocator.Launch( vsopen, $"\"{FindVisualStudio()}\" {arguments}" );
+		else
+			CodeEditorLocator.Launch( FindVisualStudio(), devenvArguments );
 	}
+
+	internal static string[] VsWhereCandidates =
+	[
+		$"{Environment.CurrentDirectory}/bin/win64/vswhere.exe",
+		"%ProgramFiles(x86)%/Microsoft Visual Studio/Installer/vswhere.exe",
+	];
 
 	static string VisualStudioPath;
 
@@ -41,7 +53,7 @@ public class VisualStudio : ICodeEditor
 	/// <returns>The full installation path of devenv.exe, or null when there isn't one.</returns>
 	static string FindVisualStudio()
 	{
-		// Windows only, and vswhere.exe only ships in the win64 bin
+		// Windows only: vswhere and Visual Studio are
 		if ( !OperatingSystem.IsWindows() )
 			return null;
 
@@ -58,11 +70,18 @@ public class VisualStudio : ICodeEditor
 		}
 
 		// Otherwise use vswhere to find the latest one with .NET installed (prerelease is valid too)
+		var vswhere = CodeEditorLocator.Find( VsWhereCandidates );
+		if ( vswhere is null )
+		{
+			VisualStudioPath = "";
+			return VisualStudioPath;
+		}
+
 		var startInfo = new System.Diagnostics.ProcessStartInfo
 		{
 			CreateNoWindow = true,
 			Arguments = "-latest -prerelease -requires Microsoft.NetCore.Component.SDK -property productPath",
-			FileName = $"{Environment.CurrentDirectory}/bin/win64/vswhere.exe",
+			FileName = vswhere,
 			RedirectStandardOutput = true
 		};
 

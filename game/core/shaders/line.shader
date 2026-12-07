@@ -1,5 +1,5 @@
 // line: a standalone module, the whole shader for Borealis.Vulkan (docs/reference/borealis-standalone-modules.md).
-// HEADER: Description = "Line Shader for S&box";
+// HEADER: Description = "Line Shader for f&rtbox";
 
 #include "sbox/pass.slangh"
 

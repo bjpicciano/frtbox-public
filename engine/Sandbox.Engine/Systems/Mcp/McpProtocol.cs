@@ -70,8 +70,9 @@ internal static class McpProtocol
 	/// home for rules that apply across the whole registry - conventions, formats, workflow hints.
 	/// Grow it here rather than repeating rules in every tool description.
 	/// </summary>
+	// f&rtbox: the line on maps, which upstream sends to the hammer_ tools
 	static readonly string Instructions = """
-		This server is embedded in one s&box game or editor process. Start with instance_status (and editor_status in an editor). Send tools/list to discover entry points, then tools/call with name and arguments. Your tool list is just the entry points - the real tools live in editor and addon code and come and go as code hotloads. Find them with search_tools, invoke them with call_tool, or batch several invocations with call_tools. After doing anything, read_console shows what the editor logged - errors and exceptions land there. Tool failures come back as results with isError rather than protocol errors, so read them and adapt.
+		This server is embedded in one f&rtbox game or editor process. Start with instance_status (and editor_status in an editor). Send tools/list to discover entry points, then tools/call with name and arguments. Your tool list is just the entry points - the real tools live in editor and addon code and come and go as code hotloads. Find them with search_tools, invoke them with call_tool, or batch several invocations with call_tools. After doing anything, read_console shows what the editor logged - errors and exceptions land there. Tool failures come back as results with isError rather than protocol errors, so read them and adapt.
 
 		Conventions, everywhere in the registry:
 		- Paging is 'limit' and 'offset'. Defaults and ranges are part of each parameter's schema, and out of range values clamp rather than error.
@@ -79,7 +80,7 @@ internal static class McpProtocol
 		- The coordinate system is Source engine convention, like Half-Life 2: one unit is one inch, +x is forward, +y is left, +z is up. Angles are degrees.
 		- Game objects and components are identified by guid. Assets are identified by the relative path asset_search returns.
 		- Editor scene tools document their undo behavior. Runtime tools and scripts may change live state without undo.
-		- Hammer maps (.vmap) aren't scenes - the scene tools don't see them. Work on the map open in Hammer with the hammer_ tools, which identify map nodes by integer node id.
+		- Hammer isn't in this engine, so a map (.vmap) can't be opened or edited: convert_map_to_scene turns one into a scene. What else this engine leaves out is in the frtbox-cli skill (frtbox-cli --skill frtbox-cli).
 		- Performance numbers (frame times, CPU scopes, GPU passes, memory, rendering counters) come from the perf_ tools, starting with perf_overview. They're what the dev tools window (devtools, F11) shows, as data - don't open it and screenshot it.
 		""";
 
@@ -137,10 +138,10 @@ internal static class McpProtocol
 			},
 			["serverInfo"] = new JsonObject
 			{
-				["name"] = Application.IsEditor ? "sbox-editor" : "sbox-game",
-				["title"] = Application.IsEditor ? "s&box Editor" : "s&box Game",
+				["name"] = Application.IsEditor ? "frtbox-editor" : "frtbox-game",
+				["title"] = Application.IsEditor ? "f&rtbox Editor" : "f&rtbox Game",
 				["version"] = $"{Sandbox.Application.Version}",
-				["description"] = "Live tools for this s&box instance"
+				["description"] = "Live tools for this f&rtbox instance"
 			},
 			["instructions"] = Instructions + McpSession.Instructions,
 			["_meta"] = McpSession.Metadata

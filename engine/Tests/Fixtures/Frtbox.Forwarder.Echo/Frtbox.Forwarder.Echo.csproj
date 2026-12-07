@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- A stand-in for an f&rtbox executable in the forwarder tests (engine/Tests/Sandbox.Test.Unit/Tools/ForwarderTests.cs): it reports what it was given. -->
+	<PropertyGroup>
+		<IsTestProject>false</IsTestProject>
+		<OutputType>Exe</OutputType>
+		<AssemblyName>frtbox-echo</AssemblyName>
+		<Nullable>disable</Nullable>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<OutputPath>$(MSBuildThisFileDirectory)..\..\..\bin\forwarder\</OutputPath>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
+		<GenerateRuntimeConfigDevFile>false</GenerateRuntimeConfigDevFile>
+		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<InvariantGlobalization>true</InvariantGlobalization>
+	</PropertyGroup>
+
+</Project>

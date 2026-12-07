@@ -12,10 +12,11 @@ namespace Sandbox;
 public sealed class YouTubePlayer
 {
 	/// <summary>
-	/// A real page the player's put in - YouTube's embedded player only plays in a page embedding it, with an origin
-	/// (error 153 otherwise, in any browser), and not one of YouTube's own (error 152). Ours, and tiny.
+	/// The page the player's put in. YouTube's embedded player only plays in a page embedding it, with an origin
+	/// (error 153 otherwise, in any browser), and not one of YouTube's own (error 152). There is no host of ours to
+	/// serve one, so this blank page has no origin and embeds may refuse to play.
 	/// </summary>
-	const string HostPage = "https://sbox.game/robots.txt";
+	const string HostPage = "about:blank";
 
 	/// <summary>
 	/// What the page's title starts with once the player's ready - the state follows it, a few times a second

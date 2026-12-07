@@ -24,17 +24,17 @@ internal sealed class PublishSettingsWidget : Widget
 		Layout.Alignment = TextFlag.Top;
 		var heading = Layout.AddRow();
 		heading.Spacing = 14;
-		heading.Add( new Label.Title( "Publishing" ) { WordWrap = false } );
+		heading.Add( new Label.Title( "Exported Content" ) { WordWrap = false } );
 		updating = heading.Add( new PreviewLoading( this, compact: true ) { Visible = false } );
 		heading.AddStretchCell();
-		referencedOnly = heading.Add( new Checkbox( "Only publish referenced assets", this ) { Value = project.Config.PublishUsedAssetsOnly } );
-		benefits = Layout.Add( new InformationBox( "<b>Smaller downloads, less unused content</b><br>Leave unused assets out of downloads. Review scenes and runtime content before publishing." ) { FixedHeight = 52 } );
+		referencedOnly = heading.Add( new Checkbox( "Only export referenced assets", this ) { Value = project.Config.PublishUsedAssetsOnly } );
+		benefits = Layout.Add( new InformationBox( "<b>Smaller exports, less unused content</b><br>Leave unused assets out of the export. Review scenes and runtime content before exporting." ) { FixedHeight = 52 } );
 		referencedOnly.ToolTip = "Include configured scenes, project settings, Resources folders and explicit rules, plus their dependencies.";
 		loading = Layout.Add( new PreviewLoading( this ) { Visible = false } );
 		selection = Layout.Add( new Widget( this ) { Layout = Layout.Column() } );
 		selection.Layout.Spacing = 14;
 		selection.Layout.Alignment = TextFlag.Top;
-		var automatic = selection.Layout.Add( new InformationBox( "Choose what ships with your game. Include everything it needs to run while keeping download sizes small.<br>Everything in the Resources/ folder is included automatically. Configured scenes and assets referenced directly or indirectly by those scenes or project settings are included too." )
+		var automatic = selection.Layout.Add( new InformationBox( "Choose what ships with your game. Include everything it needs to run while keeping exports small.<br>Everything in the Resources/ folder is included automatically. Configured scenes and assets referenced directly or indirectly by those scenes or project settings are included too." )
 		{
 			BackgroundColor = Theme.Primary,
 			VerticalSizeMode = SizeMode.CanShrink
@@ -54,7 +54,7 @@ internal sealed class PublishSettingsWidget : Widget
 			var options = Options;
 			beforePreview?.Invoke( options );
 			cancel.ThrowIfCancellationRequested();
-			var manifest = new ProjectPublisher.PackageManifest();
+			var manifest = ProjectPublisher.PackageManifest.ForStandaloneExport();
 			await manifest.BuildFromAssets( project, cancel: cancel, options: options, previewOnly: true );
 			return manifest;
 		}, () => resourceRules.Value, value => resourceRules.Value = value, footer ) );

@@ -14,8 +14,11 @@ namespace Borealis.Backend;
 public sealed partial class PassModules : IShaderModules
 {
 	readonly BackendDevice device;
-	// Cache modules, including misses, with the source timestamp and shader-file generation.
-	readonly Dictionary<string, (DateTime Time, long Checked, long Generation, PassModule Module)> modules = new( StringComparer.OrdinalIgnoreCase );
+	// Each source path's module (null for none) as of its file's time, when that was last looked at, and the shader files'
+	// generation then (ShaderLibrary.FilesGeneration): a shader file written since is looked at again at once. f&rtbox: and
+	// the content roots it found its includes in (SlangCompiler.ContentRoots): one made before a game mounted (a prewarm of
+	// the last run's stages) is read again once the game's folders are among them
+	readonly Dictionary<string, (DateTime Time, long Checked, long Generation, PassModule Module, IReadOnlyList<string> Roots)> modules = new( StringComparer.OrdinalIgnoreCase );
 
 	// Cache source paths per compiled path. A file change invalidates a cached miss.
 	readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Path, long Guessed)> slangPaths = new( StringComparer.OrdinalIgnoreCase );
@@ -212,7 +215,7 @@ public sealed partial class PassModules : IShaderModules
 
 	/// <summary>
 	/// Stages compiling on the compile threads now (started by a draw that didn't wait, or waiting for), for loads and reports;
-	/// a mount's (<see cref="CompileMounted(string, IEnumerable{string})"/>) only once a draw has asked for it.
+	/// a mount's only once a draw has asked for it.
 	/// </summary>
 	public int Compiling
 	{
@@ -309,6 +312,7 @@ public sealed partial class PassModules : IShaderModules
 	{
 		// Capture the generation before checking the file so a concurrent edit invalidates the result.
 		var generation = FilesGeneration;
+		var roots = SlangCompiler.ContentRoots;
 		var path = SlangPathOf( compiledPath );
 		var now = Environment.TickCount64;
 		lock ( modules )
@@ -321,13 +325,13 @@ public sealed partial class PassModules : IShaderModules
 		{
 			if ( !info.Exists )
 			{
-				modules[path] = (default, now, generation, null);
+				modules[path] = (default, now, generation, null, roots);
 				return null;
 			}
 
 			// Unchanged by its time; a file that was no module is read again once a shader file was written whatever its time
 			// says (an editor that keeps the time of a file it fills in)
-			if ( modules.TryGetValue( path, out var known ) && known.Time == info.LastWriteTimeUtc && (known.Module is not null || known.Generation == generation) )
+			if ( modules.TryGetValue( path, out var known ) && known.Time == info.LastWriteTimeUtc && (known.Module is not null ? ReferenceEquals( known.Roots, roots ) : known.Generation == generation) )
 			{
 				modules[path] = known with { Checked = now, Generation = generation };
 				return known.Module;
@@ -348,10 +352,12 @@ public sealed partial class PassModules : IShaderModules
 			text = "";
 		}
 
-		var module = ShaderDeclaration.KindOf( text ) == ShaderModuleKind.Pass ? Kept( PassModule.FromText( info.FullName, text, IncludeFolders() ) ) : null;
+		var includes = IncludeFolders();
+		roots = SlangCompiler.ContentRoots;
+		var module = ShaderDeclaration.KindOf( text ) == ShaderModuleKind.Pass ? Kept( PassModule.FromText( info.FullName, text, includes ) ) : null;
 		ReportNotes( Path.GetFileName( path ), text );
 		module?.ReadDerived();
-		lock ( modules ) modules[path] = (info.LastWriteTimeUtc, now, generation, module);
+		lock ( modules ) modules[path] = (info.LastWriteTimeUtc, now, generation, module, roots);
 		return module;
 	}
 
@@ -574,8 +580,9 @@ public sealed partial class PassModules : IShaderModules
 	}
 
 	/// <summary>
-	/// Builds the module text and content-hashed file name used by both <see cref="EmbeddedFolder"/> and
-	/// <see cref="CompileEmbeddedOfflineAsync"/>.
+	/// The module made from an outdated shader's embedded source, and the file name it's written as (<c>stem.hash.shader</c>,
+	/// by its contents) in <see cref="EmbeddedFolder"/>: where the device compiles it, and where an offline compile of it
+	/// (<c>stem.hash.shader_c</c> beside it) is read from first.
 	/// </summary>
 	public static (string FileName, string Text) EmbeddedModuleFile( ShaderFile shader, IReadOnlyDictionary<string, string> source, IReadOnlyList<string> includeFolders = null )
 	{
@@ -585,37 +592,6 @@ public sealed partial class PassModules : IShaderModules
 		var text = PassConverter.FromEmbedded( source, features, stem, Found( includeFolders ) );
 		var hash = Convert.ToHexString( System.Security.Cryptography.SHA256.HashData( System.Text.Encoding.UTF8.GetBytes( text ) ), 0, 8 ).ToLowerInvariant();
 		return ($"{stem}.{hash}.shader", text);
-	}
-
-	/// <summary>
-	/// Writes the module from an outdated shader's embedded source and compiles its supported stage combinations beside
-	/// it. Returns null and logs the reason if the shader cannot supply a module.
-	/// </summary>
-	public static async Task<OfflineResult?> CompileEmbeddedOfflineAsync( string compiledFile, string folder, SlangCompiler compiler, Action<string> log = null )
-	{
-		ShaderFile shader;
-		try
-		{
-			shader = ShaderFile.LoadOutdated( compiledFile );
-		}
-		catch ( Exception e ) when ( e is InvalidDataException or IOException or EndOfStreamException )
-		{
-			log?.Invoke( $"{Path.GetFileName( compiledFile )}: unreadable, {e.Message}" );
-			return null;
-		}
-
-		if ( shader.Outdated is null || shader.EmbeddedSource is not { } source || PassConverter.RefuseEmbedded( source ) is not null )
-		{
-			log?.Invoke( $"{Path.GetFileName( compiledFile )}: no module to compile{(shader.Outdated is null ? " (not outdated)" : "")}" );
-			return null;
-		}
-
-		var (name, text) = EmbeddedModuleFile( shader, source, [.. SlangCompiler.ContentFolders( SlangCompiler.ContentRoots )] );
-		Directory.CreateDirectory( folder );
-		var path = Path.Combine( folder, name );
-		if ( !File.Exists( path ) ) File.WriteAllText( path, text );
-		// Include vertex variants for devices without vertex wave operations.
-		return await compiler.CompileOfflineAsync( path, null, log, [NoVertexWaves] ).ConfigureAwait( false );
 	}
 
 	/// <summary>Whether an include is in one of <paramref name="folders"/>; null (nothing is) without any.</summary>
@@ -876,7 +852,7 @@ public sealed partial class PassModules : IShaderModules
 			// One made from a package's embedded source says why its draws stay CPU-driven (what it can't express), as information
 			if ( first && gpuDriven && module.GeneratesGpuDriven ) Info?.Invoke( $"Borealis.Vulkan: {Path.GetFileName( shader.Name )} draws CPU-driven: its GPU-driven form doesn't compile: {e.Errors}" );
 			else if ( first && gpuDriven ) Error?.Invoke( $"{Path.GetFileName( module.Path )}'s GPU-driven form doesn't compile, so {Path.GetFileName( shader.Name )}'s GPU-driven draws stay CPU-driven: {e.Errors}" );
-			else if ( first ) Error?.Invoke( $"{Path.GetFileName( module.Path )} doesn't compile, so {Path.GetFileName( shader.Name )} {(shader.Outdated is null ? "draws from its compiled programs" : "draws the error shader")}: {e.Errors}" );
+			else if ( first ) Error?.Invoke( $"{Path.GetFileName( module.Path )} doesn't compile, so {Path.GetFileName( shader.Name )} {(shader.Outdated is null && !shader.ModuleOnly ? "draws from its compiled programs" : "draws the error shader")}: {e.Errors}" );
 			return null;
 		}
 	}

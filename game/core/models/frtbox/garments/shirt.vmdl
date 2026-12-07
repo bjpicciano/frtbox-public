@@ -1,0 +1,13 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	// Empty on purpose: the importer asks engine/Frtbox.Backend.Animation/Citizen/PlaceholderGarments.cs for this model first.
+	rootNode = 
+	{
+		_class = "RootNode"
+		children = []
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}

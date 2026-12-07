@@ -108,10 +108,9 @@ internal sealed class Options
 
 		if ( options.CallTool is not null )
 		{
-			// A one-shot call attaches; launching an instance only to close it again is never what's wanted.
 			options.Mode ??= "--connect";
-			if ( options.Mode != "--connect" )
-				throw new ArgumentException( "--call attaches to a running instance and can only be combined with --connect." );
+			if ( options.Mode is not ("--connect" or "--project") )
+				throw new ArgumentException( "--call attaches to a running instance or opens the project's editor, so it can only be combined with --connect or --project." );
 		}
 
 		if ( (options.TemplateName ?? options.Folder) is not null && options.Mode != "--new" )

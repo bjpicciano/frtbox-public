@@ -53,12 +53,14 @@ internal static class ResourceLoader
 		var types = GetAssetTypes();
 
 		var allFiles = fileSystem.FindFile( "/", "*", true ).ToArray();
+		var sources = SourceOnlyTypes( allFiles, types );
 
 		// Union GameResource extensions with native-only ones so PathIndex covers everything.
 		var allExtensions = new HashSet<string>( types.Keys, StringComparer.OrdinalIgnoreCase );
 		allExtensions.UnionWith( NativeExtensions );
 
 		RegisterPaths( allFiles, allExtensions );
+		RegisterPaths( [.. sources.Keys], new HashSet<string>( sources.Keys.Select( System.IO.Path.GetExtension ), StringComparer.OrdinalIgnoreCase ) );
 		types = LoadUncompiledResources( [new EnumeratedMount( fileSystem, null, allFiles )], types, new() { ReloadExisting = reloadExisting } );
 
 		var allResources = new List<GameResource>();
@@ -66,7 +68,7 @@ internal static class ResourceLoader
 
 		foreach ( var file in allFiles )
 		{
-			if ( !typesByExtension.TryGetValue( System.IO.Path.GetExtension( file.AsSpan() ), out var type ) )
+			if ( !typesByExtension.TryGetValue( System.IO.Path.GetExtension( file.AsSpan() ), out var type ) && !sources.TryGetValue( file, out type ) )
 				continue;
 			if ( type.IsUncompiled )
 				continue;
@@ -158,6 +160,14 @@ internal static class ResourceLoader
 			mountFiles.Add( new EnumeratedMount( mount.FileSystem, mount.Title, files ) );
 		}
 
+		var sources = new List<Dictionary<string, AssetTypeAttribute>>( mountFiles.Count );
+		foreach ( var mount in mountFiles )
+		{
+			var mountSources = SourceOnlyTypes( mount.Files, types );
+			foreach ( var file in mountSources.Keys ) Game.Resources.RegisterPath( file );
+			sources.Add( mountSources );
+		}
+
 		ScriptSystem.PreparedScriptFiles preparedScripts = null;
 		if ( options.ScriptPreparation is { } preparationTask && GlobalContext.Current != GlobalContext.Menu && !GlobalContext.Current.ReceivesNetworkScripts )
 		{
@@ -191,6 +201,7 @@ internal static class ResourceLoader
 				LoadingScreen.Title = $"Loading {title}";
 			}
 
+			using var prefetch = ResourcePrefetch.Start( fileSystem, files, types, sources[m], options ); // f&rtbox: what the loop loads, read and parsed ahead on other threads
 			for ( int i = 0; i < files.Count; i++ )
 			{
 				var file = files[i];
@@ -199,7 +210,7 @@ internal static class ResourceLoader
 				{
 					LoadProgress.Report( (double)processedFiles++ / totalFiles );
 				}
-				if ( !typesByExtension.TryGetValue( System.IO.Path.GetExtension( file.AsSpan() ), out var type ) ) continue;
+				if ( !typesByExtension.TryGetValue( System.IO.Path.GetExtension( file.AsSpan() ), out var type ) && !sources[m].TryGetValue( file, out type ) ) continue;
 				if ( type.IsUncompiled ) continue;
 				if ( includeExtension is not null && !includeExtension( System.IO.Path.GetExtension( file ) ) ) continue;
 
@@ -210,6 +221,7 @@ internal static class ResourceLoader
 
 				try
 				{
+					using var served = prefetch.Serve( file ); // f&rtbox: this load alone takes what was read ahead of the file
 					var se = Game.Resources.LoadGameResource( type, file, fileSystem, true, options.SourcePackage, knownToExist: true );
 					if ( se != null ) allResources.Add( se );
 				}
@@ -233,6 +245,24 @@ internal static class ResourceLoader
 
 		foreach ( var type in types )
 			AddWatcherForType( type.Value );
+	}
+
+	private static Dictionary<string, AssetTypeAttribute> SourceOnlyTypes( IReadOnlyCollection<string> files, IReadOnlyDictionary<string, AssetTypeAttribute> types )
+	{
+		var bySource = new Dictionary<string, AssetTypeAttribute>( StringComparer.OrdinalIgnoreCase );
+		foreach ( var type in types.Values )
+		{
+			if ( !type.IsUncompiled ) bySource[$".{type.Extension}"] = type;
+		}
+
+		var present = new HashSet<string>( files, StringComparer.OrdinalIgnoreCase );
+		var sources = new Dictionary<string, AssetTypeAttribute>( StringComparer.OrdinalIgnoreCase );
+		foreach ( var file in files )
+		{
+			if ( bySource.TryGetValue( System.IO.Path.GetExtension( file ), out var type ) && !present.Contains( file + "_c" ) )
+				sources[file] = type;
+		}
+		return sources;
 	}
 
 	/// <summary>
@@ -383,7 +413,9 @@ internal static class ResourceLoader
 			return;
 
 		var watcher = fileSystem.Watch( $"*{type.RuntimeExtension}" );
-		watcher.OnChanges += watch =>
+		// f&rtbox: and the source, which is what a resource with no compiled file beside it loads from
+		var sourceWatcher = type.IsUncompiled ? null : fileSystem.Watch( $"*.{type.Extension}" );
+		Action<FileWatch> changed = watch =>
 		{
 			if ( context.FileMount != fileSystem || context.ResourceSystem is null )
 				return;
@@ -392,12 +424,15 @@ internal static class ResourceLoader
 			using var scope = new GlobalContext.GlobalContextScope( context );
 			OnAssetFilesChanged( watch, type );
 		};
+		watcher.OnChanges += changed;
+		if ( sourceWatcher is not null ) sourceWatcher.OnChanges += changed;
 
-		var subscription = new WatcherSubscription( watcher );
+		var subscription = new WatcherSubscription( watcher, sourceWatcher );
 		watchers[key] = subscription;
 		subscription.CancellationRegistration = context.CancellationTokenSource.Token.Register( () =>
 		{
 			watcher.Dispose();
+			sourceWatcher?.Dispose();
 			watchers.Remove( key );
 		} );
 	}
@@ -439,7 +474,8 @@ internal static class ResourceLoader
 		foreach ( var f in watch.Changes )
 		{
 			string path = Resource.FixPath( f );
-			if ( !path.EndsWith( "_c" ) )
+			// f&rtbox: a source with no compiled file beside it is the resource's own file
+			if ( !path.EndsWith( "_c" ) && (fs.FileExists( path + "_c" ) || !path.EndsWith( $".{type.Extension}", StringComparison.OrdinalIgnoreCase )) )
 				path += "_c";
 
 			// Added?
@@ -471,6 +507,9 @@ internal static class ResourceLoader
 
 			// check what part of the resource was modified - compiled or source - do events
 			bool isModifiedCompiled = resource.TryLoadFromData( data );
+			// f&rtbox: a source whose contents the resource already has (the editor reloaded it when saving) is no change
+			if ( !isModifiedCompiled && !path.EndsWith( "_c" ) )
+				continue;
 			bool isModifiedSource = false;
 			if ( isModifiedCompiled && fs.FileExists( resource.ResourcePath ) )
 			{
@@ -520,7 +559,7 @@ internal static class ResourceLoader
 	/// <summary>
 	/// Releases the cancellation callback as well as the watcher when cleared before context shutdown.
 	/// </summary>
-	private sealed class WatcherSubscription( FileWatch watcher ) : IDisposable
+	private sealed class WatcherSubscription( FileWatch watcher, FileWatch sourceWatcher = null ) : IDisposable
 	{
 		/// <summary>
 		/// Context cancellation callback owned by this subscription.
@@ -532,6 +571,7 @@ internal static class ResourceLoader
 		{
 			CancellationRegistration.Dispose();
 			watcher.Dispose();
+			sourceWatcher?.Dispose();
 		}
 	}
 }

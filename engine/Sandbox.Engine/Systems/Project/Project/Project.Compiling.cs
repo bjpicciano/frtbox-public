@@ -85,6 +85,7 @@ public partial class Project
 
 	internal static void TakeCacheFingerprints()
 	{
+		foreach ( var own in All.Where( x => x.OwnCompileCacheApplies ) ) own.TakeOwnCompileInputs();
 		var projects = All.Where( x => x.CacheAssemblies ).ToList();
 		if ( projects.Count == 0 ) return;
 
@@ -262,6 +263,7 @@ public partial class Project
 					compiler.Group.ClearForRecompile( compiler );
 			}
 		}
+		else if ( OwnCompileCacheApplies ) LoadOwnCompiles();
 	}
 
 	private bool LoadCachedAssembly( Compiler compiler, string fingerprint )
@@ -508,6 +510,8 @@ public partial class Project
 						Log.Warning( $"Failed to write cached assembly for project {project.Config.FullIdent}: {ex.Message}" );
 					}
 				}
+
+				if ( project.OwnCompileCacheApplies ) project.SaveOwnCompile( assembly.Compiler, assembly.AssemblyData, cll );
 			}
 		}
 	}
@@ -561,7 +565,7 @@ public partial class Project
 			.Select( d => new CodeArchive.AdditionalFile( d.Description, "surfaces/" + System.IO.Path.ChangeExtension( d.Path, Generator.SurfaceClassWriter.Extension ) ) );
 	}
 
-	static bool IsRetailGameClient => Application.IsRetail && !Application.IsEditor && !Application.IsUnitTest &&
+	static bool IsRetailGameClient => !Application.IsEditor && !Application.IsUnitTest && // f&rtbox: every game client is a retail one, there being no developer build of it: it builds the game optimized, as a retail client does
 		!Application.IsHeadless && !Application.IsStandalone;
 
 	bool UseBundledGameCache => IsRetailGameClient && IsBundledGame();

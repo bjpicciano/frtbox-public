@@ -97,7 +97,8 @@ internal static class SceneSource
 
 		try
 		{
-			if ( !editor.IsMounted && FindAsset( source ) is { } asset )
+			// Only where the asset system keeps compiled files: f&rtbox reads scenes from their source (HasCompiledFile is false)
+			if ( !editor.IsMounted && FindAsset( source ) is { HasCompiledFile: true } asset )
 			{
 				var path = asset.GetCompiledFile( true );
 				// Clear all removes the runtime scene too. Materialize the ordinary resource when play next needs it.

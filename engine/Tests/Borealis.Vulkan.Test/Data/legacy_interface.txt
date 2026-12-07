@@ -206,6 +206,15 @@ float4 Tex2DTriplanar(in Texture2D texture,in SamplerState samplerState,PixelInp
 #include "sbox/envmap_filtering.slangh"
 == legacy/ffd.fxc
 #include "sbox/ffd.slangh"
+== legacy/frtbox/embedded_terrain.slangh
+#ifndef FRTBOX_EMBEDDED_TERRAIN_SLANGH
+#define FRTBOX_EMBEDDED_TERRAIN_SLANGH
+#ifdef TERRAIN_H
+extension Terrain{
+  static float GetHeight(float3 worldPos){...}
+}
+#endif
+#endif
 == legacy/instancing.fxc
 #include "sbox/instancing.slangh"
 == legacy/light_probe_volume.fxc
@@ -2025,6 +2034,7 @@ float WrapNdotL(float flNdotL,float4 vWrap){...}
 float OpaqueFade(float flOpacity,float4 vPositionSs){...}
 void OpaqueFadeDepth(float flOpacity,float2 vPositionSs){...}
 static bool s_bSpecularDropped=false;
+static bool s_bScreenReflectionsDropped=false;
 void ComputeDiffuseAndSpecularTerms(out float3 o_vDiffuseTerm,out float3 o_vSpecularTerm,out float3 o_vTransmissiveTerm,bool bDiffuse,bool bSpecular,bool bTransmissive,const FinalCombinerInput_t f,float3 vPositionToLightDirWs,float3 vPositionToCameraDirWs,float2 vDiffuseExponent,float flNDotL){...}
 void ComputeDiffuseAndSpecularTerms(out float3 o_vDiffuseTerm,out float3 o_vSpecularTerm,out float3 o_vTransmissiveTerm,bool bDiffuse,bool bSpecular,bool bTransmissive,const FinalCombinerInput_t f,float3 vPositionToLightDirWs,float3 vPositionToCameraDirWs,float2 vDiffuseExponent){...}
 float3 ComputePerVertexTransmissiveLighting(float3 vPositionWs,float3 vNormalWs,float3 vTransmissionFalloffCoefficient,float flMinThickness){...}
@@ -3263,9 +3273,11 @@ UiGroup("Fade,400/10");
 >;
 Float3Attribute(LightSim_MaterialTint,g_vColorTint);
 #endif
+#if ( S_UV2_CONTROLS )
 bool g_bUseSecondaryUvForDetailTexture<Default(1.0);
 UiGroup("Detail Texture,170");
 >;
+#endif
 #ifdef SHARED_STANDARD_VS_INPUT_DEFINED
 PS_INPUT VS_SharedStandardProcessing(const VS_INPUT i){...}
 #endif

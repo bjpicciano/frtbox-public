@@ -556,7 +556,7 @@ public sealed partial class IndirectLightVolume : Component, Component.ExecuteIn
 		var preview = usePreview ? _bakePreview : null;
 		var (irradiance, distance, relocation) = preview ?? (IrradianceTexture, DistanceTexture, RelocationTexture);
 
-		if ( !irradiance.IsValid() || !distance.IsValid() || !relocation.IsValid() )
+		if ( !irradiance.IsValid() || !distance.IsValid() || !relocation.IsValid() || irradiance.IsError || distance.IsError || relocation.IsError ) // f&rtbox: a bake that isn't here (s&box's, compiled) is none
 			return false;
 
 		var probeCounts = ProbeCounts;

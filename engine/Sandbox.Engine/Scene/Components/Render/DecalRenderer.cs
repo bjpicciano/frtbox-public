@@ -4,7 +4,7 @@ namespace Sandbox;
 /// Component that creates a projected decal relative to its GameObject.
 /// </summary>
 [Hide]
-[Obsolete( "DecalRenderer is obsolete, use Decal which uses textures instead of materials https://sbox.game/dev/doc/reference/components/decals/" )]
+[Obsolete( "DecalRenderer is obsolete, use Decal which uses textures instead of materials" )]
 public class DecalRenderer : Renderer, Component.ExecuteInEditor
 {
 	[Obsolete]

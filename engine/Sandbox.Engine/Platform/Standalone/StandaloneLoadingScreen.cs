@@ -47,9 +47,14 @@ internal static class StandaloneLoadingScreen
 	static RealTimeSince sinceUnsettled;
 	static RealTimeSince sinceTick;
 
-	static bool IsActive => Application.IsStandalone && !Application.IsHeadless;
+	static bool IsActive => Frtbox.GameClient.ShowsOnlyTheGame && !Application.IsHeadless;
 
 	static bool IsLoading => Standalone.IsLoadingGame || LoadingScreen.IsVisible;
+
+	/// <summary>
+	/// It's drawn over the game: loading, or still fading out.
+	/// </summary>
+	internal static bool IsShowing => IsActive && opacity > 0;
 
 	/// <summary>
 	/// Take over from the startup splash once the game has its window, carrying its bar on.
@@ -173,6 +178,7 @@ internal static class StandaloneLoadingScreen
 		}
 
 		var (barX, barY, barWidth, barHeight) = GameStartupWindow.BarRect( width, height );
+		Frtbox.GameClient.DrawLoadingStatus( width, height, barY, opacity ); // f&rtbox: a client has no menu's loading overlay to say what is loading
 		Graphics.DrawRoundedRectangle( new Rect( barX, barY, barWidth, barHeight ), TrackColor.WithAlpha( opacity ) );
 
 		var filled = (int)(barWidth * shownProgress);

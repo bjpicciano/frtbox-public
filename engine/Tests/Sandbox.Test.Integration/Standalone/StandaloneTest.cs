@@ -35,10 +35,12 @@ public class StandaloneTest
 		var tempFolderName = Guid.NewGuid().ToString();
 		config.TargetDir = Path.Combine( Path.GetTempPath(), tempFolderName, "sboxexportest" );
 		config.AppId = 480; // SpaceWar AppID
-		config.TargetIcon = "core/tools/images/hammer/appicon.ico"; // the wizard always offers one, so exercise the icon path
+		// f&rtbox: upstream's icon is Facepunch's and not in the repository
+		config.TargetIcon = ExportContents.WriteIcon( Path.Combine( Path.GetTempPath(), tempFolderName ) ); // the wizard always offers one, so exercise the icon path
 
 		// We'll test to make sure this env var isn't changed by running the exported game
-		var oldEnginePath = Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE", EnvironmentVariableTarget.User );
+		// f&rtbox: the launcher's variable is FRTBOX_ENGINE
+		var oldEnginePath = Environment.GetEnvironmentVariable( "FRTBOX_ENGINE", EnvironmentVariableTarget.User );
 		var newEnginePath = oldEnginePath;
 
 		try
@@ -66,7 +68,7 @@ public class StandaloneTest
 				var executable = Path.Combine( config.TargetDir, $"{config.ExecutableName}.exe" );
 				Assert.IsTrue( File.Exists( executable ), "Export is missing its executable" );
 
-				foreach ( var file in new[] { "sbox-standalone.dll", "sbox-standalone.runtimeconfig.json" } )
+				foreach ( var file in new[] { "frtbox-standalone.dll", "frtbox-standalone.runtimeconfig.json" } )
 				{
 					Assert.IsTrue( File.Exists( Path.Combine( config.TargetDir, "bin", "managed", file ) ), $"Export is missing bin/managed/{file}" );
 				}
@@ -86,7 +88,7 @@ public class StandaloneTest
 				var versionInfo = FileVersionInfo.GetVersionInfo( executable );
 				Assert.AreEqual( project.Config.Title, versionInfo.ProductName, "Executable's version info should name the game" );
 				Assert.AreEqual( project.Config.Title, versionInfo.FileDescription, "Executable's version info should name the game" );
-				Assert.IsFalse( (versionInfo.OriginalFilename ?? "").Contains( "sbox-standalone" ), "Executable still carries the template's version info" );
+				Assert.IsFalse( (versionInfo.OriginalFilename ?? "").Contains( "frtbox-standalone" ), "Executable still carries the template's version info" );
 
 				// Resource names are UTF-16 in the PE resource directory, RCDATA contents are our UTF-8 JSON
 				var image = File.ReadAllBytes( executable );
@@ -97,69 +99,37 @@ public class StandaloneTest
 				Assert.IsTrue( image.AsSpan().IndexOf( System.Text.Encoding.UTF8.GetBytes( $"\"Ident\":\"{project.Config.Ident}\"" ) ) >= 0, "Executable's manifest doesn't name the game" );
 
 				// Nothing references surfaces as assets, without them every MeshComponent fails to build
-				Assert.IsTrue( File.Exists( Path.Combine( config.TargetDir, "core", "surfaces", "default.surface_c" ) ), "Export is missing core/surfaces/default.surface_c" );
+				Assert.IsTrue( File.Exists( Path.Combine( config.TargetDir, "core", "surfaces", "default.surface" ) ), "Export is missing core/surfaces/default.surface" );
+
+				// f&rtbox: what an export of ours holds beyond this
+				ExportContents.Check( config.TargetDir );
 			}
 
 			//
 			// Run the exported project, make sure it launches and exits cleanly
 			//
 			{
-				using var process = new Process
-				{
-					StartInfo = new ProcessStartInfo
-					{
-						FileName = Path.Combine( config.TargetDir, $"{config.ExecutableName}.exe" ),
-						WorkingDirectory = config.TargetDir,
-						Arguments = "-headless -test-standalone",
-						RedirectStandardError = true,
-						UseShellExecute = false,
-						CreateNoWindow = true
-					}
-				};
-
-				// forward error output so we know why it's failed
-				process.ErrorDataReceived += ( sender, e ) =>
-				{
-					if ( e.Data != null )
-						Console.Error.WriteLine( e.Data );
-				};
-
-				bool success = process.Start();
-				Assert.IsTrue( success, "Failed to start standalone exe" );
-
-				process.BeginErrorReadLine();
-
-				// A hung exe would otherwise stall the whole serial suite - kill it after a generous timeout
-				using var timeout = new CancellationTokenSource( TimeSpan.FromMinutes( 5 ) );
-
-				try
-				{
-					await process.WaitForExitAsync( timeout.Token );
-				}
-				catch ( OperationCanceledException )
-				{
-					process.Kill( entireProcessTree: true );
-					Assert.Fail( "Standalone exe didn't exit within 5 minutes - killed the process" );
-				}
-
-				int exitCode = process.ExitCode;
-				Assert.AreEqual( 0, exitCode, $"Process exited with code {exitCode}" );
+				// f&rtbox: run from another folder with the checkout out of its environment, so it can only load what it carries
+				var moved = ExportedGame.MoveAway( config.TargetDir, Path.Combine( Path.GetTempPath(), tempFolderName ) );
+				var run = await ExportedGame.Run( moved, config.ExecutableName, ["-headless", "-test-standalone"], TimeSpan.FromMinutes( 5 ) );
+				Assert.AreEqual( 0, run.ExitCode, $"Process exited with code {run.ExitCode}:\n{run.Tail}" );
+				ExportedGame.AssertSelfContained( run, moved );
 			}
 		}
 		finally
 		{
 			CleanOutput( config );
 
-			newEnginePath = Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE", EnvironmentVariableTarget.User );
+			newEnginePath = Environment.GetEnvironmentVariable( "FRTBOX_ENGINE", EnvironmentVariableTarget.User );
 
 			if ( oldEnginePath != newEnginePath )
 			{
 				// Put it back so other tests still work
-				Environment.SetEnvironmentVariable( "FACEPUNCH_ENGINE", oldEnginePath, EnvironmentVariableTarget.User );
+				Environment.SetEnvironmentVariable( "FRTBOX_ENGINE", oldEnginePath, EnvironmentVariableTarget.User );
 			}
 		}
 
-		Assert.AreEqual( oldEnginePath, newEnginePath, "The standalone exe overwrote the user-level FACEPUNCH_ENGINE" );
+		Assert.AreEqual( oldEnginePath, newEnginePath, "The standalone exe overwrote the user-level FRTBOX_ENGINE" );
 	}
 
 	private void CleanOutput( ExportConfig config )

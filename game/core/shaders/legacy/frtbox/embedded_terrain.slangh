@@ -1,0 +1,16 @@
+// Terrain::GetHeight as terrain/TerrainCommon.hlsl had it when it took a world position. Included after sbox/embedded_end.slangh by
+// the converter (EmbeddedCompatibility.Apply), only for a program whose text uses the older terrain names.
+#ifndef FRTBOX_EMBEDDED_TERRAIN_SLANGH
+#define FRTBOX_EMBEDDED_TERRAIN_SLANGH
+
+#ifdef TERRAIN_H
+extension Terrain
+{
+	static float GetHeight( float3 worldPos )
+	{
+		return Terrain::GetWorldHeight( worldPos );
+	}
+}
+#endif
+
+#endif // FRTBOX_EMBEDDED_TERRAIN_SLANGH

@@ -35,6 +35,7 @@ internal class ClassParser : BaseParser
 		if ( func != null )
 		{
 			func.Class = Class;
+			func.DefLine = trimmedLine;
 			func.Location = Location;
 			func.TakeAttributes( Attributes );
 			Class.Functions.Add( func );
@@ -47,6 +48,7 @@ internal class ClassParser : BaseParser
 		Variable var = Variable.Parse( line );
 		if ( var != null )
 		{
+			var.DefLine = trimmedLine;
 			var.Location = Location;
 			var.TakeAttributes( Attributes );
 			Class.Variables.Add( var );

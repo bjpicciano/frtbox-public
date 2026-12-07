@@ -1,0 +1,83 @@
+{
+	"_comment": "Pins for the Qt glue's dependencies. qtglue.py fetches them into the shared dependency cache (FRTBOX_DEPS, default %LOCALAPPDATA%\\frtbox\\deps or ~/.cache/frtbox/deps); a changed pin selects a new cache directory.",
+	"qt": {
+		"_comment": "Official open-source Qt builds, only the qtbase and qtsvg archives (plus ICU on Linux), fetched from Qt's online repository and checked against these SHA-256s. On a Qt upgrade re-verify the private QMetaObjectBuilder use behind managed type names (support.cpp, which static_asserts this version) with the ToolsTest stylesheet tests.",
+		"version": "6.8.3",
+		"repository": {
+			"llvm-mingw": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_683/qt6_683/",
+			"msvc": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_683/qt6_683/",
+			"gcc": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_683/qt6_683/"
+		},
+		"archives": {
+			"llvm-mingw": [
+				{
+					"path": "qt.qt6.683.win64_llvm_mingw/6.8.3-202503201308qtbase-Windows-Windows_11_23H2-Clang-Windows-Windows_11_23H2-X86_64.7z",
+					"sha256": "c26bf42dbc7264279e8cd02aae6da2119e21647dc5d25fdbf18436b87889a060"
+				},
+				{
+					"path": "qt.qt6.683.win64_llvm_mingw/6.8.3-202503201308qtsvg-Windows-Windows_11_23H2-Clang-Windows-Windows_11_23H2-X86_64.7z",
+					"sha256": "32baa63c564bb663faec73ae3c3790f1f4a1a5fedd0d2a85355bc602c5381fd6"
+				}
+			],
+			"msvc": [
+				{
+					"path": "qt.qt6.683.win64_msvc2022_64/6.8.3-0-202503201308qtbase-Windows-Windows_11_23H2-MSVC2022-Windows-Windows_11_23H2-X86_64.7z",
+					"sha256": "41688269fac0565db956c66d9eecae777d16197e0c02cd81b88640c1f5d73d3f"
+				},
+				{
+					"path": "qt.qt6.683.win64_msvc2022_64/6.8.3-0-202503201308qtsvg-Windows-Windows_11_23H2-MSVC2022-Windows-Windows_11_23H2-X86_64.7z",
+					"sha256": "48d1d798894cbf8696a0010fcfdeafea652b35159c56ea2060ee85ce3d0048f7"
+				}
+			],
+			"gcc": [
+				{
+					"path": "qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345qtbase-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z",
+					"sha256": "d8fe882cae71284a7ca906b70b42840376882fe96f22fce1ba5a7a70ceeec799"
+				},
+				{
+					"path": "qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345qtsvg-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z",
+					"sha256": "e330eb3abed3e0b9c9a278da971ec67306969f35020a3d54350a6ee86d57983d"
+				},
+				{
+					"path": "qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345icu-linux-Rhel8.6-x86_64.7z",
+					"sha256": "a2543496e1280c6fa348e0791def5026d5bde9e5749d9fc2244866ab0bee8aed"
+				}
+			]
+		}
+	},
+	"qtads": {
+		"version": "5.1.1",
+		"repository": "https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git",
+		"commit": "023ce95934fecfd4cf5c672c9c404fabe0f54923"
+	},
+	"cmake": {
+		"version": "4.4.5",
+		"windows": {
+			"url": "https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-windows-x86_64.zip",
+			"sha256": "326c826486d46a23cf9d5a1c9ee3a567d427bdd02c4a34071937a2a675cff004"
+		},
+		"linux": {
+			"url": "https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
+			"sha256": "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"
+		}
+	},
+	"ninja": {
+		"version": "1.13.2",
+		"windows": {
+			"url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
+			"sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65"
+		},
+		"linux": {
+			"url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-linux.zip",
+			"sha256": "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6"
+		}
+	},
+	"toolchains": {
+		"llvm-mingw": {
+			"_comment": "The toolchain the glue builds with and whose libc++ ships beside it, kept in <deps>/toolchains.",
+			"name": "llvm-mingw-20261020-ucrt-x86_64",
+			"url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261020/llvm-mingw-20261020-ucrt-x86_64.zip",
+			"sha256": "fd5462b7f5d93b2ff981fcd3f9c7e427e47f3203c64ea91c27bcc444eebd74cd"
+		}
+	}
+}

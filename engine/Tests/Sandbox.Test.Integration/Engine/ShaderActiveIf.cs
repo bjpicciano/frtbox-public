@@ -37,9 +37,6 @@ public class ShaderActiveIfTest
 	public void MissingOptionalTexturesUseFallbacks()
 	{
 		if ( Environment.GetEnvironmentVariable( "SBOX_TEST_GRAPHICS" ) != "1" ) Missing.Gpu( "Requires Vulkan." );
-		var assets = System.IO.Path.Combine( Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE" ), "addons/citizen/Assets" );
-		FullFileSystem.AddProjectPath( "activeif-citizen", Project.NativeSearchPath( assets ) );
-		g_pResourceSystem.InvalidateDatabase();
 		var messages = new List<string>();
 		void OnMessage( LogEvent e ) { messages.Add( e.Message ); }
 		Logging.OnMessage += OnMessage;
@@ -64,8 +61,8 @@ public class ShaderActiveIfTest
 		{
 			foreach ( var name in new[] { "complex", "skin" } )
 			{
-				// Use existing compiled materials that legitimately omit the optional textures.
-				var material = LegacyMaterial( name );
+				// A material made from the shader alone, so it omits the optional textures.
+				var material = ShaderOnlyMaterial( name );
 				try
 				{
 					Assert.IsTrue( material.IsValid );
@@ -95,7 +92,7 @@ public class ShaderActiveIfTest
 				}
 				finally { material.Destroy(); }
 			}
-			var active = LegacyMaterial( "skin" );
+			var active = ShaderOnlyMaterial( "skin" );
 			try
 			{
 				messages.Clear();
@@ -116,12 +113,11 @@ public class ShaderActiveIfTest
 		}
 		finally { Logging.OnMessage -= OnMessage; scene.Destroy(); }
 
-		Material LegacyMaterial( string name )
+		Material ShaderOnlyMaterial( string name )
 		{
-			var relative = name == "skin" ? "models/citizen/skin/skeleton/Textures/skeleton_skin.vmat" : "models/citizen_clothes/dress/simple_dress/textures/simple_dress_blue.vmat";
-			var loaded = Material.Load( relative );
-			Assert.IsNotNull( loaded, "Citizen fixture missing." );
-			return loaded.CreateCopy();
+			var created = Material.Create( $"activeif_{name}", $"shaders/{name}.shader" );
+			Assert.IsNotNull( created, $"Couldn't create a shaders/{name}.shader material." );
+			return created;
 		}
 
 		void Render( Material material )

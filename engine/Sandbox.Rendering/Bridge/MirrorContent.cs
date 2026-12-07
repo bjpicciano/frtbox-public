@@ -118,7 +118,8 @@ internal static class MirrorContent
 
 		// Every mesh: a model built in code has no default mesh groups (native draws them all)
 		RenderMesh mesh;
-		if ( gpu.AsyncModels )
+		// f&rtbox: a model replaced every frame (Frtbox.RebuiltModels)
+		if ( gpu.AsyncModels && !Frtbox.RebuiltModels.MakeNow )
 		{
 			var read = runtimeReads.TryGetValue( model, out var waiting ) ? waiting : StartRuntimeRead( model, gpu );
 			mesh = gpu.MakeModel( read, model, CreateRuntimeMesh, out pending );
@@ -126,7 +127,7 @@ internal static class MirrorContent
 			runtimeReads.Remove( model );
 			if ( mesh is null && read.Exception?.GetBaseException() is { } e ) Log.Warning( e, $"Couldn't read run-time model {model.Name}: {e.Message}" );
 		}
-		else mesh = CreateRuntimeMesh( gpu, model.ReadRenderModel( gpu.Content.TryRead ), model );
+		else mesh = CreateRuntimeMesh( gpu, model.ReadRenderModel(), model );
 
 		if ( mesh is not null ) mesh = WithOwnMaterials( model, mesh );
 		runtimeMeshes.AddOrUpdate( model, new RuntimeModel( mesh ) );
@@ -140,7 +141,7 @@ internal static class MirrorContent
 		return runtimeReads.GetValue( model, m =>
 		{
 			var weak = new WeakReference<Model>( m );
-			var started = gpu.ReadModelAsync( external => weak.TryGetTarget( out var alive ) && !alive.native.IsNull ? alive.ReadRenderModel( external ) : null,
+			var started = gpu.ReadModelAsync( () => weak.TryGetTarget( out var alive ) && !alive.native.IsNull ? alive.ReadRenderModel() : null,
 				SceneObject.ModelDraws.For( m ).Draws, static ( draws, mesh, draw ) => RuntimeDrawSource( draws, mesh, draw ) is not null );
 			lock ( readOrder ) readOrder.Enqueue( (weak, started, System.Diagnostics.Stopwatch.GetTimestamp()) );
 			return started;

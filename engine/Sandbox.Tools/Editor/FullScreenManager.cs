@@ -58,20 +58,15 @@ internal partial class FullScreenManager
 		}
 	}
 
+	// f&rtbox: the Qt glue keeps a maximized window's off-screen frame out of its client area (WM_NCCALCSIZE), so upstream's 8 px inset left strips of the docks showing
 	private Vector2 GetTargetPosition()
 	{
-		var position = new Vector2( 0, EditorWindow.MenuWidget.Size.y );
-		if ( EditorWindow.IsMaximized )
-			position += 8;
-		return position;
+		return new Vector2( 0, EditorWindow.MenuWidget.Size.y );
 	}
 
 	private Vector2 GetTargetSize()
 	{
-		var size = EditorWindow.Size - Widget.Position - new Vector2( 0, EditorWindow.StatusBar.Size.y + 4 );
-		if ( EditorWindow.IsMaximized )
-			size -= 8;
-		return size;
+		return EditorWindow.Size - Widget.Position - new Vector2( 0, EditorWindow.StatusBar.Size.y + 4 );
 	}
 
 	private void SetWidgetLayout()

@@ -39,8 +39,13 @@ internal static class CreateInterface
 		return NativeLibrary.GetExport( module, "CreateInterface" );
 	}
 
+	internal static Func<string, string, IntPtr> ManagedProvider;
+
 	internal static IntPtr LoadInterface( string dll, string interfacename )
 	{
+		if ( ManagedProvider is not null )
+			return ManagedProvider( dll, interfacename );
+
 		var createInterface = GetCreateInterface( dll );
 		if ( createInterface == IntPtr.Zero )
 			return default;

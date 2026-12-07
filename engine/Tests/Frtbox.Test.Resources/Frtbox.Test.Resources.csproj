@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<RootNamespace>Frtbox.Test.Resources</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>disable</Nullable>
+		<VSTestResultsDirectory>$(MSBuildThisFileDirectory)obj\TestResults</VSTestResultsDirectory>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- The shared helpers need the engine running -->
+		<Compile Remove="$(MSBuildThisFileDirectory)..\Shared\**\*.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)..\Shared\HardRuleSkip.cs" Link="Shared\HardRuleSkip.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)..\Shared\TestTemp.cs;$(MSBuildThisFileDirectory)..\Shared\TestTempSetup.cs" Link="Shared\%(Filename)%(Extension)" />
+		<ProjectReference Include="..\..\Frtbox.Backend.Resources\Frtbox.Backend.Resources.csproj" />
+		<!-- The module references these without copying them (the engine ships them); the tests load them -->
+		<ProjectReference Include="..\..\Borealis.Source2\Borealis.Source2.csproj" />
+		<ProjectReference Include="..\..\Borealis.Vulkan\Borealis.Vulkan.csproj" />
+		<ProjectReference Include="..\..\Borealis.Slang\Borealis.Slang.csproj" />
+		<ProjectReference Include="..\..\Borealis.Backend\Borealis.Backend.csproj" />
+		<ProjectReference Include="..\..\Frtbox.Import\Frtbox.Import.csproj" />
+	</ItemGroup>
+</Project>

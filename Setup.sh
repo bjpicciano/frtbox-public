@@ -1,8 +1,6 @@
 #!/bin/sh
-# s&box setup for Linux and macOS (Windows: Setup.bat).
-# Downloads the prebuilt engine artifacts, builds the managed engine, shaders and
-# content, and installs git hooks that keep the artifacts current after a pull,
-# rebase or branch switch. Pass --verbose for full build output.
+# f&rtbox setup for Linux and macOS (Windows: Setup.bat).
+# Pass --verbose for full build output.
 set -e
 cd -- "$(dirname -- "$0")"
 

@@ -1,0 +1,31 @@
+{
+	"_comment": "InteropGen's Qt native target for tools.def (see engine/Tools/InteropGen/Writer/Qt). Stubs fill their table slots with exports that report once and return a default; they are the tool framework, game data and tool rendering, which a managed backend is to take over. glueFunctions are the functions of those classes that only need Qt and are implemented here (bodies in bodies.inl). bodies.inl replaces def bodies that use closed or Qt 5-only API.",
+	"prelude": "qtglue/prelude.h",
+	"includes": [ "qtglue/classes.h" ],
+	"stubClasses": [
+		"g_pToolFramework2",
+		"g_pBindSystemGlobalHotkeys",
+		"ToolGlue",
+		"CToolRenderContext",
+		"CSourcePolygonMesh",
+		"CMeshExportDocument",
+		"CGameData",
+		"CGameDataClass",
+		"CGameDataVariable",
+		"CClassInputOutputBase",
+		"CClassInput",
+		"CClassOutput",
+		"CHelperInfo",
+		"GDIVItemSet"
+	],
+	"glueFunctions": [
+		"g_pToolFramework2::SetOverrideCursor",
+		"g_pToolFramework2::Spin",
+		"g_pToolFramework2::Tools_RunFrame",
+		"g_pToolFramework2::SetWantsFullFrameRate",
+		"g_pBindSystemGlobalHotkeys::Cmd_DebugWidgetUnderMouse",
+		"g_pBindSystemGlobalHotkeys::Cmd_DebugWidgetWithFocus",
+		"g_pBindSystemGlobalHotkeys::Cmd_DebugWidgetActiveWindow"
+	],
+	"bodies": [ "bodies.inl" ]
+}

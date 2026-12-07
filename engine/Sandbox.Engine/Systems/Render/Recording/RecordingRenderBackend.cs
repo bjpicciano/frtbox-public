@@ -38,7 +38,6 @@ internal sealed class RecordingRenderBackend : RenderBackend
 	public override int SamplerIndex( SamplerState state ) => Device.SamplerIndex( state );
 	public override IntPtr UploadContext => Device.UploadContext;
 	public override void Release( object resource ) => Device.Release( resource );
-	public override byte[] ReadCompiledPrefix( string path, long most ) => Device.ReadCompiledPrefix( path, most );
 
 	// Readbacks reach the device itself (RenderSync.Readback counts them as the recorded drawing's sync points)
 	public override bool ReadPixels( Texture texture, NativeRect source, int slice, int mip, NativeRect destination, IntPtr data, ImageFormat format, int stride )

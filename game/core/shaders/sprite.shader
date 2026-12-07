@@ -1,6 +1,6 @@
 // sprite: a standalone module, the whole shader for Borealis.Vulkan (docs/reference/borealis-standalone-modules.md).
 // HEADER: DevShader = true;
-// HEADER: Description = "Sprite Shader for S&box";
+// HEADER: Description = "Sprite Shader for f&rtbox";
 
 #include "sbox/pass.slangh"
 

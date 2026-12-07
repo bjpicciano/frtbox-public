@@ -21,7 +21,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-		<PackageReference Include="Facepunch.ActionGraphs" Version="1.9.28" />
+		<ProjectReference Include="..\Frtbox.ActionGraphs\Frtbox.ActionGraphs.csproj" />
   </ItemGroup>
 
   <ItemGroup>

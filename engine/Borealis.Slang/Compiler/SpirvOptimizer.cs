@@ -19,6 +19,13 @@ internal static unsafe class SpirvOptimizer
 		"--eliminate-dead-code-aggressive --private-to-local --scalar-replacement=100 --ccp --simplify-instructions --convert-local-access-chains " +
 		"--eliminate-local-single-block --eliminate-dead-code-aggressive --vector-dce -Os";
 
+	// f&rtbox: spirv_optimizer is Facepunch's closed wrapper over SPIRV-Tools (its source isn't public: Facepunch/sbox-thirdparty
+	// publishes only SPIRV-Tools' static libraries, which their engine links), so it is never loaded. Ours loads in its place:
+	// frtbox_spirvopt (engine/Native/spirvopt, SPIRV-Tools built from its public source by NativeDeps), with the three exports
+	// this file calls. Where it isn't there Slang optimizes at its default level, as where upstream's isn't built.
+	static readonly bool OptimizerLibraryAllowed = false;
+	static string LibraryName => OptimizerLibraryAllowed ? "spirv_optimizer" : "frtbox_spirvopt";
+
 	static readonly object loadLock = new();
 	static readonly Dictionary<string, (IntPtr Run, IntPtr Free, string Identity)> libraries = new( StringComparer.OrdinalIgnoreCase );
 
@@ -31,7 +38,7 @@ internal static unsafe class SpirvOptimizer
 		{
 			if ( libraries.TryGetValue( directory, out var known ) ) return known;
 
-			var path = Path.Combine( directory, OperatingSystem.IsWindows() ? "spirv_optimizer.dll" : "libspirv_optimizer.so" );
+			var path = Path.Combine( directory, OperatingSystem.IsWindows() ? $"{LibraryName}.dll" : $"lib{LibraryName}.so" );
 			var result = (IntPtr.Zero, IntPtr.Zero, "none");
 			if ( !string.IsNullOrWhiteSpace( Recipe ) && File.Exists( path ) && NativeLibrary.TryLoad( path, out var library )
 				&& NativeLibrary.TryGetExport( library, "SpirvOptimizerRun", out var run ) && NativeLibrary.TryGetExport( library, "SpirvOptimizerFree", out var free ) )

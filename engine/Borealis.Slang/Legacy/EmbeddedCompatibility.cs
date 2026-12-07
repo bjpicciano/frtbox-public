@@ -121,6 +121,8 @@ public static partial class EmbeddedCompatibility
 		if ( InstancingMatrixUse().IsMatch( body ) && !InstancingMatrixDeclaration().IsMatch( body ) ) end.Append( "#define SBOX_EMBEDDED_INSTANCING_MATRIX\n" );
 		if ( body.Contains( ".EmbeddedInstanceId, ", StringComparison.Ordinal ) ) end.Append( "#define SBOX_EMBEDDED_TERRAIN_SINGLE_MESH\n" );
 		end.Append( "#include \"sbox/embedded_end.slangh\"\n" );
+		// f&rtbox: Terrain::GetHeight as it was when it took a world position, in an include of ours
+		if ( OlderTerrainApi().IsMatch( body ) ) end.Append( "#include \"frtbox/embedded_terrain.slangh\"\n" );
 		return body + end;
 	}
 
@@ -156,12 +158,16 @@ public static partial class EmbeddedCompatibility
 
 	/// <summary>
 	/// Whether the text reads one of <see cref="CommonInputs"/> it doesn't declare, through common/pixel.hlsl without
-	/// Material.CommonInputs.hlsl or CUSTOM_MATERIAL_INPUTS.
+	/// Material.CommonInputs.hlsl or CUSTOM_MATERIAL_INPUTS: by name, or through <c>Material::From( i )</c>, which reads
+	/// them all where they're declared and returns the defaults (white) where they aren't, so a shader of then that made its
+	/// material that way drew its .vmat's textures.
 	/// </summary>
 	static bool UsesCommonInputs( string body )
 	{
 		if ( !PixelInclude().IsMatch( body ) || body.Contains( "Material.CommonInputs.hlsl", StringComparison.OrdinalIgnoreCase ) || body.Contains( "CUSTOM_MATERIAL_INPUTS", StringComparison.Ordinal ) ) return false;
-		return CommonInputs.Any( name => Regex.IsMatch( body, $@"\b{name}\b" ) && !Regex.IsMatch( body, $@"\b(?:Texture2D|float[34])\s+{name}\b|\bCreateTexture2D\w*\(\s*{name}\s*\)" ) );
+		bool Declared( string name ) => Regex.IsMatch( body, $@"\b(?:Texture2D|float[34])\s+{name}\b|\bCreateTexture2D\w*\(\s*{name}\s*\)" );
+		if ( MaterialFromInput().IsMatch( body ) && !CommonInputs.Any( Declared ) ) return true;
+		return CommonInputs.Any( name => Regex.IsMatch( body, $@"\b{name}\b" ) && !Declared( name ) );
 	}
 
 	[GeneratedRegex( @"(?<=^|\n)(?<lead>[ \t]*)#[ \t]*include[ \t]+""common/pixel\.hlsl""" )]

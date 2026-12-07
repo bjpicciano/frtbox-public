@@ -1,8 +1,27 @@
 <Project>
+	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
+
+	<!-- Upstream's icons for these aren't in the repository, so the import above left them with none -->
+	<PropertyGroup Condition="'$(MSBuildProjectName)' == 'PanelGallery' or '$(MSBuildProjectName)' == 'Sbox-Launcher'">
+		<ApplicationIcon>$(MSBuildThisFileDirectory)Shared/Icons/frtbox-dev.ico</ApplicationIcon>
+	</PropertyGroup>
+
+	<!-- Our sources for every launcher that takes upstream's shared ones (Shared/LaunchShared.projitems sets HasSharedItems) -->
+	<ItemGroup Condition="'$(HasSharedItems)' == 'true'">
+		<Compile Include="$(MSBuildThisFileDirectory)Shared/EngineVariable.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)Shared/WindowsImages.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)Shared/DeveloperTool.cs" />
+	</ItemGroup>
+
 	<!-- StageLinuxRuntime ships this ICU version beside CoreCLR, in the host's native search path.
 	     The Steam runtime need not provide ICU. Keep in sync with SboxBuild's ICU package reference. -->
 	<ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
 		<RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="72.1.0.3" />
+	</ItemGroup>
+
+	<!-- SboxBuild linux-server publishes the server launcher with the apphost deps.json pins (dotnet-apphost) rather than the SDK's bundled one -->
+	<ItemGroup Condition="'$(FrtboxAppHostPackVersion)' != ''">
+		<KnownAppHostPack Update="Microsoft.NETCore.App" AppHostPackVersion="$(FrtboxAppHostPackVersion)" />
 	</ItemGroup>
 
 	<PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">

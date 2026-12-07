@@ -15,6 +15,7 @@ public partial class Texture
 	/// <param name="formatOverride">Optional format override. If null, the format is automatically determined based on texture properties.</param>
 	public byte[] SaveToVtex( ImageFormat? formatOverride = null )
 	{
+		if ( SaveToDds() is { } dds ) return dds; // f&rtbox: saved as a source texture, a DDS that x.vtex_c writes as x.dds beside x.vtex (BakedTextures)
 		var desc = Desc;
 
 		if ( desc.m_nFlags.HasFlag( NativeEngine.RuntimeTextureSpecificationFlags.TSPEC_TEXTURE_ARRAY ) )

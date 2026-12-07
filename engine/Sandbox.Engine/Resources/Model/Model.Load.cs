@@ -24,8 +24,8 @@ public partial class Model
 				return resource;
 
 			var native = NativeGlue.Resources.GetModel( id.Path, guid );
-			return FromNative( native,
-				name: native.IsError() ? id.Path : null ); // only use the (possibly stale) path if it failed to load, as feedback
+			// f&rtbox: not asked whether it failed, which would wait for an import still running
+			return FromNative( native );
 		}
 
 		if ( !string.IsNullOrWhiteSpace( id.Path ) )

@@ -30,15 +30,9 @@ public partial class AnimationGraphEditorTests
 		var path = WriteSource( "rig.skel", "{}" );
 		var guid = Guid.NewGuid();
 		File.WriteAllText( path + ".meta", $$"""{"guid":"{{guid}}"}""" );
-		var writer = new ResourceWriter();
-		writer.RegisterAdditionalBlock( 0x44495547, guid.ToByteArray() );
-		writer.SetDataBlock( AnimationResourceGuidTests.CompileData( AnimationResourceGuidTests.SkeletonData() ) );
-		File.WriteAllBytes( path + "_c", writer.ToArray() );
+		// f&rtbox: the batch names its skeleton by path; no compiled skeleton is written or loaded, this engine reads none
 		var relative = $"{_folder}/rig.skel";
 		NativeEngine.g_pResourceSystem.NotifyMetaFileChanged( relative, true );
-		var skeleton = Sandbox.Animation.Skeleton.Load( relative );
-		Assert.IsNotNull( skeleton );
-		_importResources.Add( skeleton );
 		return Activator.CreateInstance( EditorType( "AnimationImportBatch" ), _assetsPath, Path.Combine( _assetsPath, _folder ), relative );
 	}
 

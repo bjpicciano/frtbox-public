@@ -11,8 +11,6 @@ namespace Editor.MovieMaker;
 
 public partial class MovieEditor : Widget, IHotloadManaged, IUndoSystemProvider
 {
-	public const string HelpUrl = "https://sbox.game/dev/doc/systems/movie-maker/";
-
 	private static readonly ConditionalWeakTable<MovieEditor, object?> _editors = new();
 
 	public static IEnumerable<Session> ActiveSessions => _editors

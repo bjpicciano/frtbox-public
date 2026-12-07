@@ -15,7 +15,7 @@ public static class LocalInstances
 	{
 		using var p = new Process();
 
-		p.StartInfo.FileName = System.IO.Path.Combine( Environment.CurrentDirectory, OperatingSystem.IsWindows() ? "sbox.exe" : "sbox" );
+		p.StartInfo.FileName = System.IO.Path.Combine( Environment.CurrentDirectory, OperatingSystem.IsWindows() ? "frtbox.exe" : "frtbox" );
 		p.StartInfo.WorkingDirectory = Environment.CurrentDirectory;
 		p.StartInfo.CreateNoWindow = true;
 		p.StartInfo.RedirectStandardOutput = true;
@@ -27,7 +27,7 @@ public static class LocalInstances
 		p.StartInfo.ArgumentList.Add( ConsoleSystem.GetValueInt( "net_local_port" ).ToString() );
 
 		// Count existing instances and assign the next possible instance id
-		var instanceCount = Process.GetProcessesByName( "sbox" ).Length;
+		var instanceCount = Process.GetProcessesByName( "frtbox" ).Length;
 		p.StartInfo.ArgumentList.Add( "+instanceid" );
 		p.StartInfo.ArgumentList.Add( (instanceCount + 1).ToString() );
 

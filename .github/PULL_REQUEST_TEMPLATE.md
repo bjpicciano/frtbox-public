@@ -1,6 +1,6 @@
 # Pull Request
 
-Thanks for contributing to **s&box** ❤️  
+Thanks for contributing to **f&rtbox** ❤️  
 Please fill out the sections below to help us review your change efficiently.
 
 ---

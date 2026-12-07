@@ -1,0 +1,178 @@
+{
+	"_comment": "Pins for the native libraries the engine loads, fetched or built by nativedeps.py into the shared dependency cache from their public sources (never upstream's own thirdparty releases), each archive checked against its SHA-256. A changed pin selects a new cache folder. Each library's licence is in game/thirdpartylegalnotices/licenses and its entry in dependency_index.json; the audit's build allowlist (engine/Tools/FrtboxAudit/rules.json) names its files.",
+	"toolchains": {
+		"_comment": "Compilers nativedeps.py uses besides the Qt glue's llvm-mingw (engine/Native/qtglue/deps.json). zig: Zig's C and C++ compiler (clang with the glibc stubs and headers of each version, and its own libc++), which builds the Linux libraries on Windows (fetch --target linux) against the glibc of the Steam Runtime 3 'sniper' the Linux dedicated server runs on, so the result loads there and on any newer distribution. Portable archive, unpacked into the shared cache; its caches stay there too.",
+		"zig": {
+			"version": "0.17.1",
+			"glibc": "2.31",
+			"windows": {
+				"url": "https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip",
+				"sha256": "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e"
+			}
+		},
+		"crossgen2": {
+			"_comment": "The .NET ReadyToRun compiler (MIT, part of the .NET runtime: dependency_index.json's dotnet entry), from NuGet. The build's ReadyToRun stage (engine/Tools/SboxBuild/Frtbox/ReadyToRun.cs) precompiles the IL assemblies our solution builds into game/bin/managed with it. Only the Windows package is pinned: the Linux build is unverified.",
+			"version": "10.0.9",
+			"windows": {
+				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.crossgen2.win-x64/10.0.9/microsoft.netcore.app.crossgen2.win-x64.10.0.9.nupkg",
+				"sha256": "f2384cd11066d8173d70c47411b5712552e86f9fad7006da16926e4fb40eaf17"
+			}
+		},
+		"dotnet-runtime": {
+			"_comment": "The .NET runtime pack for linux-x64 (MIT, dependency_index.json's dotnet entry), at crossgen2's version. SboxBuild linux-server (engine/Tools/SboxBuild/Frtbox/LinuxServer.cs) restores it through NuGet for game/bin/dotnet and checks the package NuGet kept against this hash; nativedeps.py doesn't fetch it.",
+			"version": "10.0.9",
+			"linux-x64": {
+				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.linux-x64/10.0.9/microsoft.netcore.app.runtime.linux-x64.10.0.9.nupkg",
+				"sha256": "c250a64601b61764e47a9cae578e4191479b138f8e911d6ef3df1a71a4f84495"
+			}
+		},
+		"dotnet-apphost": {
+			"_comment": "The .NET apphost for linux-x64 (MIT, dependency_index.json's dotnet entry), the executable stub frtbox-server is made from, at the runtime pack's version. SboxBuild linux-server publishes the server launcher with it (FrtboxAppHostPackVersion, engine/Launcher/Directory.Build.targets) and checks the package NuGet kept against this hash; nativedeps.py doesn't fetch it.",
+			"version": "10.0.9",
+			"linux-x64": {
+				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.host.linux-x64/10.0.9/microsoft.netcore.app.host.linux-x64.10.0.9.nupkg",
+				"sha256": "0f882f8851883389afa84947ebe9c2a356950114293efb519eb25332e7e56bd2"
+			}
+		}
+	},
+	"ufbx": {
+		"_comment": "FBX import, one C file. Built as a shared library exporting its C API (every non-static function; its internals are static).",
+		"version": "0.23.1",
+		"source": {
+			"url": "https://github.com/ufbx/ufbx/archive/refs/tags/v0.23.1.tar.gz",
+			"sha256": "21edd1021dfb430e37aa6214c9b3bbaa5634b1859cbbef7231e738af4f19c956",
+			"file": "ufbx-0.23.1.tar.gz"
+		},
+		"build": "ufbx",
+		"license": "LICENSE"
+	},
+	"meshoptimizer": {
+		"_comment": "Meshlets, LODs and vertex compression for Borealis. Built as the shared library upstream's MeshoptLibrary loads (meshopt), with its C API exported and without its asserts (NDEBUG): a failed one would abort the process, so callers check their inputs.",
+		"version": "1.3",
+		"source": {
+			"url": "https://github.com/zeux/meshoptimizer/releases/download/v1.3/meshoptimizer-1.3.tar.gz",
+			"sha256": "d50a0b5e1323ba4379cdb32f89436c20652b7393445f8e18c88ae64445b67b77"
+		},
+		"build": "meshoptimizer",
+		"license": "LICENSE.md"
+	},
+	"assetlib": {
+		"_comment": "The asset importer's native library, frtbox_assetlib: our flat C shim (engine/Native/assetlib, part of the pin: changing it builds a new folder) over MikkTSpace (tangents), stb_image (PNG, JPEG, TGA, BMP, PSD, GIF, Radiance HDR), tinyexr with its miniz (OpenEXR) and bc7enc (BC7 block compression, MIT), compiled into one shared library linked against ufbx's. Each source is a public repository's archive at a pinned commit.",
+		"version": "4",
+		"repo": "engine/Native/assetlib",
+		"needs": [ "ufbx" ],
+		"sources": {
+			"mikktspace": {
+				"url": "https://github.com/mmikk/MikkTSpace/archive/3e895b49d05ea07e4c2133156cfa94369e19e409.tar.gz",
+				"sha256": "aeba65ddee85a679133d510d71d00b108f603752f90b15b9ecf7777033f6e351",
+				"file": "mikktspace-3e895b49d05ea07e4c2133156cfa94369e19e409.tar.gz",
+				"license": "mikktspace.h"
+			},
+			"stb": {
+				"url": "https://github.com/nothings/stb/archive/6b5799bae8a1fe3792691ef4b72ae26434c3e799.tar.gz",
+				"sha256": "87e9ecd2d2e0cb8fa35bf5a93ea6ca3999595ea4f0a4738ed1aac0a34cbd4da9",
+				"file": "stb-6b5799bae8a1fe3792691ef4b72ae26434c3e799.tar.gz",
+				"license": "LICENSE"
+			},
+			"tinyexr": {
+				"url": "https://github.com/syoyo/tinyexr/archive/30c99a968004ac3341aa274611807cce3b3919aa.tar.gz",
+				"sha256": "04fde09adbf54480174999e97b036e93125f59b3f10046b2f3aec19c206cae0a",
+				"file": "tinyexr-30c99a968004ac3341aa274611807cce3b3919aa.tar.gz",
+				"license": "LICENSE"
+			},
+			"bc7enc": {
+				"url": "https://github.com/richgel999/bc7enc/archive/f66c2e489b07138f2673a2fb3d27c1aa1d565c48.tar.gz",
+				"sha256": "5c3632dcf5227c15ef987696c23d34be993f2341278ff8a5a37bd23ea714dce9",
+				"file": "bc7enc-f66c2e489b07138f2673a2fb3d27c1aa1d565c48.tar.gz",
+				"license": "LICENSE"
+			}
+		},
+		"build": "assetlib"
+	},
+	"spirvopt": {
+		"_comment": "The SPIR-V optimizer the shader compiler runs after Slang (Borealis.Slang's SpirvOptimizer, its recipe as that file states it): our shim (engine/Native/spirvopt, part of the pin) over SPIRV-Tools' optimizer, built with SPIRV-Headers from Khronos's public repositories at one Vulkan SDK tag, by their own CMake into static libraries linked into one shared library, frtbox_spirvopt. Windows only for now: the dedicated server compiles no shaders.",
+		"version": "1.4.363.0-1",
+		"repo": "engine/Native/spirvopt",
+		"sources": {
+			"spirv-tools": {
+				"url": "https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz",
+				"sha256": "e6c83a215538fbfd265ccf398d3877985055df1273dbed73912bd05307664688",
+				"file": "SPIRV-Tools-vulkan-sdk-1.4.363.0.tar.gz",
+				"license": "LICENSE"
+			},
+			"spirv-headers": {
+				"url": "https://github.com/KhronosGroup/SPIRV-Headers/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz",
+				"sha256": "5b3a0d099f5c7649e29c0938476c462e71d66ad89a0bde42fa1ba3eb476956c9",
+				"file": "SPIRV-Headers-vulkan-sdk-1.4.363.0.tar.gz",
+				"license": "LICENSE"
+			}
+		},
+		"build": "spirvopt"
+	},
+	"box2d": {
+		"_comment": "The 2D physics engine upstream's managed 2D physics (Sandbox.Engine/Systems/Physics/2d) calls through engine/box2d.def, served by engine/Frtbox.Backend.Physics forwarding each call to this library. Erin Catto's public repository at a pinned commit, built as a shared library exporting its C API. The pin is the newest commit whose structs match, field for field, the ones upstream declares in Sandbox.Engine/Core/Interop/NativeEngine/Box2d.cs (between v3.1.1 and v3.2.0: joint definitions with a common base, contact softening on the world, the manifold point with its clip point); every function box2d.def names is in it. A new pin must keep that match.",
+		"version": "3.2-dev-3704352041",
+		"commit": "3704352041ae2cdf6c9f3cda23d1b2e36c407b1b",
+		"source": {
+			"url": "https://github.com/erincatto/box2d/archive/3704352041ae2cdf6c9f3cda23d1b2e36c407b1b.tar.gz",
+			"sha256": "149e9ee07ae54e32562f0cc990c820d21565888b978ecff43ffef52c69cc3d3c",
+			"file": "box2d-3704352041ae2cdf6c9f3cda23d1b2e36c407b1b.tar.gz"
+		},
+		"build": "box2d",
+		"_defines": "Room for 1024 worlds where Box2D keeps 128, as for Box3D: every scene with 2D physics is a world, and upstream's 2D worlds live until their scene is destroyed, so test runs and the editor hold hundreds.",
+		"defines": [ "B2_MAX_WORLDS=1024" ],
+		"license": "LICENSE"
+	},
+	"box3d": {
+		"_comment": "The 3D physics engine engine/Frtbox.Backend.Physics calls directly, bound by engine/Frtbox.Box3D (generated from these headers by box3d_bindings.py). Erin Catto's public repository at a pinned commit, built as a shared library exporting its C API. The pin is the newest commit whose API has the shape the engine's managed physics API was written against: motion locks on the body (b3Body_SetMotionLocks; the next commit, #236, made them a joint) and the push-model task hooks (#228 changed them); it has the later fixes the engine's physics tests need, such as mesh and height-field contacts that gather any number of triangles (v0.1.0 kept 256, and a large shape fell through dense terrain). A new pin: change commit, version, url and sha256 together, fetch, regenerate the bindings and commit them.",
+		"version": "0.1.0-8f3b2e12eb",
+		"commit": "8f3b2e12eb6d84c92eb0b8d6cf78726a06969adf",
+		"source": {
+			"url": "https://github.com/erincatto/box3d/archive/8f3b2e12eb6d84c92eb0b8d6cf78726a06969adf.tar.gz",
+			"sha256": "dc6329b34def9a5c6cd98718401ebdf8fab931dd9706220c5177eb9be2b991bf",
+			"file": "box3d-8f3b2e12eb6d84c92eb0b8d6cf78726a06969adf.tar.gz"
+		},
+		"build": "box3d",
+		"_defines": "Box3D's own build options: room for 1024 worlds where it keeps 128 (every scene is a world; test runs and the editor make hundreds, and a world past the limit simulates nothing).",
+		"defines": [ "B3_MAX_WORLDS=1024" ],
+		"license": "LICENSE"
+	},
+	"slang": {
+		"_comment": "The shader compiler Borealis compiles with: the version upstream pins (v2026.14), from Slang's own releases.",
+		"version": "2026.14",
+		"windows": {
+			"url": "https://github.com/shader-slang/slang/releases/download/v2026.14/slang-2026.14-windows-x86_64.zip",
+			"sha256": "36029c50ef0c82f2616ffb02e0ed27d642cb44a2a297d531cc2ad333b85b85b6"
+		},
+		"linux": {
+			"url": "https://github.com/shader-slang/slang/releases/download/v2026.14/slang-2026.14-linux-x86_64.tar.gz",
+			"sha256": "9445cf0b35332bfda055c9424e307f957ff58befb04c5b45b9f9f29894a41cf8"
+		},
+		"runtime": { "windows": "bin/*.dll", "linux": "lib/lib*.so*" },
+		"license": "LICENSE"
+	},
+	"lavapipe": {
+		"_comment": "Mesa's software Vulkan driver, for render tests with no GPU, no window and no focus: Mesa 26.2.4, the version upstream's approved Borealis images were rendered with, from mesa-dist-win's public MSVC build (MIT build scripts; Mesa's own licence). Point the Vulkan loader at it with VK_DRIVER_FILES=<path>/lvp_icd.x86_64.json. On Linux a distribution's Mesa provides lvp_icd (mesa-vulkan-drivers); nothing is fetched there.",
+		"version": "26.2.4",
+		"windows": {
+			"url": "https://github.com/pal1000/mesa-dist-win/releases/download/26.2.4/mesa3d-26.2.4-release-msvc.7z",
+			"sha256": "351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695"
+		},
+		"keep": { "windows": [ "x64/vulkan_lvp.dll", "x64/lvp_icd.x86_64.json", "readme.txt" ] },
+		"runtime": { "windows": "x64/*" }
+	},
+	"sdl3": {
+		"_comment": "SDL3, the one SDL of the process: the game window and its input (Frtbox.Backend.Sdl, Borealis.Sdl) and audio output and capture (Frtbox.Audio). The version is the engine's own pin in engine/Tools/SboxBuild/Native/RemoteDeps.cs, which nativedeps.py checks this against: an upstream bump there needs its checksums here. Windows takes SDL's official release binary; SDL publishes none for Linux, so there the source release is built with the pinned CMake and the system's compiler, and must have a real audio driver (PipeWire, PulseAudio, ALSA...). A Linux SDL3 isn't built on Windows: the dedicated server, the one Linux target, loads none.",
+		"version": "3.4.14",
+		"windows": {
+			"url": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.14/SDL3-3.4.14-win32-x64.zip",
+			"sha256": "69a4e55645651af85e6ccfe40981b5a0bc2c594d0004fe7844db680e23cfbdaf"
+		},
+		"linux": {
+			"url": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.14/SDL3-3.4.14.tar.gz",
+			"sha256": "30d4aa2b3037718142b32dffd4e72f917ebb6cc5227150e7bb9c45efb2153aeb"
+		},
+		"license": "LICENSE.txt",
+		"runtime": { "windows": "SDL3.dll", "linux": "libSDL3.so.0" }
+	}
+}

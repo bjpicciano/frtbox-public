@@ -38,12 +38,6 @@ public class MainAssetBrowser : WrappedAssetBrowser
 		Local.OnAssetsHighlight = InspectAssets;
 		Local.OnAssetSelected = a => a.OpenInEditor();
 		Local.OnFileSelected = f => EditorUtility.OpenFile( f );
-
-		Cloud.OnPackageHighlight = p => _ = InspectPackage( p );
-
-		Mounts.OnAssetHighlight = InspectAsset;
-		Mounts.OnAssetsHighlight = InspectAssets;
-		Mounts.OnAssetSelected = a => { if ( a.CanOpenInEditor ) a.OpenInEditor(); };
 	}
 
 	public static MainAssetBrowser CreateFloating()
@@ -222,6 +216,5 @@ public class MainAssetBrowser : WrappedAssetBrowser
 	{
 		menu.AddSeparator();
 		menu.AddOption( "New Asset Browser", "create_new_folder", () => CreateFloating() );
-		menu.AddOption( "Asset Workshop", "workspaces", () => AssetWorkshop.Open() );
 	}
 }

@@ -14,21 +14,23 @@ namespace Sandbox.Cli;
 internal static class Program
 {
 	const string Help = """
-		sbox-cli --connect [pid|project]    Attach to a running editor, or a game started with -mcp
-		sbox-cli --project [project]        Attach to the project's editor, or open and own one
-		sbox-cli --game <project|ident>     Start a game and own its lifetime
-		sbox-cli --call <tool> [json]       Call one tool on a running instance, print the result, exit
-		sbox-cli --list                     Print running instances as JSON and exit
+		frtbox-cli --connect [pid|project]    Attach to a running editor, or a game started with -mcp
+		frtbox-cli --project [project]        Attach to the project's editor, or open and own one
+		frtbox-cli --game <project>           Start a game and own its lifetime
+		frtbox-cli --call <tool> [json]       Call one tool on a running instance, print the result, exit
+		frtbox-cli --project <p> --call ...   The same on the project's editor, opened for the call if it isn't
+		                                    running (and closed after), e.g. standalone_export
+		frtbox-cli --list                     Print running instances as JSON and exit
 
-		sbox-cli --new <title>              Create a project in a new folder named after its ident
+		frtbox-cli --new <title>              Create a project in a new folder named after its ident
 		         [--template <name>]        Template to start from (default: the launcher's first)
 		         [--in <folder>]            Where to create it (default: the current directory)
-		sbox-cli --templates                List the project templates as JSON
+		frtbox-cli --templates                List the project templates as JSON
 
-		sbox-cli --skill [name[/file]]      List the agent skills for this installation, or print one
-		sbox-cli --skill-install [target]   Install the s&box bootstrap skill for your agents
-		sbox-cli --skill-uninstall [target] Remove it again
-		sbox-cli --skill-status             Show where it's installed, as JSON
+		frtbox-cli --skill [name[/file]]      List the agent skills for this installation, or print one
+		frtbox-cli --skill-install [target]   Install the f&rtbox bootstrap skill for your agents
+		frtbox-cli --skill-uninstall [target] Remove it again
+		frtbox-cli --skill-status             Show where it's installed, as JSON
 
 		Skill targets: claude (~/.claude/skills), agents (~/.agents/skills, used by Codex and
 		others). Without one, install covers the agents found on this machine and uninstall
@@ -63,7 +65,7 @@ internal static class Program
 			if ( options.Mode == "--help" )
 			{
 				Console.WriteLine( Help );
-				Console.WriteLine( $"\nAgent skill: {Path.Combine( AppContext.BaseDirectory, "skills", "sbox-cli", "SKILL.md" )}" );
+				Console.WriteLine( $"\nAgent skill: {Path.Combine( AppContext.BaseDirectory, "skills", "frtbox-cli", "SKILL.md" )}" );
 				return 0;
 			}
 
@@ -125,7 +127,7 @@ internal static class Program
 		}
 		catch ( Exception e )
 		{
-			Console.Error.WriteLine( $"sbox-cli: {e.Message}" );
+			Console.Error.WriteLine( $"frtbox-cli: {e.Message}" );
 			return 1;
 		}
 	}
@@ -151,7 +153,7 @@ internal static class Program
 			else
 			{
 				var extension = OperatingSystem.IsWindows() ? ".exe" : "";
-				var executable = Path.Combine( options.EngineDirectory, (options.Mode == "--project" ? "sbox-dev" : "sbox") + extension );
+				var executable = Path.Combine( options.EngineDirectory, (options.Mode == "--project" ? "frtbox-dev" : "frtbox") + extension );
 				if ( !File.Exists( executable ) )
 					throw new FileNotFoundException( "Engine executable not found. Use --engine to specify the game directory.", executable );
 
@@ -162,9 +164,9 @@ internal static class Program
 				process = owned.Process;
 			}
 
-			Console.Error.WriteLine( $"sbox-cli: connecting to PID {process.Id} ({(owned is null ? "attached" : "owned")})." );
+			Console.Error.WriteLine( $"frtbox-cli: connecting to PID {process.Id} ({(owned is null ? "attached" : "owned")})." );
 			pipe = await OpenPipe( process, options, cancellation );
-			Console.Error.WriteLine( "sbox-cli: connected. Send MCP initialize for tools and session instructions; close stdin to disconnect." );
+			Console.Error.WriteLine( "frtbox-cli: connected. Send MCP initialize for tools and session instructions; close stdin to disconnect." );
 			await Relay( pipe, messages, options, cancellation );
 		}
 		finally
@@ -177,7 +179,7 @@ internal static class Program
 					using var shutdown = new CancellationTokenSource( TimeSpan.FromSeconds( 2 ) );
 					if ( pipe?.IsConnected == true && !process.HasExited )
 					{
-						await McpWire.WriteAsync( pipe, """{"jsonrpc":"2.0","id":"sbox-cli-shutdown","method":"tools/call","params":{"name":"instance_console_command","arguments":{"command":"quit"}}}""", shutdown.Token );
+						await McpWire.WriteAsync( pipe, """{"jsonrpc":"2.0","id":"frtbox-cli-shutdown","method":"tools/call","params":{"name":"instance_console_command","arguments":{"command":"quit"}}}""", shutdown.Token );
 						await process.WaitForExitAsync( shutdown.Token );
 					}
 				}
@@ -231,7 +233,7 @@ internal static class Program
 	/// The process --connect names: an explicit PID, the editor for a project, or the only instance running.
 	/// </summary>
 	static async Task<Process> FindTarget( Options options ) => options.Pid is { } pid
-		? Process.GetProcessById( pid )
+		? Frtbox.ForwardedProcess.Resolve( Process.GetProcessById( pid ) )
 		: await FindRunning( options.Target, required: true );
 
 	/// <summary>
@@ -275,7 +277,7 @@ internal static class Program
 			{
 				try
 				{
-					if ( !process.ProcessName.StartsWith( "sbox", StringComparison.OrdinalIgnoreCase ) || process.ProcessName == "sbox-cli" )
+					if ( !process.ProcessName.StartsWith( "frtbox", StringComparison.OrdinalIgnoreCase ) || process.ProcessName == "frtbox-cli" )
 						continue;
 
 					using var timeout = new CancellationTokenSource( 300 );
@@ -303,15 +305,53 @@ internal static class Program
 	/// </summary>
 	static async Task<int> Call( Options options, CancellationToken cancellation )
 	{
-		using var process = await FindTarget( options );
+		var running = options.Mode == "--project" ? await FindRunning( options.Target, required: false ) : null;
+		using var owned = options.Mode == "--project" && running is null ? OpenEditor( options ) : null;
+		using var process = owned?.Process ?? running ?? await FindTarget( options );
 		using var pipe = await OpenPipe( process, options, cancellation );
+		try
+		{
+			return await CallOn( pipe, options, cancellation );
+		}
+		finally
+		{
+			if ( owned is not null ) await Quit( pipe, process );
+		}
+	}
+
+	static OwnedProcess OpenEditor( Options options )
+	{
+		var executable = Path.Combine( options.EngineDirectory, "frtbox-dev" + (OperatingSystem.IsWindows() ? ".exe" : "") );
+		if ( !File.Exists( executable ) )
+			throw new FileNotFoundException( "Engine executable not found. Use --engine to specify the game directory.", executable );
+
+		Console.Error.WriteLine( $"frtbox-cli: opening {options.Target} in the editor for the call." );
+		return new OwnedProcess( executable, options.EngineDirectory, ["-mcp", "-project", options.Target] );
+	}
+
+	static async Task Quit( NamedPipeClientStream pipe, Process process )
+	{
+		try
+		{
+			using var shutdown = new CancellationTokenSource( TimeSpan.FromSeconds( 30 ) );
+			if ( pipe?.IsConnected == true && !process.HasExited )
+			{
+				await McpWire.WriteAsync( pipe, """{"jsonrpc":"2.0","id":"frtbox-cli-shutdown","method":"tools/call","params":{"name":"instance_console_command","arguments":{"command":"quit"}}}""", shutdown.Token );
+				await process.WaitForExitAsync( shutdown.Token );
+			}
+		}
+		catch ( Exception ) { }
+	}
+
+	static async Task<int> CallOn( NamedPipeClientStream pipe, Options options, CancellationToken cancellation )
+	{
 		var wire = new McpWire( pipe, 64 * 1024 * 1024 );
 
 		var initialize = await Request( 1, "initialize", new JsonObject
 		{
 			["protocolVersion"] = "2025-11-25",
 			["capabilities"] = new JsonObject(),
-			["clientInfo"] = new JsonObject { ["name"] = "sbox-cli --call", ["version"] = "1" }
+			["clientInfo"] = new JsonObject { ["name"] = "frtbox-cli --call", ["version"] = "1" }
 		} );
 		var exchange = initialize?["_meta"]?["exchangeDirectory"]?.GetValue<string>();
 		await McpWire.WriteAsync( pipe, """{"jsonrpc":"2.0","method":"notifications/initialized"}""", cancellation );
@@ -389,7 +429,7 @@ internal static class Program
 	/// </summary>
 	static string SaveImage( JsonNode block, string directory, string tool, int index )
 	{
-		directory ??= Path.Combine( Path.GetTempPath(), "sbox-cli" );
+		directory ??= Path.Combine( Path.GetTempPath(), "frtbox-cli" );
 		Directory.CreateDirectory( directory );
 
 		var extension = block["mimeType"]?.GetValue<string>() is "image/jpeg" ? "jpg" : "png";

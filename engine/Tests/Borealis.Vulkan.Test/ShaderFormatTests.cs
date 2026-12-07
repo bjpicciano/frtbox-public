@@ -122,7 +122,8 @@ public class ShaderFormatTests
 
 		Console.WriteLine( string.Join( ", ", counts.Select( c => $"{c.Key} {c.Value}" ) ) );
 		Assert.IsTrue( counts.GetValueOrDefault( ShaderFileKind.Slang ) > 100, "the engine's Slang shaders were found" );
-		Assert.IsTrue( counts.GetValueOrDefault( ShaderFileKind.Vfx ) > 5, "the test fixtures were found" );
+		// f&rtbox: three of upstream's eight VFX fixtures are deleted with Valve's copyright (ReplacedUpstreamPaths), so five remain
+		Assert.IsTrue( counts.GetValueOrDefault( ShaderFileKind.Vfx ) > 2, "the test fixtures were found" );
 		Assert.AreEqual( 0, wrong.Count, string.Join( "\n", wrong ) );
 	}
 

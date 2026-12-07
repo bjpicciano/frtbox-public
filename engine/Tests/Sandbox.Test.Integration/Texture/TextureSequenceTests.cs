@@ -23,6 +23,19 @@ public class TextureSequenceTests
 		Assert.AreSame( first, Json.Deserialize<Texture>( Json.Serialize( first ) ) );
 	}
 
+	[TestMethod]
+	public void AFlipBookFilesFramesAreItsSequence()
+	{
+		// Compiled textures load only where something draws (Texture.TryToLoad): SBOX_TEST_GRAPHICS=1
+		if ( !Graphics.IsAvailable )
+			Missing.Gpu( "Requires SBOX_TEST_GRAPHICS=1." );
+
+		var texture = Texture.Load( "textures/lightcookies/caustic_a.vtex" );
+		Assert.AreEqual( 1, texture.SequenceCount );
+		Assert.AreEqual( 16, texture.GetSequenceFrameCount( 0 ) );
+		Assert.AreNotEqual( Vector4.Zero, texture.SequenceData );
+	}
+
 	static Texture Create( int count, bool anonymous )
 	{
 		var builder = Texture.Create( 4, 4 )

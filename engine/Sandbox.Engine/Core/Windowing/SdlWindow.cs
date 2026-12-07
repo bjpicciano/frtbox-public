@@ -93,7 +93,7 @@ internal sealed class SdlWindow : IDisposable
 		titleBytes[written] = 0;
 
 		fixed ( byte* title = titleBytes )
-			WarnIfFailed( Sdl.__N.globalSdl_SetWindowTitle( Handle, (IntPtr)title ) != 0 );
+			WarnIfFailed( Sdl.__N.globalSdl_SetWindowTitle( Handle, text.ToString() ) );
 	}
 
 	internal Vector2 PixelSize

@@ -25,7 +25,7 @@ partial class StandaloneWizard
 		public override async Task OpenAsync()
 		{
 			// Play a sound for people to moan about
-			EditorUtility.PlayRawSound( Success ? "sounds/editor/published.wav" : "sounds/editor/fail.wav" );
+			EditorUtility.PlayRawSound( Success ? "sounds/editor/exported.wav" : "sounds/editor/fail.wav" );
 
 			// Clear the cache so if we try to use this addon it'll download the latest version
 			EditorUtility.ClearPackageCache();

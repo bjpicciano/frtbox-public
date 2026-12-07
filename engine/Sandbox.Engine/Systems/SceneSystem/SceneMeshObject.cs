@@ -64,6 +64,7 @@ internal sealed class SceneMeshObject : SceneCustomObject
 		ArgumentOutOfRangeException.ThrowIfZero( indices.Length );
 		if ( vertices.IsEmpty || indices.IndexOfAnyExceptInRange( 0, vertices.Length - 1 ) >= 0 )
 			throw new ArgumentOutOfRangeException( nameof( indices ), "Index is outside the vertex buffer." );
+		if ( Frtbox.DeIndexedGeometry.Applies( primitiveType ) ) return Create( world, material, primitiveType, Frtbox.DeIndexedGeometry.Expand<T>( vertices, indices ), bounds ); // f&rtbox: points and lines (Frtbox.DeIndexedGeometry)
 
 		var result = Create( world, material, primitiveType, vertices, bounds );
 		try

@@ -340,7 +340,7 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 		if ( !Graphics.IsAvailable )
 			return;
 
-		if ( Mode == EnvmapProbeMode.Realtime && Active && _dynamicTexture is null )
+		if ( RendersDynamically && Active && _dynamicTexture is null )
 		{
 			Dirty = true;
 		}
@@ -369,7 +369,7 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 		var tx = WorldTransform;
 		var bounds = Bounds;
 
-		if ( Mode == EnvmapProbeMode.Realtime )
+		if ( RendersDynamically )
 		{
 			tx = tx.WithScale( -1 );
 			bounds = new BBox( -Bounds.Maxs, -Bounds.Mins );
@@ -384,23 +384,23 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 		_sceneObject.Feathering = Feathering;
 
 		// Update bounce count when strategy or multibounce changes
-		if ( UpdateStrategy == CubemapDynamicUpdate.OnEnabled )
+		if ( Strategy == CubemapDynamicUpdate.OnEnabled )
 		{
 			_bouncesLeft = MultiBounce ? 4 : 0;
 		}
 
-		if ( Mode == EnvmapProbeMode.Baked )
+		if ( RendersDynamically )
+		{
+			CreateTexture();
+			_sceneObject.Texture = _dynamicTexture;
+		}
+		else if ( Mode == EnvmapProbeMode.Baked )
 		{
 			_sceneObject.Texture = BakedTexture;
 		}
 		else if ( Mode == EnvmapProbeMode.CustomTexture )
 		{
 			_sceneObject.Texture = Texture;
-		}
-		else if ( Mode == EnvmapProbeMode.Realtime )
-		{
-			CreateTexture();
-			_sceneObject.Texture = _dynamicTexture;
 		}
 	}
 
@@ -448,7 +448,7 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 
 	void TryToDirty()
 	{
-		if ( Mode != EnvmapProbeMode.Realtime )
+		if ( !RendersDynamically )
 		{
 			// Reset counters when not rendering dynamically
 			_queuedFrames = 0;
@@ -468,20 +468,20 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 
 	internal bool IsReadyToUpdate()
 	{
-		if ( UpdateStrategy == CubemapDynamicUpdate.EveryFrame )
+		if ( Strategy == CubemapDynamicUpdate.EveryFrame )
 			return true;
 
-		if ( UpdateStrategy == CubemapDynamicUpdate.FrameInterval && _queuedFrames > FrameInterval )
+		if ( Strategy == CubemapDynamicUpdate.FrameInterval && _queuedFrames > FrameInterval )
 			return true;
 
-		if ( UpdateStrategy == CubemapDynamicUpdate.TimeInterval && _queuedTime > DelayBetweenUpdates )
+		if ( Strategy == CubemapDynamicUpdate.TimeInterval && _queuedTime > DelayBetweenUpdates )
 			return true;
 
 		// If it's dirty, always update even if we're render once
 		if ( _sceneObject?.RequiresUpdate ?? false )
 			return true;
 
-		if ( UpdateStrategy == CubemapDynamicUpdate.OnEnabled && _bouncesLeft > 0 )
+		if ( Strategy == CubemapDynamicUpdate.OnEnabled && _bouncesLeft > 0 )
 			return true;
 
 		return false;
@@ -503,6 +503,7 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 							.WithMips( numMips )
 							.WithFormat( ImageFormat.RGBA16161616F )
 							.Finish();
+		CubesMade++; // f&rtbox: the renderer's scheduler takes a new cube's next capture as a first one
 	}
 
 	internal void RenderCubemap()
@@ -529,7 +530,7 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 		_queuedFrames = 0;
 		_queuedTime = 0;
 
-		if ( _bouncesLeft > 0 && UpdateStrategy == CubemapDynamicUpdate.OnEnabled )
+		if ( _bouncesLeft > 0 && Strategy == CubemapDynamicUpdate.OnEnabled )
 			_bouncesLeft--;
 
 		Dirty = false;

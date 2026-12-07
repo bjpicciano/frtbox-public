@@ -1052,11 +1052,13 @@ internal partial class GameInstanceDll : Engine.IGameInstanceDll
 		if ( Application.IsEditor )
 			return;
 
+		// The client runs until its game is over, and this start is part of it (Frtbox.GameClient)
+		using var launching = Frtbox.GameClient.Launching();
+
 		Api.Activity.GameRequested( new( "console", gameIdent ), replace: false );
 
-		// Local automation can launch a project directly, just like a dedicated server.
-		if ( (Application.IsDedicatedServer || Sandbox.Utility.CommandLine.HasSwitch( "-mcp" ))
-			&& gameIdent.EndsWith( ".sbproj", StringComparison.OrdinalIgnoreCase ) )
+		// A project on disk launches directly, on a dedicated server, under local automation and in the game (offline, no package to fetch)
+		if ( gameIdent.EndsWith( ".sbproj", StringComparison.OrdinalIgnoreCase ) )
 		{
 			await Project.InitializeBuiltIn( false );
 

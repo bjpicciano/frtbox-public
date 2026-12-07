@@ -281,7 +281,8 @@ public static partial class CodeEditor
 			return AddonSolutionPath();
 		}
 
-		var solutions = System.IO.Directory.EnumerateFiles( path, "*.slnx" ).ToArray();
+		// Ours, where s&box's editor's solution is beside it (Frtbox.IdeFiles)
+		var solutions = Frtbox.IdeFiles.Preferred( System.IO.Directory.EnumerateFiles( path, "*.slnx" ) );
 		if ( solutions.Length > 0 )
 		{
 			return string.Join( ";", solutions );
@@ -292,6 +293,6 @@ public static partial class CodeEditor
 
 	public static string AddonSolutionPath()
 	{
-		return $"{Project.Current.GetRootPath()}/{Project.Current.Config.Ident}.slnx";
+		return Frtbox.IdeFiles.SolutionFile( Project.Current.GetRootPath(), Project.Current.Config.Ident, EngineFileSystem.Root.GetFullPath( "/" ) );
 	}
 }

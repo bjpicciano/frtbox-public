@@ -63,8 +63,8 @@ public static partial class EditorUtility
 			FileWatch.Tick();
 
 			var loader = Sandbox.GameInstanceDll.PackageLoader;
-			if ( compileSuccess && Project.CompileGroup.BuildResult.Output is { } outputs )
-				loader.QueueCompiledAssemblies( outputs );
+			if ( compileSuccess )
+				loader.QueueCompiledAssemblies( Project.CurrentOutputs() );
 
 			loader.Tick();
 		}

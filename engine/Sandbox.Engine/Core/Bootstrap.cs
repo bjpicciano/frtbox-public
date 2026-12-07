@@ -214,7 +214,8 @@ internal static class Bootstrap
 
 			Logging.Enabled = true;
 			Logging.OnException = ErrorReporter.ReportException;
-			Logging.PrintToConsole = Application.IsHeadless;
+			// -logconsole: a windowed process echoes its log too, for whatever started it (tests read a client's this way)
+			Logging.PrintToConsole = Application.IsHeadless || CommandLine.HasSwitch( "-logconsole" );
 
 			if ( Application.IsEditor || CommandLine.HasSwitch( "-mcp" ) )
 			{
@@ -238,6 +239,7 @@ internal static class Bootstrap
 
 			if ( Application.IsStandalone )
 			{
+				Frtbox.ExportMenu.Bootstrap(); // f&rtbox: an export's menu host (its overlays, settings and pause menu), which upstream's exports don't have
 				IGameInstanceDll.Current?.Bootstrap();
 			}
 			else

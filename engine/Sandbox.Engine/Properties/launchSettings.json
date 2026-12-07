@@ -2,20 +2,20 @@
   "profiles": {
     "Game": {
       "commandName": "Executable",
-      "executablePath": "../game/sbox.exe",
+      "executablePath": "../game/frtbox.exe",
       "commandLineArgs": "-dev -noasserts",
       "workingDirectory": "../../game/"
     },
     "Editor": {
       "commandName": "Executable",
-      "executablePath": "../game/sbox-dev.exe",
+      "executablePath": "../game/frtbox-dev.exe",
       "workingDirectory": "../../game/",
       "nativeDebugging": true
     },
     "Server": {
       "commandName": "Executable",
-      "executablePath": "../game/sbox-server.exe",
-      "commandLineArgs": "-noasserts +game facepunch.sandbox facepunch.flatgrass",
+      "executablePath": "../game/frtbox-server.exe",
+      "commandLineArgs": "-noasserts",
       "workingDirectory": "../../game/",
       "nativeDebugging": true
     }

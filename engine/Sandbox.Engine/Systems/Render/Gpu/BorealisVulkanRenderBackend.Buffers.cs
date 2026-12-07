@@ -295,6 +295,7 @@ internal sealed partial class BorealisVulkanRenderBackend
 		bufferReadPools.Clear();
 		while ( oversizedReadBuffers.TryDequeue( out var done ) ) gpu.Destroy( done );
 		DestroyTextureReadBuffers();
+		DestroyReadbackResolve();
 		if ( pixelReadback.IsValid ) gpu.Destroy( pixelReadback );
 		pixelReadback = default;
 		pixelReadbackSize = 0;

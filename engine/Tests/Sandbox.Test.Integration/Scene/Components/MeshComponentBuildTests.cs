@@ -584,4 +584,17 @@ public class MeshComponentBuildTests
 		Assert.AreEqual( 0, parts.Sum( p => p.Hulls.Count ) );
 		Assert.IsTrue( model.Trace.Ray( new Vector3( 8, 8, 32 ), new Vector3( 8, 8, -16 ) ).Run().Hit );
 	}
+
+	/// <summary>
+	/// A line clipped to a face gives its parts inside the face, in order: what stops a bevel's inset at the face's far side.
+	/// </summary>
+	[TestMethod]
+	public void LineClippedToAFaceIsItsPartsInside()
+	{
+		Vector3[] face = [new( 0, 0, 0 ), new( 40, 0, 0 ), new( 40, 10, 0 ), new( 10, 10, 0 ), new( 10, 40, 0 ), new( 0, 40, 0 )];
+		Mesh.ClipPolygon( face, new Vector3( 30, 5, 0 ), new Vector3( 5, 30, 0 ), out var inside );
+		Vector3[] expected = [new( 30, 5, 0 ), new( 25, 10, 0 ), new( 10, 25, 0 ), new( 5, 30, 0 )];
+		Assert.AreEqual( expected.Length, inside.Length );
+		for ( int i = 0; i < expected.Length; i++ ) Assert.IsTrue( inside[i].Distance( expected[i] ) < 0.01f, $"{i}: {inside[i]}" );
+	}
 }

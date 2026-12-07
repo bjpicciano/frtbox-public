@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<!-- Relative, resolved from the project folder: the test platform fails to parse the settings at an absolute path with an & in it. -->
+		<RunSettingsFilePath>Frtbox.Test.RenderSmoke.runsettings</RunSettingsFilePath>
+		<VSTestResultsDirectory>$(MSBuildThisFileDirectory)obj\TestResults</VSTestResultsDirectory>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Remove="$(MSBuildThisFileDirectory)..\Shared\Allocations.cs" />
+		<ProjectReference Include="..\..\Borealis.Vulkan\Borealis.Vulkan.csproj" />
+	</ItemGroup>
+
+</Project>

@@ -163,6 +163,9 @@ public class ProjectConfig
 	[Hide]
 	public Dictionary<string, object> Metadata { get; set; } = new();
 
+	[Hide, JsonExtensionData]
+	public Dictionary<string, JsonElement> UnknownFields { get; set; }
+
 	public override string ToString() => FullIdent;
 
 	internal void Init( string path )
@@ -208,7 +211,14 @@ public class ProjectConfig
 	/// </summary>
 	public string ToJson()
 	{
-		return Json.SerializeAsObject( this ).ToJsonString( Json.options );
+		var json = Json.SerializeAsObject( this );
+		json.Remove( nameof( UnknownFields ) );
+		foreach ( var (key, value) in UnknownFields ?? [] )
+		{
+			if ( !json.ContainsKey( key ) ) json[key] = System.Text.Json.Nodes.JsonNode.Parse( value.GetRawText() );
+		}
+
+		return json.ToJsonString( Json.options );
 	}
 
 	/// <summary>

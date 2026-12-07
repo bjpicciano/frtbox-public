@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace Sandbox;
 
-public class StandaloneAppSystem : AppSystem
+public partial class StandaloneAppSystem : AppSystem
 {
 	public override void Init()
 	{
@@ -18,6 +18,9 @@ public class StandaloneAppSystem : AppSystem
 		Application.IsStandalone = true;
 		Application.AppId = Standalone.Manifest.AppId;
 
+		ScreenshotService.ScreenshotPrefix = Standalone.Manifest.ExecutableName;
+
+		CreatePlayerMenu(); // f&rtbox: the menu host a client has, for the export's overlays, settings and pause menu
 		CreateGame();
 
 		var createInfo = new AppSystemCreateInfo()
@@ -30,6 +33,8 @@ public class StandaloneAppSystem : AppSystem
 			createInfo.Flags |= AppSystemFlags.IsConsoleApp;
 
 		InitGame( createInfo, Utility.CommandLine.Full );
+
+		SetWindowTitle( Standalone.Manifest.Name );
 
 		LoadStandaloneGame();
 	}
@@ -69,8 +74,8 @@ public class StandaloneAppSystem : AppSystem
 				}
 			}
 		}
-		// Quit next loop after load, if we are testing
-		else if ( Utility.CommandLine.HasSwitch( "-test-standalone" ) )
+		// Quit after load, if we are testing
+		else if ( Utility.CommandLine.HasSwitch( "-test-standalone" ) && TestFramesDone() )
 		{
 			Game.CloseGame();
 		}

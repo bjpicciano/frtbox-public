@@ -1,36 +1,16 @@
-﻿using System.Threading.Tasks;
-
 namespace Sandbox;
 
 public static class Launcher
 {
 	public static int Main()
 	{
-		var appSystem = new GameAppSystem();
+		// Nothing of ours is shown in front of a game, so with no game there's nothing to open a window for
+		if ( !GameClientAppSystem.HasGameToRun )
+			return GameClientAppSystem.ReportNoGame();
+
+		var appSystem = new GameClientAppSystem();
 		appSystem.Run();
 
-		return 0;
-	}
-}
-
-public class GameAppSystem : AppSystem
-{
-	public override void Init()
-	{
-		LoadSteamDll();
-		TestSystemRequirements();
-
-		base.Init();
-
-		CreateGame();
-		CreateMenu();
-
-		var createInfo = new AppSystemCreateInfo()
-		{
-			WindowTitle = "s&box",
-			Flags = AppSystemFlags.IsGameApp
-		};
-
-		InitGame( createInfo );
+		return System.Environment.ExitCode;
 	}
 }

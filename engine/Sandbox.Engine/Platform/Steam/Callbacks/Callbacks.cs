@@ -43,8 +43,8 @@ internal static class Callbacks
 
 	internal static void GameRichPresenceJoinRequested( string connect )
 	{
-		if ( SteamClient.IsValid )
-			IMenuDll.Current?.OnSteamGameJoinRequested( connect );
+		if ( !SteamClient.IsValid ) return;
+		Frtbox.SteamJoin.GameRequested( connect ); // f&rtbox: what the platform menu would do (IMenuDll.OnSteamGameJoinRequested)
 	}
 
 	internal static void GameServerChangeRequested( string server, string password )
@@ -55,8 +55,8 @@ internal static class Callbacks
 
 	internal static void GameLobbyJoinRequested( ulong lobbyId )
 	{
-		if ( SteamClient.IsValid )
-			IMenuDll.Current?.OnSteamLobbyJoinRequested( lobbyId );
+		if ( !SteamClient.IsValid ) return;
+		Frtbox.SteamJoin.LobbyRequested( lobbyId ); // f&rtbox: as above (IMenuDll.OnSteamLobbyJoinRequested)
 	}
 
 	internal static unsafe void InventoryDefinitionsUpdated( IntPtr ids, int count )

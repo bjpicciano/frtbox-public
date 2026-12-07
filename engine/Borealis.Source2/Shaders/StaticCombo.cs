@@ -1,5 +1,4 @@
 using Borealis.Vulkan;
-using Borealis.Source2.Resources;
 using System.Buffers.Binary;
 using System.IO;
 
@@ -11,6 +10,7 @@ namespace Borealis.Source2.Shaders;
 /// </summary>
 public sealed class StaticCombo
 {
+	// f&rtbox: without the reader of a compiled static combo and its bytecode (ReadBindings, ShaderBytecode.Read).
 	readonly DynamicCombo[] dynamicById;
 
 	/// <summary>The program it belongs to.</summary>
@@ -34,123 +34,6 @@ public sealed class StaticCombo
 	/// <summary>The dynamic combos that were compiled.</summary>
 	public DynamicCombo[] DynamicCombos { get; }
 
-	/// <summary>
-	/// Read a static combo's data; without <paramref name="shaders"/>, every dynamic combo's shader is left null (nothing
-	/// decompressed or read for them), for reading only its variables and render states.
-	/// </summary>
-	internal StaticCombo( ShaderProgram program, ulong id, byte[] blob, bool shaders = true )
-	{
-		Program = program;
-		Id = id;
-		var type = program.Type;
-		var reader = new ByteReader( blob );
-
-		Used = ReadBindings( reader, type != ShaderProgramType.Features );
-
-		var attributes = new ShaderAttribute[reader.Short()];
-		for ( int i = 0; i < attributes.Length; i++ )
-		{
-			var name = reader.Terminated();
-			reader.UInt();
-			var attributeType = (VariableType)reader.Byte();
-			var binding = reader.Short();
-			object value = null;
-			if ( binding == -1 )
-			{
-				var expression = (int)reader.UInt();
-				if ( expression > 0 )
-				{
-					value = reader.Bytes( expression );
-				}
-				else
-				{
-					value = attributeType switch
-					{
-						VariableType.Bool => reader.Byte() != 0,
-						VariableType.Int => reader.Int(),
-						VariableType.Float => reader.Float(),
-						VariableType.Float2 => new[] { reader.Float(), reader.Float() },
-						VariableType.Float3 => new[] { reader.Float(), reader.Float(), reader.Float() },
-						VariableType.Float4 => new[] { reader.Float(), reader.Float(), reader.Float(), reader.Float() },
-						_ => null,
-					};
-				}
-			}
-
-			attributes[i] = new ShaderAttribute( name, attributeType, binding, value );
-		}
-
-		Attributes = attributes;
-
-		short[] signatures = [];
-		if ( type is ShaderProgramType.Vertex or ShaderProgramType.Features )
-		{
-			signatures = new short[reader.CompactCount()];
-			for ( int i = 0; i < signatures.Length; i++ ) signatures[i] = reader.Short();
-		}
-
-		if ( type == ShaderProgramType.Features )
-		{
-			Shaders = [];
-			DynamicCombos = [];
-			dynamicById = [];
-			return;
-		}
-
-		var variables = new VariableBinding[reader.CompactCount()][];
-		for ( int i = 0; i < variables.Length; i++ ) variables[i] = ReadBindings( reader, true );
-
-		var buffers = new (int Slot, int Set)[reader.CompactCount()];
-		for ( int i = 0; i < buffers.Length; i++ ) buffers[i] = (reader.Byte(), reader.Byte());
-
-		ConstantBufferSize = (int)reader.UInt();
-		reader.Byte();
-
-		var shaderStart = reader.Position;
-		var bytecode = new ShaderBytecode[reader.Int()];
-		var shaderOffsets = new int[bytecode.Length];
-		reader.Byte();
-		for ( int i = 0; i < bytecode.Length; i++ )
-		{
-			shaderOffsets[i] = reader.Position - shaderStart;
-			var size = reader.Int();
-			var bytes = reader.Span( size );
-			reader.Skip( 16 );
-			bytecode[i] = size == 0 || !shaders ? null : ShaderBytecode.Read( program, bytes.ToArray() );
-		}
-
-		Shaders = bytecode;
-
-		var dynamic = new DynamicCombo[reader.Int()];
-		dynamicById = new DynamicCombo[program.DynamicComboCount];
-		for ( int i = 0; i < dynamic.Length; i++ )
-		{
-			var dynamicId = reader.Long();
-			var shader = reader.Int();
-			reader.Int();
-
-			ShaderRenderState renderState = null;
-			if ( type is ShaderProgramType.Pixel or ShaderProgramType.PixelRenderState ) renderState = ShaderRenderState.Read( reader );
-			if ( type == ShaderProgramType.Hull ) reader.Byte();
-
-			var index = (int)dynamicId;
-			dynamic[i] = new DynamicCombo
-			{
-				Id = (ulong)dynamicId,
-				Shader = bytecode[shader],
-				Variables = index < variables.Length ? variables[index] : [],
-				ConstantBuffer = index < buffers.Length && buffers[index].Slot != 255 ? buffers[index] : (-1, -1),
-				InputSignature = index < signatures.Length && signatures[index] >= 0 ? program.InputSignatures[signatures[index]] : null,
-				RenderState = renderState,
-			};
-
-			if ( index < dynamicById.Length ) dynamicById[index] = dynamic[i];
-		}
-
-		DynamicCombos = dynamic;
-		if ( reader.Remaining != 0 ) throw new InvalidDataException( $"{program}: static combo {id} has {reader.Remaining} bytes left over" );
-	}
-
 	/// <summary>The one static combo of a stage compiled from a module, with its material constant buffer's size.</summary>
 	internal StaticCombo( ShaderProgram program, int constantBufferSize )
 	{
@@ -161,22 +44,6 @@ public sealed class StaticCombo
 		DynamicCombos = [];
 		dynamicById = [];
 		ConstantBufferSize = constantBufferSize;
-	}
-
-	static VariableBinding[] ReadBindings( ByteReader reader, bool offsets )
-	{
-		var count = reader.Int();
-		reader.Int();
-		reader.Int();
-		var bindings = new VariableBinding[count];
-		for ( int i = 0; i < count; i++ )
-		{
-			var packed = reader.UShort();
-			var offset = offsets ? reader.UShort() : 0;
-			bindings[i] = new VariableBinding( packed & 0xFFF, packed >> 12, offset );
-		}
-
-		return bindings;
 	}
 
 	/// <summary>A dynamic combo by id, or null if rules skipped it.</summary>
@@ -243,64 +110,6 @@ public sealed class ShaderBytecode
 	/// <summary>The shared module a reference resolved to, so modules can be made once per shared module.</summary>
 	public ShaderBytecode Shared { get; private set; }
 
-	internal static ShaderBytecode Read( ShaderProgram program, byte[] bytes )
-	{
-		var version = BinaryPrimitives.ReadInt32LittleEndian( bytes );
-		var reader = new ByteReader( bytes, 4 );
-
-		if ( version == 6 )
-		{
-			var index = (int)reader.UInt();
-			var count = (int)reader.UInt();
-			if ( count > 64 || bytes.Length != 12 + count * 8 ) throw new InvalidDataException( "Malformed shared shader reference" );
-			var constants = new SpecializationConstant[count];
-			for ( int i = 0; i < count; i++ ) constants[i] = new SpecializationConstant( reader.UInt(), reader.UInt() );
-			return program.SharedModule( index, constants );
-		}
-
-		if ( version is not (4 or 5) ) throw new InvalidDataException( $"Shader file version {version}" );
-
-		var spirv = reader.Bytes( reader.Int() );
-		var mapSize = reader.Int();
-		var map = mapSize > 0 ? reader.Bytes( mapSize ) : [];
-
-		// Reflection masks: SPIR-V reflection gives the same and more, so they're skipped
-		reader.Skip( 2 + 2 + 2 + 8 + 2 + 16 + 16 + 2 + 2 + 16 );
-		reader.Skip( reader.Short() * 4 );
-
-		// Hidden UAV counters (HiddenUAVCounter_t): the u register of the buffer each counts, and the counter's own
-		var counters = new (int Buffer, int Counter)[reader.Short()];
-		for ( int i = 0; i < counters.Length; i++ ) counters[i] = (reader.Byte(), reader.Byte());
-		var threads = (reader.Int(), reader.Int(), reader.Int());
-		reader.Skip( reader.Short() * 96 );
-		var bits = reader.UShort();
-		reader.UShort();
-		reader.Skip( reader.Short() * 4 );
-		reader.Skip( (int)reader.UInt() * 4 );
-		var subgroup = reader.Short();
-
-		SpecializationConstant[] own = [];
-		if ( version == 5 )
-		{
-			own = new SpecializationConstant[(int)reader.UInt()];
-			for ( int i = 0; i < own.Length; i++ ) own[i] = new SpecializationConstant( reader.UInt(), reader.UInt() );
-		}
-
-		var module = new ShaderBytecode
-		{
-			Spirv = spirv,
-			AttributeMap = map,
-			StageEntryNames = (bits & (1 << 12)) != 0,
-			Constants = own,
-			ThreadGroupSize = threads,
-			RequiredSubgroupSize = subgroup,
-			HiddenCounters = counters,
-		};
-
-		module.Shared = module;
-		return module;
-	}
-
 	/// <summary>SPIR-V compiled from a module, its entry points named by stage.</summary>
 	internal static ShaderBytecode FromModule( ModuleStage stage )
 	{
@@ -316,18 +125,6 @@ public sealed class ShaderBytecode
 		module.Shared = module;
 		return module;
 	}
-
-	internal ShaderBytecode WithConstants( SpecializationConstant[] constants ) => new()
-	{
-		Spirv = Spirv,
-		AttributeMap = AttributeMap,
-		StageEntryNames = StageEntryNames,
-		Constants = constants,
-		ThreadGroupSize = ThreadGroupSize,
-		RequiredSubgroupSize = RequiredSubgroupSize,
-		HiddenCounters = HiddenCounters,
-		Shared = Shared,
-	};
 
 	/// <summary>The entry point for a stage.</summary>
 	public string EntryPoint( ShaderProgramType stage ) => !StageEntryNames ? "main" : stage switch

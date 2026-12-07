@@ -397,8 +397,6 @@
   "ResourceVersion": 3,
   "Title": null,
   "Description": null,
-  "__references": [
-    "facepunch.sandbox#202574"
-  ],
+  "__references": [],
   "__version": 3
 }

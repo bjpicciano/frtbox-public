@@ -58,8 +58,10 @@ public partial class Bitmap
 		var width = Math.Clamp( (int)MathF.Ceiling( bounds.Width * scale - Slack ), 1, MaxGlyphSize );
 		height = Math.Clamp( (int)MathF.Ceiling( bounds.Height * scale - Slack ), 1, height );
 
-		// A pixel of room on every side: Skia shades outlines that touch the canvas edge differently
-		using var mask = new SKBitmap( new SKImageInfo( width + 2, height + 2, SKColorType.Alpha8, SKAlphaType.Premul ) );
+		// Room on every side: Skia shades outlines that touch the canvas edge differently. f&rtbox: 16 pixels, not 1: the float
+		// offset rounded an edge sample a coverage level apart from the same outline drawn further in (BitmapGlyphTests)
+		const int Room = 16;
+		using var mask = new SKBitmap( new SKImageInfo( width + Room * 2, height + Room * 2, SKColorType.Alpha8, SKAlphaType.Premul ) );
 		if ( mask.GetPixels() == IntPtr.Zero )
 			return null;
 
@@ -67,7 +69,7 @@ public partial class Bitmap
 		using ( var paint = new SKPaint { Color = SKColors.White, IsAntialias = true } )
 		{
 			canvas.Clear( SKColors.Transparent );
-			canvas.Translate( 1, 1 );
+			canvas.Translate( Room, Room );
 			canvas.Scale( scale );
 			canvas.Translate( -bounds.Left, -bounds.Top );
 			canvas.DrawPath( path, paint );
@@ -85,7 +87,7 @@ public partial class Bitmap
 				pixels[i] = 255;
 				pixels[i + 1] = 255;
 				pixels[i + 2] = 255;
-				pixels[i + 3] = coverage[(y + 1) * rowBytes + x + 1];
+				pixels[i + 3] = coverage[(y + Room) * rowBytes + x + Room];
 			}
 		}
 

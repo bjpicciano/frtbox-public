@@ -75,7 +75,7 @@ internal static class Projects
 		using ( var output = Skills.Utf8( Console.OpenStandardOutput() ) )
 			output.WriteLine( configPath );
 
-		Console.Error.WriteLine( $"sbox-cli: created {title} from the {template.Name} template. Open it with: sbox-cli --project \"{path}\"" );
+		Console.Error.WriteLine( $"frtbox-cli: created {title} from the {template.Name} template. Open it with: frtbox-cli --project \"{path}\"" );
 		return 0;
 	}
 

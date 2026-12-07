@@ -6,14 +6,14 @@ internal class BuildShaders( bool seed = false )
 {
 	internal ExitCode Run()
 	{
-		// Compiled shaders aren't committed. Starting from the newest published ones means only the
-		// shaders changed since then compile; without them, everything does.
+		// Upstream seeds from the compiled shaders Facepunch publishes; nothing here downloads from their servers
 		if ( seed )
+			Log.Warning( "--seed: there are no published shaders to start from here, compiling them all." );
+
+		if ( !Backend.CanCompileShaders )
 		{
-			if ( new DownloadPublicArtifacts( shadersOnly: true ).Run() == ExitCode.Success )
-				GitHubActions.Note( "seeded from published shaders" );
-			else
-				Log.Warning( "Couldn't download the published shaders, compiling them all." );
+			Log.Info( $"Skipping shader compile: {Backend.NoShaderCompiler}." );
+			return ExitCode.Success;
 		}
 
 		return Compile();
@@ -48,18 +48,18 @@ internal class BuildShaders( bool seed = false )
 	} );
 
 	/// <summary>
-	/// Borealis's Slang shaders compiled offline (<c>name.shader_c</c> beside each Slang <c>.shader</c>): every surface and pass module,
-	/// so a fresh build or install runs no Slang in game (docs/reference/borealis-slang-materials.md). Only those whose inputs
-	/// changed compile. A failure only warns: Borealis.Vulkan compiles what's missing in game.
+	/// Borealis's Slang shaders compiled ahead of the game into the caches the device's compilers read (<c>ShaderCompiler -slang -cache</c>),
+	/// so a client compiles none of the engine's shaders. A failure only warns: Borealis.Vulkan compiles what's missing in game.
 	/// </summary>
 	void CompileSlang( string shaderCompilerPath, string gameDir )
 	{
 		BuildDisplay.Status( "Compile Slang shaders" );
-		var success = Utility.RunProcess( shaderCompilerPath, "-slang", gameDir, onDataReceived: ( sender, e ) =>
+		var store = Path.Combine( Frtbox.QtGlueInstall.DepsRoot(), "shadercache-store" );
+		var success = Utility.RunProcess( shaderCompilerPath, $"-slang -cache -store \"{store}\"", gameDir, onDataReceived: ( sender, e ) =>
 		{
 			if ( e.Data == null ) return;
 			if ( !BuildDisplay.IsActive ) Log.Info( e.Data );
-			if ( e.Data.StartsWith( "Slang offline:", StringComparison.Ordinal ) ) GitHubActions.Note( e.Data );
+			if ( e.Data.StartsWith( "Slang caches:", StringComparison.Ordinal ) ) GitHubActions.Note( e.Data );
 		} );
 
 		if ( !success ) Log.Warning( "Some Slang shaders didn't compile offline; Borealis.Vulkan compiles those in game." );

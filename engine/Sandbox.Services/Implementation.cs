@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Serialization;
+using Sandbox.Services.Offline;
 using static Sandbox.Services.ServiceApi;
 
 namespace Sandbox;
@@ -32,47 +33,31 @@ public static class Backend
 	/// </summary>
 	public static IAiApi Ai { get; private set; }
 
-	private static HttpClient httpClient = null;
+	internal static bool IsOffline { get; private set; }
 
-	//public static void Initialize( DelegatingHandler httpHandler, string url = "http://localhost:7071" )
-	public static void Initialize( DelegatingHandler httpHandler, string url = "https://public.facepunch.com/sbox" )
+	// f&rtbox: there is no Facepunch backend and no platform services: every API is answered in-process, at once and empty
+	internal static void Initialize()
 	{
-		var refitSettings = BuildSettings( url );
+		IsOffline = true;
 
-		httpClient = new HttpClient( httpHandler )
-		{
-			BaseAddress = new Uri( url ),
-			Timeout = TimeSpan.FromMinutes( 15 )
-		};
-
-		Package = RestService.For<IPackageApi>( httpClient, refitSettings );
-		Version = RestService.For<IVersionApi>( httpClient, refitSettings );
-		Stats = RestService.For<IStatsApi>( httpClient, refitSettings );
-		Leaderboards = RestService.For<ILeaderboardApi>( httpClient, refitSettings );
-		Account = RestService.For<IAccountApi>( httpClient, refitSettings );
-		Benchmarks = RestService.For<IBenchmarkApi>( httpClient, refitSettings );
-		Achievements = RestService.For<IAchievementApi>( httpClient, refitSettings );
-		Players = RestService.For<IPlayerApi>( httpClient, refitSettings );
-		News = RestService.For<INewsApi>( httpClient, refitSettings );
-		Notifications = RestService.For<INotificationApi>( httpClient, refitSettings );
-		Storage = RestService.For<IStorageApi>( httpClient, refitSettings );
-		Utility = RestService.For<IUtilityApi>( httpClient, refitSettings );
-		Jam = RestService.For<IJamApi>( httpClient, refitSettings );
-		Code = RestService.For<ICodeApi>( httpClient, refitSettings );
-		Forum = RestService.For<IForumApi>( httpClient, refitSettings );
-		Platform = RestService.For<IPlatformApi>( httpClient, refitSettings );
-		Workshop = RestService.For<IWorkshopApi>( httpClient, refitSettings );
-		Ai = RestService.For<IAiApi>( httpClient, refitSettings );
-	}
-
-	static RefitSettings BuildSettings( string url )
-	{
-		return new RefitSettings
-		{
-			UrlParameterFormatter = new Sandbox.Services.ParameterFormatter(),
-			ContentSerializer = new CustomJsonContentSerializer(),
-			Buffered = true
-		};
+		Package = OfflineApi.Create<IPackageApi>();
+		Version = OfflineApi.Create<IVersionApi>();
+		Stats = OfflineApi.Create<IStatsApi>();
+		Leaderboards = OfflineApi.Create<ILeaderboardApi>();
+		Account = OfflineApi.Create<IAccountApi>();
+		Benchmarks = OfflineApi.Create<IBenchmarkApi>();
+		Achievements = OfflineApi.Create<IAchievementApi>();
+		Players = OfflineApi.Create<IPlayerApi>();
+		News = OfflineApi.Create<INewsApi>();
+		Notifications = OfflineApi.Create<INotificationApi>();
+		Storage = OfflineApi.Create<IStorageApi>( OfflineMode.Unreachable );
+		Utility = OfflineApi.Create<IUtilityApi>();
+		Jam = OfflineApi.Create<IJamApi>();
+		Code = OfflineApi.Create<ICodeApi>();
+		Forum = OfflineApi.Create<IForumApi>();
+		Platform = OfflineApi.Create<IPlatformApi>();
+		Workshop = OfflineApi.Create<IWorkshopApi>();
+		Ai = OfflineApi.Create<IAiApi>( OfflineMode.Unreachable );
 	}
 
 }

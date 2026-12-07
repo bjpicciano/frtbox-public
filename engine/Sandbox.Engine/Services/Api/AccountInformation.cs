@@ -89,7 +89,8 @@ internal class AccountInformation
 				return;
 			}
 
-			Log.Warning( "Failed to retrieve account information - starting in offline mode.." );
+			// There are no accounts to fetch here: every session is offline
+			Log.Trace( "Failed to retrieve account information - starting in offline mode.." );
 			Session = null;
 			Ai.Credits = null;
 			Api.StartOffline();
@@ -143,14 +144,11 @@ internal class AccountInformation
 	}
 
 	/// <summary>
-	/// Returns a URL in which users have the ability to upload files (but not the ability to list or download files).
-	/// This is used so users can upload files to our blob storage, and give us the filename - rather than uploading big
-	/// ass files to our api.
+	/// Where to upload a file too big to send inline. There is no upload service, so there is nowhere: null.
 	/// </summary>
 	internal static ValueTask<string> GetUploadEndPointAsync( string filename )
 	{
-		// todo - get this from the backend
-		return ValueTask.FromResult( $"https://facepunchuploads.blob.core.windows.net/file-uploads/{filename}?sv=2020-08-04&ss=b&srt=sco&sp=wtfx&se=2092-01-21T21:32:34Z&st=2022-01-21T13:32:34Z&spr=https&sig=VbM%2B6DUoagd4%2FY3kSX3Zif%2BvkBpkcgjZX8uCRkF%2F1XI%3D" );
+		return ValueTask.FromResult<string>( null );
 	}
 
 	private static async void OnMessageFromBackend( Messaging.Message msg )

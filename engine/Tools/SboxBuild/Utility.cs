@@ -171,7 +171,7 @@ internal static class Utility
 	/// <returns>Version name string</returns>
 	public static string VersionName()
 	{
-		var versionHash = BuildCommit() ?? "";
+		var versionHash = BuildCommit() ?? RemovedUpstreamPaths.TryGit( Directory.GetCurrentDirectory(), "rev-parse", "HEAD" )?.Trim() ?? "";
 		versionHash = versionHash[..Math.Min( versionHash.Length, 7 )];
 
 		var versionName = $"{DateTime.Now:yy.MM.dd}-{versionHash}";
