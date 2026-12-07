@@ -1,8 +1,0 @@
-"Layer0"
-{
-	"shader"		"shaders/standard.shader_c"
-	"F_SPECULAR"		"1"
-	"TextureColor"		"models/citizen_props/coffeemug01_color.png"
-	"TextureRoughness"		"models/citizen_props/coffeemug01_rough.png"
-	"TextureNormal"		"models/citizen_props/coffeemug01_normal.png"
-}

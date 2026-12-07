@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/player/sbzombie/zombie.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

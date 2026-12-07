@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/mask/very_scary_terry_mask/very_scary_terry_mask.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}
