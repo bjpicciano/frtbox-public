@@ -271,9 +271,13 @@ internal static class AssetDatabase
 			return null;
 		}
 
-		// Its writer may load it at once, before the file watcher tells the resource system's file lists of it
 		resolver?.Invalidate();
-		Frtbox.Backend.Resources.ResourceRoots.FilesChanged();
+
+		// Its writer may load it at once, before the file watcher tells the resource system's file lists of it; only a file they don't list yet renews them, since a renewal walks every root again and reloads every error resource
+		var absolute = Path.GetFullPath( Path.Combine( located.Value.Root.FullPath, located.Value.Relative ) );
+		var listed = Frtbox.Backend.Resources.ResourceRoots.Resolve( located.Value.Relative );
+		if ( listed is null || !string.Equals( Path.GetFullPath( listed ), absolute, StringComparison.OrdinalIgnoreCase ) ) Frtbox.Backend.Resources.ResourceRoots.FilesChanged();
+
 		return Add( located.Value.Root, located.Value.Relative, appeared: true );
 	}
 
