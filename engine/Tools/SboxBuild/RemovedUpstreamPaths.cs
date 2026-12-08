@@ -413,7 +413,8 @@ internal static class RemovedUpstreamPaths
 			if ( present.Contains( ours ) )
 			{
 				Git( repo, null, "--literal-pathspecs", "checkout", operation == "merge" ? "--ours" : "--theirs", "--", path );
-				Git( repo, null, "--literal-pathspecs", "add", "--", path );
+				// -f: a replaced path can sit in an ignored folder (game/bin/assettypes.txt)
+				Git( repo, null, "--literal-pathspecs", "add", "-f", "--", path );
 			}
 			else Git( repo, null, "--literal-pathspecs", "rm", "-q", "--", path );
 		}
@@ -447,7 +448,8 @@ internal static class RemovedUpstreamPaths
 				Git( repo, string.Join( '\0', paired ), "--literal-pathspecs", "add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul" );
 		}
 
-		var tracked = Files( repo, removed, null ).Where( x => !Covers( stays, x ) ).Except( left ).Except( Files( repo, removed, baseline ) ).ToList();
+		// Not ours either: a merge's baseline is upstream's, which lacks our own files under a removed path (game/addons/menu/Code/Frtbox)
+		var tracked = Files( repo, removed, null ).Where( x => !Covers( stays, x ) ).Except( left ).Except( Files( repo, removed, baseline ) ).Except( Files( repo, removed, ourTip ) ).ToList();
 
 		// diff -z --name-status: "R<score>\0<from>\0<to>\0"
 		var renamed = new List<(string From, string To)>();
