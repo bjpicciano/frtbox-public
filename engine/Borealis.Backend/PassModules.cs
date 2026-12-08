@@ -14,8 +14,10 @@ namespace Borealis.Backend;
 public sealed partial class PassModules : IShaderModules
 {
 	readonly BackendDevice device;
-	// Cache modules, including misses, with the source timestamp, included header timestamps, and shader-file generation.
-	readonly Dictionary<string, (DateTime Time, long Checked, long Generation, (string Path, DateTime Time, long Length)[] Includes, PassModule Module)> modules = new( StringComparer.OrdinalIgnoreCase );
+	// Cache modules, including misses, with the source timestamp, included header timestamps, and shader-file generation. f&rtbox:
+	// and the content roots it found its includes in (SlangCompiler.ContentRoots): one made before a game mounted (a prewarm of
+	// the last run's stages) is read again once the game's folders are among them
+	readonly Dictionary<string, (DateTime Time, long Checked, long Generation, (string Path, DateTime Time, long Length)[] Includes, PassModule Module, IReadOnlyList<string> Roots)> modules = new( StringComparer.OrdinalIgnoreCase );
 
 	// Cache source paths per compiled path. A file change invalidates a cached miss.
 	readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Path, long Guessed)> slangPaths = new( StringComparer.OrdinalIgnoreCase );
@@ -323,8 +325,9 @@ public sealed partial class PassModules : IShaderModules
 		var path = SlangPathOf( compiledPath );
 		// Capture the generation after SlangPathOf so files extracted by SlangOutput.SourceOf invalidate cached modules.
 		var generation = FilesGeneration;
+		var roots = SlangCompiler.ContentRoots;
 		var now = Environment.TickCount64;
-		(DateTime Time, long Checked, long Generation, (string Path, DateTime Time, long Length)[] Includes, PassModule Module) cached;
+		(DateTime Time, long Checked, long Generation, (string Path, DateTime Time, long Length)[] Includes, PassModule Module, IReadOnlyList<string> Roots) cached;
 		bool hasCached;
 		lock ( modules )
 		{
@@ -335,13 +338,13 @@ public sealed partial class PassModules : IShaderModules
 		var info = new FileInfo( path );
 		if ( !info.Exists )
 		{
-			lock ( modules ) modules[path] = (default, now, generation, null, null);
+			lock ( modules ) modules[path] = (default, now, generation, null, null, roots);
 			return null;
 		}
 
 		// Unchanged by its own time and (when shader files or extracted archives changed) its includes' times; a file that
 		// was no module is read again once a shader file was written whatever its time says
-		if ( hasCached && cached.Time == info.LastWriteTimeUtc && (cached.Module is not null || cached.Generation == generation) && (cached.Generation == generation || IncludesUnchanged( cached.Includes )) )
+		if ( hasCached && cached.Time == info.LastWriteTimeUtc && (cached.Module is not null || cached.Generation == generation) && (cached.Generation == generation || IncludesUnchanged( cached.Includes )) && (cached.Module is null || ReferenceEquals( cached.Roots, roots )) )
 		{
 			lock ( modules )
 			{
@@ -366,11 +369,13 @@ public sealed partial class PassModules : IShaderModules
 			text = "";
 		}
 
-		var module = ShaderDeclaration.KindOf( text ) == ShaderModuleKind.Pass ? Kept( PassModule.FromText( info.FullName, text, IncludeFolders() ) ) : null;
+		var folders = IncludeFolders();
+		roots = SlangCompiler.ContentRoots;
+		var module = ShaderDeclaration.KindOf( text ) == ShaderModuleKind.Pass ? Kept( PassModule.FromText( info.FullName, text, folders ) ) : null;
 		ReportNotes( Path.GetFileName( path ), text );
 		module?.ReadDerived();
 		var includes = module is null ? null : Stamps( module.StageSources() );
-		lock ( modules ) modules[path] = (info.LastWriteTimeUtc, now, generation, includes, module);
+		lock ( modules ) modules[path] = (info.LastWriteTimeUtc, now, generation, includes, module, roots);
 		return module;
 	}
 

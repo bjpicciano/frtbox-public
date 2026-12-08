@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 		<TargetFramework>net11.0</TargetFramework>
-		<AssemblyName>sbox-cli</AssemblyName>
+		<AssemblyName>frtbox-cli</AssemblyName>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<OutputPath>../../../game/bin/managed/</OutputPath>
@@ -12,12 +12,16 @@
 	<ItemGroup>
 		<!-- The bridge has no engine dependencies and does not load native engine DLLs. -->
 		<Compile Include="../../Sandbox.Engine/Systems/Mcp/Transport/McpWire.cs" Link="McpWire.cs" />
+		<Compile Include="../../Sandbox.Engine/Frtbox/UserState.cs" Link="UserState.cs" />
 		<!-- Project creation is shared with the launcher, so the CLI makes the same projects it does. -->
 		<Compile Include="../StandaloneTest/ProjectTemplateFiles.cs" Link="ProjectTemplateFiles.cs" />
 		<!-- The agent skill ships beside the executable, so every installation has the version that matches it. -->
 		<None Update="skills/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-		<!-- The bootstrap skill that skill-install writes into agents. Facepunch/sbox-skills publishes the same file. -->
+		<!-- Upstream's skill stays at its path so upstream's edits to it merge, and ships under our name. -->
+		<None Remove="skills/sbox-cli/**" />
+		<None Include="skills/sbox-cli/**" Link="skills/frtbox-cli/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<!-- The bootstrap skill that skill-install writes into agents. -->
 		<None Remove="bootstrap/**" />
-		<EmbeddedResource Include="bootstrap/sbox/SKILL.md" LogicalName="sbox-bootstrap.md" />
+		<EmbeddedResource Include="bootstrap/frtbox/SKILL.md" LogicalName="frtbox-bootstrap.md" />
 	</ItemGroup>
 </Project>

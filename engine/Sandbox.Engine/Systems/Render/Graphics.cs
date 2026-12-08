@@ -72,8 +72,14 @@ public static partial class Graphics
 			CameraComponent.DrawsWaitForPipelines = Sandbox.Utility.CommandLine.HasSwitch( "-wait-for-shaders" );
 
 			// With VR on, the headset's runtime picks the GPU and adds extensions
+			// The device's own notes (frame stalls, the Vulkan loader on installed layers) are engine diagnostics; its errors, and
+			// everything validation asked for, stay in the console
 			_borealisVulkan = BorealisVulkanStartup.Create( () => VR.VRSystem.CreateDevice( required => BorealisVulkanRenderBackend.Create(
-				validation, LogDeviceMessage, presentation: true, frames: true, markers: markers, pipelineCacheFolder: pipelineCache,
+				validation, m =>
+				{
+					if ( validation || m.Severity >= Borealis.Vulkan.MessageSeverity.Error ) Log.Info( $"Borealis.Vulkan: {m.Severity} {m.Text}" );
+					else Frtbox.EngineDiagnostics.Info( Log, $"Borealis.Vulkan: {m.Severity} {m.Text}" );
+				}, presentation: true, frames: true, markers: markers, pipelineCacheFolder: pipelineCache,
 				gpuAssisted: gpuAssisted, syncValidation: syncValidation, gpuAssistedDescriptors: gpuAssistedDescriptors,
 				passMarkers: passMarkers, gpuDiagnostics: gpuDiagnostics, crashDumpFolder: EngineFileSystem.Root.GetFullPath( "/" ),
 				required: required ) ), b =>
@@ -96,7 +102,7 @@ public static partial class Graphics
 				// Frames are watched from the first, the menu's: what's made ahead from here on yields to them until a load says
 				// otherwise (the host sets it each frame)
 				b.Device.BuildersYield = true;
-				b.Services.Surfaces.Warm();
+				if ( !Application.IsStandalone ) b.Services.Surfaces.Warm(); // f&rtbox: an export warms none: a game draws few of the default surfaces, each material that loads compiles its own, and the rest would hold the first loading screen
 				b.Services.Passes.Warm();
 
 				// The pass module stages the last runs' draws asked for, read ahead (or compiled, after an update) on workers
