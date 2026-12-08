@@ -2,7 +2,7 @@
 
 	<!-- Generated/ comes from engine/Tools/NativeDeps/box3d_bindings.py and is committed, so this project builds without Box3D. -->
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<RootNamespace>Frtbox.Box3D</RootNamespace>
 		<AssemblyName>Frtbox.Box3D</AssemblyName>
 		<Nullable>enable</Nullable>

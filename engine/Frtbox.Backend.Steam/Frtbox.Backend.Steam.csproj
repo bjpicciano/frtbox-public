@@ -3,14 +3,14 @@
 	<!-- No rendering, window or GPU dependency: a headless dedicated server loads it. -->
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<AssemblyName>Frtbox.Backend.Steam</AssemblyName>
 		<RootNamespace>Frtbox.Backend.Steam</RootNamespace>
 		<OutputPath>../../game/bin/managed</OutputPath>
 		<NoWarn>1701;1702;1591;CA1416</NoWarn>
-		<LangVersion>14</LangVersion>
+		<LangVersion>15</LangVersion>
 		<Nullable>disable</Nullable>
 		<TreatWarningsAsErrors>True</TreatWarningsAsErrors>
 	</PropertyGroup>

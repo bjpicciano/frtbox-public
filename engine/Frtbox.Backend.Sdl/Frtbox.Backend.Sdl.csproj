@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<AssemblyName>Frtbox.Backend.Sdl</AssemblyName>
 		<RootNamespace>Frtbox.Backend.Sdl</RootNamespace>
 		<OutputPath>../../game/bin/managed</OutputPath>
 		<NoWarn>1701;1702;1591;CA1416</NoWarn>
-		<LangVersion>14</LangVersion>
+		<LangVersion>15</LangVersion>
 		<Nullable>disable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<TreatWarningsAsErrors>True</TreatWarningsAsErrors>

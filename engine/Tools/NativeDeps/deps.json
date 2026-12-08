@@ -12,26 +12,26 @@
 		},
 		"crossgen2": {
 			"_comment": "The .NET ReadyToRun compiler (MIT, part of the .NET runtime: dependency_index.json's dotnet entry), from NuGet. The build's ReadyToRun stage (engine/Tools/SboxBuild/Frtbox/ReadyToRun.cs) precompiles the IL assemblies our solution builds into game/bin/managed with it. Only the Windows package is pinned: the Linux build is unverified.",
-			"version": "10.0.9",
+			"version": "11.0.0",
 			"windows": {
-				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.crossgen2.win-x64/10.0.9/microsoft.netcore.app.crossgen2.win-x64.10.0.9.nupkg",
-				"sha256": "f2384cd11066d8173d70c47411b5712552e86f9fad7006da16926e4fb40eaf17"
+				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.crossgen2.win-x64/11.0.0/microsoft.netcore.app.crossgen2.win-x64.11.0.0.nupkg",
+				"sha256": "9b56e6d055e9794c8ee61e313384655a46cab520989b3f33089cc78fce9891ec"
 			}
 		},
 		"dotnet-runtime": {
 			"_comment": "The .NET runtime pack for linux-x64 (MIT, dependency_index.json's dotnet entry), at crossgen2's version. SboxBuild linux-server (engine/Tools/SboxBuild/Frtbox/LinuxServer.cs) restores it through NuGet for game/bin/dotnet and checks the package NuGet kept against this hash; nativedeps.py doesn't fetch it.",
-			"version": "10.0.9",
+			"version": "11.0.0",
 			"linux-x64": {
-				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.linux-x64/10.0.9/microsoft.netcore.app.runtime.linux-x64.10.0.9.nupkg",
-				"sha256": "c250a64601b61764e47a9cae578e4191479b138f8e911d6ef3df1a71a4f84495"
+				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.linux-x64/11.0.0/microsoft.netcore.app.runtime.linux-x64.11.0.0.nupkg",
+				"sha256": "458f0a7e0de107e4c08b3f375b920cd9427bbb5463870187b5f8afff0eb8664f"
 			}
 		},
 		"dotnet-apphost": {
 			"_comment": "The .NET apphost for linux-x64 (MIT, dependency_index.json's dotnet entry), the executable stub frtbox-server is made from, at the runtime pack's version. SboxBuild linux-server publishes the server launcher with it (FrtboxAppHostPackVersion, engine/Launcher/Directory.Build.targets) and checks the package NuGet kept against this hash; nativedeps.py doesn't fetch it.",
-			"version": "10.0.9",
+			"version": "11.0.0",
 			"linux-x64": {
-				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.host.linux-x64/10.0.9/microsoft.netcore.app.host.linux-x64.10.0.9.nupkg",
-				"sha256": "0f882f8851883389afa84947ebe9c2a356950114293efb519eb25332e7e56bd2"
+				"url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.host.linux-x64/11.0.0/microsoft.netcore.app.host.linux-x64.11.0.0.nupkg",
+				"sha256": "a152b2d7ebb7fb9431ab96490e4c35c86af564419c20d81745e71760a4465469"
 			}
 		}
 	},

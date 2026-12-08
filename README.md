@@ -25,7 +25,7 @@ Assets load from their source files: FBX and OBJ, PNG and TGA, text `.vmdl` and 
 
 ## Build and run
 
-On Windows with the .NET 10 SDK, Python 3 and a GPU with Vulkan 1.3:
+On Windows with the .NET 11 SDK, Python 3 and a GPU with Vulkan 1.3:
 
 ```
 Setup.bat
