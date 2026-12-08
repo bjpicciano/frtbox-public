@@ -17,6 +17,9 @@
 		<Compile Include="../StandaloneTest/ProjectTemplateFiles.cs" Link="ProjectTemplateFiles.cs" />
 		<!-- The agent skill ships beside the executable, so every installation has the version that matches it. -->
 		<None Update="skills/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<!-- Upstream's skill stays at its path so upstream's edits to it merge, and ships under our name. -->
+		<None Remove="skills/sbox-cli/**" />
+		<None Include="skills/sbox-cli/**" Link="skills/frtbox-cli/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 		<!-- The bootstrap skill that skill-install writes into agents. -->
 		<None Remove="bootstrap/**" />
 		<EmbeddedResource Include="bootstrap/frtbox/SKILL.md" LogicalName="frtbox-bootstrap.md" />

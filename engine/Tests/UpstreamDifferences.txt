@@ -2,12 +2,10 @@
 .github/ISSUE_TEMPLATE/bug_report.yml	2	2
 .github/ISSUE_TEMPLATE/config.yml	2	5
 .github/ISSUE_TEMPLATE/crash.yml	3	21
-.github/PULL_REQUEST_TEMPLATE.md	1	1
 .github/workflows/pull_request_checks.yml	6	5
 .github/workflows/pull_request_formatting.yml	1	0
 .gitignore	45	0
-AGENTS.md	26	33
-CONTRIBUTING.md	1	5
+AGENTS.md	30	33
 LICENSE.md	2	0
 README.md	33	67
 SECURITY.md	1	1
@@ -78,15 +76,12 @@ engine/Launcher/SboxBench/SboxBench.csproj	1	1
 engine/Launcher/SboxCli/Options.cs	2	3
 engine/Launcher/SboxCli/Program.cs	63	23
 engine/Launcher/SboxCli/Projects.cs	1	1
-engine/Launcher/SboxCli/Sbox-Cli.csproj	4	3
+engine/Launcher/SboxCli/Sbox-Cli.csproj	7	3
 engine/Launcher/SboxCli/Skills.cs	14	8
-engine/Launcher/SboxCli/skills/sbox-cli/SKILL.md	0	153	deleted
-engine/Launcher/SboxCli/skills/sbox-cli/references/authoring-tools.md	0	96	deleted
-engine/Launcher/SboxCli/skills/sbox-cli/references/project.md	0	58	deleted
-engine/Launcher/SboxCli/skills/sbox-cli/references/protocol.md	0	136	deleted
-engine/Launcher/SboxCli/skills/sbox-cli/references/run-csharp.md	0	77	deleted
-engine/Launcher/SboxCli/skills/sbox-cli/references/tools.md	0	150	deleted
-engine/Launcher/SboxCli/skills/sbox-publishing/SKILL.md	0	25	deleted
+engine/Launcher/SboxCli/skills/sbox-cli/SKILL.md	53	30
+engine/Launcher/SboxCli/skills/sbox-cli/references/project.md	3	3
+engine/Launcher/SboxCli/skills/sbox-cli/references/protocol.md	26	26
+engine/Launcher/SboxCli/skills/sbox-cli/references/tools.md	21	27
 engine/Launcher/SboxDev/Sbox-Dev.csproj	2	2
 engine/Launcher/SboxServer/DedicatedServerConsole.cs	1	1
 engine/Launcher/SboxServer/Launcher.cs	4	4
@@ -414,7 +409,6 @@ game/core/shaders/passes/frame/ffx/ffx_fsr1.h	149	158
 game/core/shaders/sbox/shadows/directional_light_shadow.slangh	1	1
 game/core/shaders/sbox/shadows/shadow_filtering.slangh	3	5
 game/core/shaders/sprite.shader	1	1
-game/core/sounds/editor/published.wav.meta	0	3	deleted
 game/editor/ActionGraph/.sbproj	8	1
 game/editor/AnimGraph/Code/Window/Window.ExternalChanges.cs	1	1
 game/editor/MovieMaker/Code/Editor/ListPanel.cs	0	6

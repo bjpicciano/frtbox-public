@@ -29,7 +29,7 @@ internal static class FrtboxCommands
 		rootCommand.Add( linuxServer );
 
 		var updateList = new Option<bool>( "--update-list", description: $"Record the differences there are now in {UpstreamDiff.ListPath}", getDefaultValue: () => false );
-		var upstreamDiff = new Command( "upstream-diff", $"Compare the upstream files this tree changes or deletes, and their added and removed line counts, against strip-upstream's newest commit, with {UpstreamDiff.ListPath}" );
+		var upstreamDiff = new Command( "upstream-diff", $"Compare the upstream files this tree changes, and their added and removed line counts, against strip-upstream's newest commit, with {UpstreamDiff.ListPath}, and check RemovedUpstreamPaths names each one it deletes" );
 		upstreamDiff.AddOption( updateList );
 		upstreamDiff.SetHandler( ( bool update ) => { Environment.ExitCode = (int)UpstreamDiff.Run( update ); }, updateList );
 		rootCommand.Add( upstreamDiff );

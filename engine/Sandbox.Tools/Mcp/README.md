@@ -1,6 +1,6 @@
 # MCP tools and frtbox-cli
 
-For agent-facing usage, see the [`frtbox-cli` skill](../../Launcher/SboxCli/skills/frtbox-cli/SKILL.md),
+For agent-facing usage, see the [`frtbox-cli` skill](../../Launcher/SboxCli/skills/sbox-cli/SKILL.md),
 which ships beside the executable and is printed by `frtbox-cli --skill frtbox-cli`. Agents find it
 through a small bootstrap skill ([`bootstrap/frtbox`](../../Launcher/SboxCli/bootstrap/frtbox/SKILL.md)),
 installed for the user. The editor offers it once when

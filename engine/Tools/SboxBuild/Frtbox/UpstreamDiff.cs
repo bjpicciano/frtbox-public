@@ -46,6 +46,15 @@ internal static partial class UpstreamDiff
 		var summary = $"upstream-diff: {now.Count} upstream files differ from {stripped[..10]}, +{counted.Sum( x => Count( x[0] ) )} -{counted.Sum( x => Count( x[1] ) )} lines";
 		var list = Path.Combine( root, ListPath );
 
+		var unremoved = now.Where( x => x.Value.EndsWith( "\tdeleted", StringComparison.Ordinal ) ).Select( x => x.Key ).ToList();
+		if ( unremoved.Count > 0 )
+		{
+			var deleted = new List<string> { $"upstream-diff: this tree deletes {unremoved.Count} upstream file(s) that RemovedUpstreamPaths doesn't name, so a merge stops on a modify/delete conflict whenever upstream edits one:" };
+			deleted.AddRange( unremoved.Select( x => $"  {x}" ) );
+			deleted.Add( "Put back a file deleted by mistake or moved; change it in place. Only if it must go: add it, or a folder holding it, to RemovedUpstreamPaths (and take it out of Kept) with the reason it goes; upstream's edits to it then stop arriving." );
+			return (false, summary, deleted);
+		}
+
 		if ( update )
 		{
 			File.WriteAllText( list, string.Concat( now.Select( x => $"{x.Key}\t{x.Value}\n" ) ), new UTF8Encoding( false ) );
@@ -104,8 +113,12 @@ internal static partial class UpstreamDiff
 			var fields = entry.Split( '\t', 3 );
 			differences[fields[2]] = $"{fields[0]}\t{fields[1]}";
 		}
+		// A deletion the removed list covers is recorded there alone
 		foreach ( var path in RemovedUpstreamPaths.Git( root, null, null, "diff", "-z", "--no-renames", "--name-only", "--diff-filter=D", stripped ).Split( '\0', StringSplitOptions.RemoveEmptyEntries ) )
-			differences[path] += "\tdeleted";
+		{
+			if ( RemovedUpstreamPaths.Covers( RemovedUpstreamPaths.Paths, RemovedUpstreamPaths.Kept, path ) ) differences.Remove( path );
+			else differences[path] += "\tdeleted";
+		}
 		return differences;
 	}
 

@@ -209,6 +209,13 @@ internal static class RemovedUpstreamPaths
 		"engine/Launcher/CrashReporter/SentryClient.cs",
 		// The agent skill under s&box's own name, which installing would write over an s&box install's; ours is bootstrap/frtbox
 		"engine/Launcher/SboxCli/bootstrap/sbox",
+		// s&box's check of what a publish to sbox.game carries; ours, skills/frtbox-exported-content, is made from it for an export, and upstream's edits to it don't reach ours
+		"engine/Launcher/SboxCli/skills/sbox-publishing",
+		// The .meta of the export wizard's success sound, whose sound upstream doesn't carry; the wizard plays our sounds/editor/exported.wav
+		"game/core/sounds/editor/published.wav.meta",
+		// Upstream's contributor guide and pull request template, which ask for unit tests and API documentation where applicable; AGENTS.md says how to send a change here
+		"CONTRIBUTING.md",
+		".github/PULL_REQUEST_TEMPLATE.md",
 		// Listed the files of a compiled map's package for Hammer's agent tools: this engine reads no compiled file
 		"engine/Sandbox.Tools/MapEditor/VpkDirectory.cs",
 		// Hammer's agent tools, which drive the native Hammer this engine doesn't have. The one that needs no Hammer, a map's conversion to a scene, is ours in Sandbox.Tools/Mcp/MapTools.cs
