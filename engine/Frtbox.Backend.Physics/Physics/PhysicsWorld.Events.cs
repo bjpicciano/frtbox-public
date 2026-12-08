@@ -354,6 +354,8 @@ partial class PhysicsWorld
 					FrictionForce = touch.Impulse * MathF.Max( self.EffectiveFriction, other.EffectiveFriction ),
 					SelfSurfaceIndex = SurfaceAt( self, touch.Point ),
 					OtherSurfaceIndex = SurfaceAt( other, touch.Point ),
+					// Each shape's conveyor velocity is in its body's space
+					SurfaceVelocity = self.Body.Rotation * self.LocalVelocity - other.Body.Rotation * other.LocalVelocity,
 				};
 			}
 		}

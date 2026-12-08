@@ -14,6 +14,8 @@ internal sealed unsafe class Networking : INetworkingSocketsStatic, INetworkingU
 	const int ConfigTimeoutConnected = 25;
 	const int ConfigFakePacketLossSend = 2;
 	const int ConfigFakePacketLagSend = 4;
+	const int ConfigSendRateMin = 10;
+	const int ConfigSendRateMax = 11;
 	const int ConnectionEndAppGeneric = 1000;
 
 	static int connectionTimeoutSeconds;
@@ -354,6 +356,16 @@ internal sealed unsafe class Networking : INetworkingSocketsStatic, INetworkingU
 
 		return Api.Nu_SetGlobalConfigValueInt32( utils, ConfigFakePacketLagSend, Math.Max( 0, latencyMs ) ) != 0
 			& Api.Nu_SetGlobalConfigValueFloat( utils, ConfigFakePacketLossSend, Math.Clamp( lossPercent, 0, 100 ) ) != 0;
+	}
+
+	bool INetworkingUtilsStatic.SetSendRate( int bytesPerSecond )
+	{
+		using var inFlight = InFlight.Begin();
+		var utils = Utils;
+		if ( utils == IntPtr.Zero ) return false;
+
+		return Api.Nu_SetGlobalConfigValueInt32( utils, ConfigSendRateMin, bytesPerSecond ) != 0
+			& Api.Nu_SetGlobalConfigValueInt32( utils, ConfigSendRateMax, bytesPerSecond ) != 0;
 	}
 
 	string INetworkingUtilsStatic.GetLocalPingLocationString()
