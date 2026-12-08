@@ -1684,6 +1684,59 @@ public class NetworkTest
 	}
 
 	[TestMethod]
+	public void SingleConnectionFilterMatchesPredicateWithoutTestingOthers()
+	{
+		using var scope = new Scene().Push();
+		using var peers = new ClientAndHost( TypeLibrary );
+		peers.BecomeHost();
+
+		var others = Enumerable.Range( 0, 16 ).Select( _ => new TestConnection( Guid.NewGuid() ) ).ToArray();
+		foreach ( var c in others )
+		{
+			Networking.System.OnConnected( c );
+			c.State = Connection.ChannelState.Connected;
+		}
+
+		var stranger = new TestConnection( Guid.NewGuid() );
+
+		foreach ( var host in new[] { true, false } )
+		{
+			peers.Become( host ? peers.Host : peers.Client );
+
+			foreach ( var target in new Connection[] { peers.Client, peers.Host, others[3], stranger, Connection.Local, null } )
+			{
+				foreach ( var state in Enum.GetValues<Connection.ChannelState>() )
+				{
+					if ( target is not null ) target.State = state;
+
+					Connection.Filter named;
+					using ( Rpc.FilterInclude( target ) )
+						named = Rpc.Filter.Value;
+
+					var tested = new Connection.Filter( Connection.Filter.FilterType.Include, c => c == target );
+					var context = $"target {target}, {state}, host={host}";
+
+					CollectionAssert.AreEqual( Networking.System.GetFilteredConnections( filter: tested ).ToList(), Networking.System.GetFilteredConnections( filter: named ).ToList(), context );
+					Assert.AreEqual( Networking.System.HasBroadcastRecipients( filter: tested ), Networking.System.HasBroadcastRecipients( filter: named ), context );
+					Assert.AreEqual( tested.IsRecipient( Connection.Local ), named.IsRecipient( Connection.Local ), context );
+				}
+			}
+		}
+
+		peers.BecomeHost();
+		peers.Client.State = Connection.ChannelState.Connected;
+		var hostConnections = others.Append( peers.Client ).ToHashSet<Connection>();
+		var one = others[7];
+		one.State = Connection.ChannelState.Connected;
+		var testedConnections = new List<Connection>();
+		var counted = new Connection.Filter( Connection.Filter.FilterType.Include, c => { testedConnections.Add( c ); return c == one; } ) { Named = one };
+
+		CollectionAssert.Contains( Networking.System.GetFilteredConnections( filter: counted ).ToList(), one );
+		Assert.IsTrue( Networking.System.HasBroadcastRecipients( filter: counted ) );
+		CollectionAssert.AreEqual( new Connection[] { one, one }, testedConnections.Where( hostConnections.Contains ).ToList(), "Only the named connection is tested, once per call" );
+	}
+
+	[TestMethod]
 	public void UnsentSpawnsAndRefreshesAreCapturedForLateJoiners()
 	{
 		using var scope = new Scene().Push();

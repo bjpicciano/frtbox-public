@@ -81,7 +81,7 @@ internal partial class NetworkSystem
 
 		if ( Networking.IsHost )
 		{
-			foreach ( var c in _connections )
+			foreach ( var c in HostRecipientCandidates( filter ) ) // f&rtbox: a filter naming one connection skips testing the rest
 				AddRecipient( into, c, minimumState, filter );
 		}
 		else
@@ -114,7 +114,7 @@ internal partial class NetworkSystem
 	{
 		if ( Networking.IsHost )
 		{
-			foreach ( var c in _connections )
+			foreach ( var c in HostRecipientCandidates( filter ) ) // f&rtbox: a filter naming one connection skips testing the rest
 				if ( IsRecipient( c, minimumState, filter ) ) return true;
 		}
 		else

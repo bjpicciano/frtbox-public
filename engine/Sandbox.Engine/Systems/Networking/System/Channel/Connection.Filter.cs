@@ -22,6 +22,7 @@ public abstract partial class Connection
 		private IEnumerable<Connection> Connections { get; set; }
 		private Predicate<Connection> Predicate { get; set; }
 		private FilterType Type { get; set; }
+		internal Connection Named { get; init; } // f&rtbox: set only beside a predicate that passes this connection alone, see Frtbox/NetworkingTargetedSend.cs
 
 		public Filter( FilterType type, Predicate<Connection> predicate )
 		{
