@@ -1716,9 +1716,9 @@ public class NetworkTest
 					var tested = new Connection.Filter( Connection.Filter.FilterType.Include, c => c == target );
 					var context = $"target {target}, {state}, host={host}";
 
+					Assert.AreSame( target, named.Named, context );
 					CollectionAssert.AreEqual( Networking.System.GetFilteredConnections( filter: tested ).ToList(), Networking.System.GetFilteredConnections( filter: named ).ToList(), context );
 					Assert.AreEqual( Networking.System.HasBroadcastRecipients( filter: tested ), Networking.System.HasBroadcastRecipients( filter: named ), context );
-					Assert.AreEqual( tested.IsRecipient( Connection.Local ), named.IsRecipient( Connection.Local ), context );
 				}
 			}
 		}
