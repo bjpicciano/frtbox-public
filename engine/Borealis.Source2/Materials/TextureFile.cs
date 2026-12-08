@@ -7,7 +7,7 @@ namespace Borealis.Source2.Materials;
 
 /// <summary>
 /// A compiled texture (<c>.vtex_c</c>) with a <c>VTEX_Header_t</c> header and mip data in smallest-first order.
-/// Each mip stores its slices together and can be raw, LZ4 or Zstandard. PNG textures generate their mip chain with a 2x2 box filter.
+/// Each mip stores its slices together and can be raw, LZ4 or Zstandard. PNG textures are one mip.
 /// </summary>
 public sealed partial class TextureFile
 {

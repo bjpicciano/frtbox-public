@@ -12,13 +12,12 @@ public class TestAppSystem : AppSystem
 		var gameFolder = GameFolder();
 
 		// bin/win64/engine2.dll, bin/linuxsteamrt64/libengine2.so, ...
-		var nativeDllPath = Path.GetFullPath( Path.Combine( gameFolder, NetCore.NativeDllPath ) );
+		var nativeDllPath = Path.GetFullPath( Path.Combine( gameFolder, NetCore.DefaultNativeDllPath ) );
 		var engine2 = Path.Combine( nativeDllPath, Interop.GetNativeLibraryName( "engine2" ) );
 
 		// Some tests would set FACEPUNCH_ENGINE to a temp dir that got deleted, make it really clear if that happened
 
-		// f&rtbox: a managed backend has no engine2 library to find
-		if ( Managed.SandboxEngine.NativeInterop.UsesNativeLibrary && !File.Exists( engine2 ) )
+		if ( !File.Exists( engine2 ) )
 		{
 			throw new Exception( $"FACEPUNCH_ENGINE ({gameFolder}) doesn't contain {Path.GetRelativePath( gameFolder, engine2 )}" );
 		}
@@ -67,15 +66,29 @@ public class TestAppSystem : AppSystem
 	/// </summary>
 	public static string GameFolder()
 	{
-		// f&rtbox: FACEPUNCH_ENGINE is s&box's user-level variable and is never read; the folder is the one around this code
-		return Frtbox.EngineLocation.Adopt() ?? throw new Exception( "FRTBOX_ENGINE not found" );
+		var set = Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE", EnvironmentVariableTarget.Process );
+		var gameFolder = CheckoutGameFolder( AppContext.BaseDirectory ) ?? set;
+		if ( gameFolder is null ) throw new Exception( "FACEPUNCH_ENGINE not found" );
+
+		if ( set is null || !SamePath( set, gameFolder ) )
+		{
+			if ( set is not null ) Console.WriteLine( $"FACEPUNCH_ENGINE is {set}, another build's folder: loading this checkout's {gameFolder}" );
+			Environment.SetEnvironmentVariable( "FACEPUNCH_ENGINE", gameFolder );
+		}
+
+		return gameFolder;
 	}
 
 	/// <summary>The game folder of the checkout <paramref name="directory"/> is in, when it has a built native engine; else null.</summary>
 	public static string CheckoutGameFolder( string directory )
 	{
-		// f&rtbox: found by the managed backend, as there is no native engine to look for
-		return Frtbox.EngineLocation.Around( directory, File.Exists );
+		for ( var dir = new DirectoryInfo( directory ); dir is not null; dir = dir.Parent )
+		{
+			var game = Path.Combine( dir.FullName, "game" );
+			if ( File.Exists( Path.Combine( game, NetCore.DefaultNativeDllPath, Interop.GetNativeLibraryName( "engine2" ) ) ) ) return game;
+		}
+
+		return null;
 	}
 
 	static bool SamePath( string a, string b )

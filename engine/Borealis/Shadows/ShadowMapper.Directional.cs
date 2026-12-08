@@ -117,8 +117,18 @@ internal partial class ShadowMapper
 	/// </summary>
 	static bool SameFrustum( in ShadowViewInfo fit, in ShadowViewInfo view )
 		=> view.SharesCascades && fit.CameraPosition == view.CameraPosition && fit.ViewToWorldRotation == view.ViewToWorldRotation
-			&& fit.RootState.FieldOfView == view.RootState.FieldOfView
-			&& fit.ViewportSize.x * view.ViewportSize.y == view.ViewportSize.x * fit.ViewportSize.y;
+			&& fit.RootState.FieldOfView == view.RootState.FieldOfView && SameAspect( fit.ViewportSize, view.ViewportSize );
+
+	/// <summary>
+	/// Whether two viewports have the same aspect, as a downsampled capture keeps its view's: truncating each side to whole
+	/// pixels moves it by less than a pixel, so the aspect's cross term is off by less than the larger dimension.
+	/// </summary>
+	static bool SameAspect( Vector2 a, Vector2 b )
+	{
+		var cross = MathF.Abs( a.x * b.y - b.x * a.y );
+		var largest = MathF.Max( MathF.Max( a.x, a.y ), MathF.Max( b.x, b.y ) );
+		return cross <= largest;
+	}
 
 	/// <summary>
 	/// Sun cascades cull casters, and the last picks LODs, by the cascade's own texel size instead of the main view's
@@ -142,8 +152,8 @@ internal partial class ShadowMapper
 	/// <summary>
 	/// Lit shaders read each cascade's min/max depth tiles before the sun's shadow filter, and skip it where the receiver is
 	/// nearer the sun than every caster the filter reaches or behind all of them: the filter's own answer there. Off by
-	/// default: the read costs every receiver more than the few it lets through save, as the filter's own central taps
-	/// decide most receivers first (<c>SampleShadowTentCentre</c>). Cascades that drew nothing are flagged either way.
+	/// default: a lit slope's own depth varies across a tile by more than the bias, so few receivers pass. Cascades that
+	/// drew nothing are flagged either way.
 	/// </summary>
 	internal static bool CascadeTiles { get; set; }
 
@@ -282,8 +292,9 @@ internal partial class ShadowMapper
 
 	/// <summary>
 	/// Fit each cascade in view space to keep its radius and texel spacing stable. Texel snapping uses the shadow camera's world position.
+	/// <paramref name="reach"/> is how far the last one goes, as a fraction of <paramref name="FarClip"/>.
 	/// </summary>
-	static int GetCascades( Span<Cascade> result, in ShadowViewInfo view, Rotation rotation, int numCascades, float NearClip, float FarClip, float lambda, int shadowmapSize )
+	static int GetCascades( Span<Cascade> result, in ShadowViewInfo view, Rotation rotation, int numCascades, float NearClip, float FarClip, float lambda, int shadowmapSize, out float reach )
 	{
 		Span<Vector3> viewFrustumCorners = stackalloc Vector3[8];
 		for ( int i = 0; i < 8; i++ )
@@ -314,8 +325,8 @@ internal partial class ShadowMapper
 
 		float diagonalRatio = viewFrustumCorners[4].Length / cameraFarDepth;
 		float fov = 2.0f * MathF.Atan2( (viewFrustumCorners[0] - viewFrustumCorners[1]).Length * 0.5f, cameraNearDepth ) * (180.0f / MathF.PI);
-		float farPlaneScale = CalculateFarPlaneScale( fov, diagonalRatio );
-		FarClip *= farPlaneScale;
+		reach = CalculateFarPlaneScale( fov, diagonalRatio );
+		FarClip *= reach;
 
 		Span<float> splitDistances = stackalloc float[numCascades];
 		CalculateSplitDistances( splitDistances, numCascades, NearClip, FarClip, lambda );
@@ -445,7 +456,7 @@ internal partial class ShadowMapper
 		var leading = false;
 		if ( HasLead && !View.IsReflection && View.ViewportSize.x * View.ViewportSize.y <= Lead.ViewportSize.x * Lead.ViewportSize.y )
 		{
-			var leadCount = GetCascades( cascades, Lead, rotation, numCascades, 1.0f, farClip, splitRatio, shadowmapSize );
+			var leadCount = GetCascades( cascades, Lead, rotation, numCascades, 1.0f, farClip, splitRatio, shadowmapSize, out _ );
 			var outer = leadCount > 0 ? cascades[leadCount - 1].SphereRadius : 0f;
 			leading = View.CameraPosition.DistanceSquared( Lead.CameraPosition ) <= outer * outer;
 		}
@@ -483,7 +494,7 @@ internal partial class ShadowMapper
 			return;
 		}
 
-		int cascadeCount = GetCascades( cascades, fit, rotation, numCascades, 1.0f, farClip, splitRatio, shadowmapSize );
+		int cascadeCount = GetCascades( cascades, fit, rotation, numCascades, 1.0f, farClip, splitRatio, shadowmapSize, out var reach );
 		cascades = cascades[..cascadeCount];
 		float baseHardness = 1.0f + light.Hardness * 4.0f;
 
@@ -494,7 +505,7 @@ internal partial class ShadowMapper
 		{
 			far = FarCascadeFor( fit.Camera, shadowmapSize );
 			FarCacheMap = far.Cache;
-			cascades[^1] = FitFarCascade( far, fit, light, staticFilter, new RenderWorldChanges( light.StaticChanges, light.SettledChanges ), out farFit );
+			cascades[^1] = FitFarCascade( far, fit, light, staticFilter, new RenderWorldChanges( light.StaticChanges, light.SettledChanges ), reach, out farFit );
 		}
 
 		var culled = CullsByReceivers && !leading && !fit.IsReflection && !FreezeFarCascade;

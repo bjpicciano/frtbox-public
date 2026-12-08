@@ -70,13 +70,13 @@ public static partial class Graphics
 			// once, unless -wait-for-shaders (draws wait for each, as tests and captures do)
 			Borealis.Backend.SurfaceShaders.CompileInBackgroundByDefault = !Sandbox.Utility.CommandLine.HasSwitch( "-wait-for-shaders" );
 			CameraComponent.DrawsWaitForPipelines = Sandbox.Utility.CommandLine.HasSwitch( "-wait-for-shaders" );
-			// The device's own notes (frame stalls, the Vulkan loader on installed layers) are engine diagnostics; its errors, and
-			// everything validation asked for, stay in the console
-			_borealisVulkan = BorealisVulkanStartup.Create( () => BorealisVulkanRenderBackend.Create( validation, m =>
-			{
-				if ( validation || m.Severity >= Borealis.Vulkan.MessageSeverity.Error ) Log.Info( $"Borealis.Vulkan: {m.Severity} {m.Text}" );
-				else Frtbox.EngineDiagnostics.Info( Log, $"Borealis.Vulkan: {m.Severity} {m.Text}" );
-			}, presentation: true, frames: true, markers: markers, pipelineCacheFolder: pipelineCache, gpuAssisted: gpuAssisted, syncValidation: syncValidation, gpuAssistedDescriptors: gpuAssistedDescriptors, passMarkers: passMarkers, gpuDiagnostics: gpuDiagnostics, crashDumpFolder: EngineFileSystem.Root.GetFullPath( "/" ) ), b =>
+
+			// With VR on, the headset's runtime picks the GPU and adds extensions
+			_borealisVulkan = BorealisVulkanStartup.Create( () => VR.VRSystem.CreateDevice( required => BorealisVulkanRenderBackend.Create(
+				validation, LogDeviceMessage, presentation: true, frames: true, markers: markers, pipelineCacheFolder: pipelineCache,
+				gpuAssisted: gpuAssisted, syncValidation: syncValidation, gpuAssistedDescriptors: gpuAssistedDescriptors,
+				passMarkers: passMarkers, gpuDiagnostics: gpuDiagnostics, crashDumpFolder: EngineFileSystem.Root.GetFullPath( "/" ),
+				required: required ) ), b =>
 			{
 				// With -wait-for-shaders a draw also makes its pipeline where it's asked for instead of on the builders, and a draw
 				// redrawn every frame for its shader variant rather than having it made on a worker, so the first frame a test or
@@ -96,7 +96,7 @@ public static partial class Graphics
 				// Frames are watched from the first, the menu's: what's made ahead from here on yields to them until a load says
 				// otherwise (the host sets it each frame)
 				b.Device.BuildersYield = true;
-				if ( !Application.IsStandalone ) b.Services.Surfaces.Warm(); // f&rtbox: an export warms none: a game draws few of the default surfaces, each material that loads compiles its own, and the rest would hold the first loading screen
+				b.Services.Surfaces.Warm();
 				b.Services.Passes.Warm();
 
 				// The pass module stages the last runs' draws asked for, read ahead (or compiled, after an update) on workers
@@ -156,6 +156,8 @@ public static partial class Graphics
 			// The windows' swap chains go first, once the render thread has drawn the frame handed to it
 			BorealisVulkanRenderBackend.JoinRenderThread();
 			BorealisVulkanWindow.DisposeAll();
+			// The headset's session and swap chain live on the device
+			VR.VRSystem.Shutdown();
 			RenderBackend.SetDefault( null );
 			_borealisVulkan.Dispose();
 			_borealisVulkan = null;
