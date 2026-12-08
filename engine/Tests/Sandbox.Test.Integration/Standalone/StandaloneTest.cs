@@ -114,6 +114,7 @@ public class StandaloneTest
 				var run = await ExportedGame.Run( moved, config.ExecutableName, ["-headless", "-test-standalone"], TimeSpan.FromMinutes( 5 ) );
 				Assert.AreEqual( 0, run.ExitCode, $"Process exited with code {run.ExitCode}:\n{run.Tail}" );
 				ExportedGame.AssertSelfContained( run, moved );
+				Assert.IsFalse( Directory.Exists( Path.Combine( moved, ".source2", "resourceguids" ) ), "The export parsed .meta files its bake should have answered" ); // f&rtbox: a .meta parsed rather than answered by the bake (imported/resourceguids.bin) is indexed there
 			}
 		}
 		finally

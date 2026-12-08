@@ -118,10 +118,17 @@ public sealed class AssetImporter : IDisposable
 	{
 		var extension = Path.GetExtension( fullPath ).TrimStart( '.' ).ToLowerInvariant();
 		if ( extension is not ("fbx" or "obj") ) throw new NotSupportedException( $".{extension} mesh files are not supported" );
-		var bytes = await File.ReadAllBytesAsync( fullPath ).ConfigureAwait( false );
-		Frtbox.Assets.Paths.GitLfsPointerException.ThrowIfPointer( bytes, fullPath );
+		byte[]? bytes = null;
 		long t0 = Stopwatch.GetTimestamp();
-		var key = ImportCache.Key( "mesh", extension, ImportedSource.HashOf( bytes ), $"limits={MeshLimits.MaxVerticesPerSurface},{MeshLimits.MaxIndicesPerSurface}" );
+		if ( Cache is not { } baked || !baked.TryBakedHash( fullPath, out var hash ) )
+		{
+			bytes = await File.ReadAllBytesAsync( fullPath ).ConfigureAwait( false );
+			Frtbox.Assets.Paths.GitLfsPointerException.ThrowIfPointer( bytes, fullPath );
+			t0 = Stopwatch.GetTimestamp();
+			hash = ImportedSource.HashOf( bytes );
+			Cache?.Hashed( fullPath, bytes.Length, hash );
+		}
+		var key = ImportCache.Key( "mesh", extension, hash, $"limits={MeshLimits.MaxVerticesPerSurface},{MeshLimits.MaxIndicesPerSurface}" );
 		Interlocked.Add( ref Stats.HashTicks, Stopwatch.GetTimestamp() - t0 );
 		if ( Cache is { } cache )
 		{
@@ -134,11 +141,17 @@ public sealed class AssetImporter : IDisposable
 				return cached;
 			}
 		}
+		if ( bytes is null )
+		{
+			bytes = await File.ReadAllBytesAsync( fullPath ).ConfigureAwait( false );
+			Frtbox.Assets.Paths.GitLfsPointerException.ThrowIfPointer( bytes, fullPath );
+		}
 		if ( ImportedSource.TryRead( bytes, out _ ) ) throw new InvalidDataException( $"{fullPath} was exported without its source, and its imported data is not in the import cache" );
+		byte[] file = bytes;
 		var scene = await Heavy( () =>
 		{
 			long p0 = Stopwatch.GetTimestamp();
-			var s = extension == "fbx" ? FbxMeshLoader.Read( fullPath, bytes ) : ObjMeshLoader.Read( System.Text.Encoding.UTF8.GetString( bytes ) );
+			var s = extension == "fbx" ? FbxMeshLoader.Read( fullPath, file ) : ObjMeshLoader.Read( System.Text.Encoding.UTF8.GetString( file ) );
 			MeshLimits.Sanitize( s );
 			foreach ( var surface in s.Surfaces ) TangentGenerator.Generate( surface );
 			Interlocked.Add( ref Stats.ParseTicks, Stopwatch.GetTimestamp() - p0 );
@@ -278,9 +291,9 @@ public sealed class AssetImporter : IDisposable
 	// Cached: a game's generated models can be thousands of polygons written into the .vmdl itself.
 	async Task<List<(MeshSurface Surface, string Material)>[]> Primitives( string fullPath, ModelSource source )
 	{
-		var parts = new List<string> { ImportCache.HashContent( await File.ReadAllBytesAsync( fullPath ).ConfigureAwait( false ) ) };
+		var parts = new List<string> { ImportCache.HashFile( Cache, fullPath ) };
 		foreach ( var prefab in source.PrefabDocuments.Values.OrderBy( p => p.FullPath, StringComparer.Ordinal ) )
-			parts.Add( ImportCache.HashContent( await File.ReadAllBytesAsync( prefab.FullPath ).ConfigureAwait( false ) ) );
+			parts.Add( ImportCache.HashFile( Cache, prefab.FullPath ) );
 		var key = ImportCache.Key( "primitives", [.. parts] );
 		if ( Cache is { } cache && cache.TryRead( key, CacheFormats.ReadPrimitives, out var cached ) && cached.Length == source.RenderPrimitives.Count ) return cached;
 		var built = await Heavy( () => source.RenderPrimitives.Select( p => ModelBuilder.BuildPrimitive( p, source.Transform ) ).ToArray() ).ConfigureAwait( false );
@@ -349,7 +362,7 @@ public sealed class AssetImporter : IDisposable
 		if ( extension == "vtex" )
 		{
 			var vtex = TextureReader.ReadFile( full, AssetPath.Normalize( resourcePath ) );
-			keyParts.Add( ImportCache.HashContent( await File.ReadAllBytesAsync( full ).ConfigureAwait( false ) ) );
+			keyParts.Add( ImportCache.HashFile( Cache, full ) );
 			sheet = TextureSheetLayout.Frames( vtex.Sequences );
 			if ( TextureSheetLayout.Images( vtex.Sequences ) is { Count: > 1 } images )
 			{
@@ -412,9 +425,15 @@ public sealed class AssetImporter : IDisposable
 			return packed;
 		}
 
-		var bytes = await File.ReadAllBytesAsync( full ).ConfigureAwait( false );
-		Frtbox.Assets.Paths.GitLfsPointerException.ThrowIfPointer( bytes, full );
-		keyParts.Add( ImportedSource.HashOf( bytes ) );
+		byte[]? read = null;
+		if ( Cache is not { } baked || !baked.TryBakedHash( full, out var imageHash ) )
+		{
+			read = await File.ReadAllBytesAsync( full ).ConfigureAwait( false );
+			Frtbox.Assets.Paths.GitLfsPointerException.ThrowIfPointer( read, full );
+			imageHash = ImportedSource.HashOf( read );
+			Cache?.Hashed( full, read.Length, imageHash );
+		}
+		keyParts.Add( imageHash );
 		var key = ImportCache.Key( "texture", [extension, settings.Key, .. keyParts] );
 		if ( Cache is { } cache )
 		{
@@ -428,6 +447,12 @@ public sealed class AssetImporter : IDisposable
 				return cached;
 			}
 		}
+		if ( read is null )
+		{
+			read = await File.ReadAllBytesAsync( full ).ConfigureAwait( false );
+			Frtbox.Assets.Paths.GitLfsPointerException.ThrowIfPointer( read, full );
+		}
+		byte[] bytes = read;
 		if ( ImportedSource.TryRead( bytes, out _ ) ) throw new InvalidDataException( $"{full} was exported without its source, and its imported data for these settings ({settings.Key}) is not in the import cache" );
 		var data = await Heavy( () =>
 		{

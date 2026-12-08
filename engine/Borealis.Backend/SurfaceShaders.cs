@@ -106,7 +106,7 @@ public sealed partial class SurfaceShaders : IDisposable
 			if ( !programs.TryGetValue( file, out program ) || program is null ) return;
 		}
 
-		if ( PrepareParts ) _ = Task.Run( program.PrepareParts );
+		if ( PrepareParts ) _ = Task.Run( program.PrepareNoted ); // f&rtbox: and the generic parts a warm compile left
 	}
 
 	/// <summary>
@@ -125,7 +125,7 @@ public sealed partial class SurfaceShaders : IDisposable
 			notes[file] = known | noted;
 		}
 
-		_ = Task.Run( program.PrepareParts );
+		_ = Task.Run( program.PrepareNoted ); // f&rtbox: and the generic parts a warm compile left
 	}
 
 	/// <summary>The passes the materials of a program's file have noted so far (<see cref="NoteMaterial"/>); every pass for a program of no file.</summary>
@@ -953,7 +953,7 @@ public sealed partial class SurfaceShaders : IDisposable
 
 			// Publish the program before scheduling its accumulated passes so later material loads can add to them. Include
 			// the default static pass before streamed materials arrive, then queue remaining passes' generic parts in the background.
-			if ( program is not null && PrepareParts )
+			if ( program is not null && PrepareParts && PartsAsked( file, background, priority, program ) ) // f&rtbox: none for a warm compile nothing asked for
 			{
 				if ( program.Compiled.Tier == ShaderTier.Surface ) NoteMaterial( file, program.Compiled.Material.States().Resolve( new byte[program.Compiled.Material.Size] ), SurfaceDrawKinds.Static | SurfaceDrawKinds.StaticLightmapped );
 				program.PrepareParts();
@@ -1072,7 +1072,7 @@ public sealed partial class SurfaceShaders : IDisposable
 }
 
 /// <summary>Owns a compiled surface's pass modules, binding layouts and pipelines.</summary>
-internal sealed class SurfaceProgram : IDisposable
+internal sealed partial class SurfaceProgram : IDisposable // f&rtbox: partial
 {
 	readonly BackendDevice device;
 	readonly Dictionary<string, PassObjects> passes = new();
@@ -1465,7 +1465,7 @@ internal sealed class SurfaceProgram : IDisposable
 	/// </summary>
 	public void PrepareParts()
 	{
-		if ( !device.Gpu.Capabilities.PipelineLibraries ) return;
+		if ( !device.Gpu.Capabilities.PipelineLibraries || device.Surfaces.AheadStopped ) return; // f&rtbox: none queued at shutdown
 		var wanted = device.Surfaces.Notes( SourceFile );
 		QueueFallbackParts( wanted );
 		if ( wanted == 0 || !device.Surfaces.ValuesLookedUp ) return;
@@ -1674,7 +1674,7 @@ internal sealed class SurfaceProgram : IDisposable
 				var ahead = new Prewarming();
 				prewarming[key] = ahead;
 				builds.RemoveAll( b => b.IsCompleted );
-				builds.Add( ahead.Task = System.Threading.Tasks.Task.Run( () => MakeAhead( key, r, normals, ahead ) ) );
+				builds.Add( ahead.Task = System.Threading.Tasks.Task.Factory.StartNew( () => MakeAhead( key, r, normals, ahead ), CancellationToken.None, TaskCreationOptions.DenyChildAttach, AheadBuilds ) ); // f&rtbox: a few at once (AheadBuilds)
 			}
 		}
 	}
@@ -1683,7 +1683,7 @@ internal sealed class SurfaceProgram : IDisposable
 	{
 		lock ( pipelines )
 		{
-			if ( disposed || pipelines.ContainsKey( key ) )
+			if ( disposed || device.Surfaces.AheadStopped || pipelines.ContainsKey( key ) ) // f&rtbox: none made at shutdown
 			{
 				building.Remove( key );
 				prewarming.Remove( key );
@@ -1850,8 +1850,8 @@ internal sealed class SurfaceProgram : IDisposable
 		PipelineHandle made;
 		try
 		{
-			while ( device.Surfaces.HoldsSpecializing && !System.Threading.Volatile.Read( ref disposed ) ) await Task.Delay( 20 ).ConfigureAwait( false );
-			if ( System.Threading.Volatile.Read( ref disposed ) ) return;
+			while ( device.Surfaces.HoldsSpecializing && !System.Threading.Volatile.Read( ref disposed ) && !device.Surfaces.AheadStopped ) await Task.Delay( 20 ).ConfigureAwait( false ); // f&rtbox: none made at shutdown
+			if ( System.Threading.Volatile.Read( ref disposed ) || device.Surfaces.AheadStopped ) return; // f&rtbox: none made at shutdown
 			if ( BackendDevice.DumpSurfaceShaders is { } dump ) Dump( dump, pass, info.FragmentConstants, specialized );
 			made = device.Gpu.CreateGraphicsPipeline( info with { MadeOnBuilders = false } );
 		}

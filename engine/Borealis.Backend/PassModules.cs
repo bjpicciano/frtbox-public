@@ -282,6 +282,7 @@ public sealed partial class PassModules : IShaderModules
 	public System.Threading.Tasks.Task Warm()
 	{
 		var core = Core;
+		if ( PrewarmFoundStages() ) return System.Threading.Tasks.Task.CompletedTask; // f&rtbox: an earlier run's stages are read instead
 		return System.Threading.Tasks.Task.Run( () =>
 		{
 			using var zone = Zones.PassModulesRead.Start();

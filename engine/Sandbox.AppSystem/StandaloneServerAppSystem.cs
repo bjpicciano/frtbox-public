@@ -18,6 +18,7 @@ public class StandaloneServerAppSystem : AppSystem
 		Standalone.LoadFromExecutable();
 
 		Application.IsStandalone = true;
+		ContentWatches.Disabled = true;
 		Application.AppId = Standalone.Manifest.AppId;
 
 		log.Info( $"{Standalone.Manifest.Name} dedicated server" );

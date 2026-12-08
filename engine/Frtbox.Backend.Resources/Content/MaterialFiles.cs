@@ -228,13 +228,23 @@ internal sealed partial class MaterialFiles
 		try
 		{
 			using var stream = File.OpenRead( full );
-			var head = new byte[(int)Math.Min( stream.Length, 1 << 20 )];
-			stream.ReadExactly( head );
-			return MaterialCompile.ImageSize( head );
+			var head = Head( stream, 16 << 10 );
+			if ( MaterialCompile.ImageSize( head ) is { } size ) return size;
+			// A JPEG's frame or an EXR's data window can follow large metadata
+			var deeper = head.Length < stream.Length && head is [0xFF, 0xD8, ..] or [0x76, 0x2F, 0x31, 0x01, ..];
+			return deeper ? MaterialCompile.ImageSize( Head( stream, 1 << 20 ) ) : null;
 		}
 		catch ( IOException )
 		{
 			return null;
+		}
+
+		static byte[] Head( FileStream stream, int limit )
+		{
+			var head = new byte[(int)Math.Min( stream.Length, limit )];
+			stream.Position = 0;
+			stream.ReadExactly( head );
+			return head;
 		}
 	}
 

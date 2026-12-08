@@ -65,6 +65,10 @@ public partial class Project
 	void LoadOwnCompiles()
 	{
 		ownCompileMiss = null;
+
+		// An export's game has no code to compile, only its shipped assemblies: its key would load Roslyn and hash every engine assembly and shader for nothing
+		if ( !HasCompiler ) return;
+
 		if ( !CompileCache.Enabled )
 		{
 			ownCompileMiss = "the cache is off: FRTBOX_COMPILE_CACHE=0";
@@ -131,7 +135,7 @@ public partial class Project
 		if ( ownCompileMiss is not null ) Log.Info( $"compile cache: {Config.FullIdent}: compiling ({ownCompileMiss})" );
 		ownCompileMiss = null;
 		ownCompileInputs.Clear();
-		if ( !CompileCache.Enabled ) return;
+		if ( !CompileCache.Enabled || !HasCompiler ) return;
 		var project = OwnProjectInputs();
 		foreach ( var compiler in new[] { Compiler, EditorCompiler } )
 			if ( compiler is not null ) ownCompileInputs[compiler.AssemblyName] = WithCompiler( project, compiler );

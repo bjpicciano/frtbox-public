@@ -776,7 +776,7 @@ public sealed unsafe partial class Device
 	/// Reserve builders for draws. When thread priority control is unavailable, limit ahead builds by processor count
 	/// while yielding.
 	/// </summary>
-	int AheadLimit => buildersYield && builderPriority is null && !OperatingSystem.IsWindows()
+	int AheadLimit => buildersYield && builderPriority is null && (standaloneGame || !OperatingSystem.IsWindows()) // f&rtbox: a standalone game (DeviceOptions.StandaloneGame) limits them on Windows too
 		? Math.Max( Math.Min( Environment.ProcessorCount / 4, builders.Length - ReservedBuilders ), 1 )
 		: Math.Max( builders.Length - ReservedBuilders, 1 );
 
@@ -800,7 +800,7 @@ public sealed unsafe partial class Device
 	{
 		if ( builders is not null ) return;
 		// All but two logical processors, at normal priority or below it while frames are watched (BuildersYield)
-		builders = new Thread[int.TryParse( Environment.GetEnvironmentVariable( "BOREALIS_BUILDERS" ), out var count ) && count > 0 ? count : Math.Clamp( Environment.ProcessorCount - 2, 2, 12 )];
+		builders = new Thread[int.TryParse( Environment.GetEnvironmentVariable( "BOREALIS_BUILDERS" ), out var count ) && count > 0 ? count : standaloneGame ? FewerBuilderCount : Math.Clamp( Environment.ProcessorCount - 2, 2, 12 )]; // f&rtbox: fewer for a standalone game (DeviceOptions.StandaloneGame)
 		for ( int i = 0; i < builders.Length; i++ )
 		{
 			builders[i] = new Thread( Build ) { IsBackground = true, Priority = BuilderPriority, Name = $"Borealis.Vulkan pipeline builder {i}" };

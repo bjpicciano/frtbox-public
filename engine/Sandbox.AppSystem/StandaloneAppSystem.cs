@@ -16,6 +16,7 @@ public partial class StandaloneAppSystem : AppSystem
 		Standalone.LoadFromExecutable();
 
 		Application.IsStandalone = true;
+		ContentWatches.Disabled = true; // f&rtbox: an export's content doesn't change while it runs
 		Application.AppId = Standalone.Manifest.AppId;
 
 		ScreenshotService.ScreenshotPrefix = Standalone.Manifest.ExecutableName;

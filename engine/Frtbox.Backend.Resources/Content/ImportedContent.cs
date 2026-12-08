@@ -65,19 +65,23 @@ internal sealed class ImportedContent : IContentSource
 		generated.TryGetValue( AssetPaths.Source( path ), out var definition ) ? [.. materials.MissingInputFiles( definition )] : [];
 
 	readonly ConcurrentDictionary<string, byte> warmed = new( StringComparer.OrdinalIgnoreCase );
+	volatile bool stopWarming;
+
+	public void StopWarming() => stopWarming = true;
 
 	// A game's materials' shaders, read on other threads while it loads rather than on the main thread when its scene first draws them
 	public void WarmMaterials( IEnumerable<string> folders )
 	{
 		foreach ( var folder in folders )
 		{
-			if ( !Directory.Exists( folder ) || !warmed.TryAdd( folder, 0 ) ) continue;
+			if ( stopWarming || !Directory.Exists( folder ) || !warmed.TryAdd( folder, 0 ) ) continue;
 			System.Threading.Tasks.Task.Run( () =>
 			{
 				try
 				{
 					foreach ( var file in Directory.EnumerateFiles( folder, "*.vmat", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true } ) )
 					{
+						if ( stopWarming ) return;
 						try { materials.Warm( file ); }
 						catch ( Exception e ) when ( e is not OutOfMemoryException ) { }
 					}
@@ -116,7 +120,7 @@ internal sealed class ImportedContent : IContentSource
 		var source = AssetPaths.Source( path );
 		if ( importer() is not { } import ) return null;
 		TextureFile? file;
-		if ( generated.TryGetValue( source, out var definition ) ) file = Generated( import, source, definition );
+		if ( generated.TryGetValue( source, out var definition ) ) file = Generated( import, source, definition, tail: topMip == TextureFile.Tail );
 		else if ( import.Resolve( source ) is null ) return null;
 		else file = FromData( import.Texture( source, new TextureImportSettings() ), source );
 		if ( file is null ) return null;
@@ -152,17 +156,25 @@ internal sealed class ImportedContent : IContentSource
 		}
 	}
 
-	TextureFile Generated( AssetImporter import, string path, string definitionText )
+	// A streamed texture asks for its tail first and its finer mips later: the tail has an entry of its own, so the first read isn't of every mip
+	TextureFile Generated( AssetImporter import, string path, string definitionText, bool tail )
 	{
 		var definition = VtexDefinition.Parse( definitionText );
 		var parts = new List<string> { definitionText, ImportCache.CodeOf( typeof( TextureComposer ).Assembly ) };
 		foreach ( var input in definition.Inputs )
 			if ( TextureComposer.Constant( input.File ) is null && import.Resolve( input.File ) is { } full )
-				parts.Add( ImportCache.HashContent( File.ReadAllBytes( full ) ) );
+				parts.Add( ImportCache.HashFile( import.Cache, full ) );
 		var compress = BlockCompression.Available;
 		parts.Add( compress ? "bc7" : "uncompressed" );
 		var key = ImportCache.Key( "generated-texture", [.. parts] );
-		if ( import.Cache is { } cache && cache.TryRead( key, ReadComposed, out var cached ) ) return ToFile( cached, path );
+		var tailKey = ImportCache.Key( "generated-texture-tail", [.. parts] );
+		if ( tail && import.Cache is { } tails && tails.TryRead( tailKey, ReadComposed, out var small ) ) return ToFile( small, path );
+		if ( import.Cache is { } cache && cache.TryRead( key, ReadComposed, out var cached ) )
+		{
+			var file = ToFile( cached, path );
+			if ( tail ) WriteTail( cache, tailKey, cached, file.TailTop );
+			return file;
+		}
 
 		var warnings = new List<string>();
 		var unread = false;
@@ -173,8 +185,22 @@ internal sealed class ImportedContent : IContentSource
 		} );
 		foreach ( var warning in warnings ) Report( $"{path}|{warning}", $"texture {path}: {warning}" );
 		// An input there that couldn't be read stands in as white, which isn't what its bytes in the key make: kept, it would be served until they change (an export's cache, for good)
-		if ( !unread ) import.Cache?.Write( key, w => WriteComposed( w, composed ), compress: true );
-		return ToFile( composed, path );
+		var made = ToFile( composed, path );
+		if ( !unread && import.Cache is { } store )
+		{
+			// Block-compressed mips hardly deflate, and inflating them would be most of reading one
+			store.Write( key, w => WriteComposed( w, composed ), compress: composed.Format is not (Format.BC7Srgb or Format.BC7Unorm) );
+			WriteTail( store, tailKey, composed, made.TailTop );
+		}
+		return made;
+	}
+
+	// The mips finer than the tail are written empty
+	static void WriteTail( ImportCache cache, string key, TextureComposer.Composed c, int tailTop )
+	{
+		var mips = new byte[c.Mips.Length][];
+		for ( int m = 0; m < mips.Length; m++ ) mips[m] = m < tailTop ? Array.Empty<byte>() : c.Mips[m];
+		cache.Write( key, w => WriteComposed( w, c with { Mips = mips } ) );
 	}
 
 	static ImagePixels? Image( AssetImporter import, string file, List<string> warnings, Action unread )
@@ -213,8 +239,18 @@ internal sealed class ImportedContent : IContentSource
 		return c with { Format = srgb ? Format.BC7Srgb : Format.BC7Unorm, Mips = mips };
 	}
 
-	static TextureFile ToFile( TextureComposer.Composed c, string path ) => TextureFile.FromMips( c.Width, c.Height, c.Format, c.Mips,
-		c.Faces == 6 ? TextureDimension.TextureCube : TextureDimension.Texture2D, slices: c.Faces, source: path );
+	static TextureFile ToFile( TextureComposer.Composed c, string path )
+	{
+		int top = 0;
+		while ( top < c.Mips.Length - 1 && c.Mips[top].Length == 0 ) top++;
+		var mips = c.Mips;
+		if ( top > 0 )
+		{
+			mips = new byte[c.Mips.Length][];
+			for ( int m = top; m < mips.Length; m++ ) mips[m] = c.Mips[m];
+		}
+		return TextureFile.FromMips( c.Width, c.Height, c.Format, mips, c.Faces == 6 ? TextureDimension.TextureCube : TextureDimension.Texture2D, slices: c.Faces, topMip: top, source: path );
+	}
 
 	TextureFile? FromData( TextureData data, string path )
 	{

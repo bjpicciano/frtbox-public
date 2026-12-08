@@ -192,6 +192,7 @@ public class AppSystem
 	{
 		// The render thread finishes the last frame handed to it and stops before anything it draws with is let go of
 		gameWindow?.StopRenderThread();
+		Frtbox.AheadWork.Stop(); // f&rtbox: what's made ahead of use would otherwise keep every core busy through the teardown
 
 		Sandbox.Diagnostics.Profiler.Shutdown();
 		startupWindow?.Dispose();

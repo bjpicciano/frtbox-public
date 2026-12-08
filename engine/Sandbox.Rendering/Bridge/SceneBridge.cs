@@ -475,7 +475,7 @@ internal sealed partial class SceneBridge : ISceneRenderer
 		// the view's resident lists, child views (water's refraction), pipelines and targets made, and its textures streamed.
 		// Its shaders compile on workers meanwhile (nothing waits for them unseen); it goes on past its cap until they're done,
 		// so one more render makes the pipelines they draw with
-		if ( gpu.Services.LoadingModels || Application.FrameCount < warmFrame ) return;
+		if ( gpu.Services.LoadingModels || (Application.FrameCount < warmFrame && !LoadWaitsOnlyForThis( scene, gpu.Services )) ) return; // f&rtbox: at once when the load waits only for this render
 		if ( render.UnseenRenders >= MaxUnseenRenders )
 		{
 			if ( GameLoading( scene ) && gpu.Services.CompilingShaders ) render.UnseenOwed = true;

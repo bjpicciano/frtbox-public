@@ -3,7 +3,7 @@ namespace Borealis.Vulkan;
 /// <summary>
 /// How to create a <see cref="Device"/>.
 /// </summary>
-public sealed class DeviceOptions
+public sealed partial class DeviceOptions // f&rtbox: partial
 {
 	/// <summary>
 	/// Optional profiler for device creation and subsequent device operations.

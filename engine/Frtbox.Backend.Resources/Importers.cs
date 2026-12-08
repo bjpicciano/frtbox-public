@@ -38,8 +38,11 @@ internal static class Importers
 	static ImportCache Cache()
 	{
 		var dir = Environment.GetEnvironmentVariable( "FRTBOX_IMPORT_CACHE_DIR" );
+		var export = ImportCache.ForExport( Core.Platform.GameFolder );
+		// An export also ships its menu's .sbproj, so its baked cache goes first or the menu's project would claim the cache
+		if ( string.IsNullOrWhiteSpace( dir ) && File.Exists( Path.Combine( export, ImportCache.BakedFile ) ) ) dir = export;
 		if ( string.IsNullOrWhiteSpace( dir ) && ProjectDirectory() is { } project ) dir = ImportCache.ForProject( project );
-		if ( string.IsNullOrWhiteSpace( dir ) && Directory.Exists( ImportCache.ForExport( Core.Platform.GameFolder ) ) ) dir = ImportCache.ForExport( Core.Platform.GameFolder );
+		if ( string.IsNullOrWhiteSpace( dir ) && Directory.Exists( export ) ) dir = export;
 		if ( string.IsNullOrWhiteSpace( dir ) ) return null;
 
 		try { return new ImportCache( dir, log: m => Runtime.Diagnostic( $"import cache: {m}" ) ); }

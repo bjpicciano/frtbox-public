@@ -155,6 +155,7 @@ internal sealed partial class BorealisVulkanRenderBackend : RenderBackend, IDisp
 			HangWatch = frames && Environment.GetEnvironmentVariable( "BOREALIS_HANGWATCH" ) != "0",
 			PipelineCacheFolder = pipelineCacheFolder,
 			Message = message,
+			StandaloneGame = Sandbox.Application.IsStandalone, // f&rtbox: DeviceOptions.StandaloneGame
 
 			CrashReporter = frames ? BorealisVulkanCrashReports.Instance : null,
 			GpuDiagnostics = gpuDiagnostics,
@@ -370,7 +371,7 @@ internal sealed partial class BorealisVulkanRenderBackend : RenderBackend, IDisp
 	/// <summary>Tracks outstanding scene resources and draws that waited while their pipelines were made.</summary>
 	static Func<bool> ShownFramesStillMaking()
 	{
-		long seen = -1;
+		long seen = FramesWithWaitsNow(); // f&rtbox: the count now, as unknown (-1) would count the first frame behind the screen as still making and hold it a frame longer
 		return () => (RenderBackend.Default as BorealisVulkanRenderBackend)?.services is { } services
 			&& StillMaking( services.LoadingModels, services.CompilingStages, services.StreamingTextures, services.Gpu.DeferredPipelines.FramesWithWaits, ref seen );
 	}
@@ -3903,6 +3904,7 @@ internal sealed partial class BorealisVulkanRenderBackend : RenderBackend, IDisp
 		if ( MaterialSunShadows.Resolve?.Target == this ) MaterialSunShadows.Resolve = null;
 		BaseFileSystem.FileWritten -= shaderFileWritten;
 		StopFrameThread();
+		StopAheadWork(); // f&rtbox: what's made ahead stops before the waits below
 		BorealisVulkanFrameLatency.Forget( gpu );
 		Unregister( this );
 		while ( workerUpdates.TryDequeue( out var update ) ) ArrayPool<byte>.Shared.Return( update.Data );

@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -59,7 +60,7 @@ public sealed class ImportCache
 			Report( "open", $"the import cache {Directory} cannot be created ({e.Message}); importing without it" );
 			return;
 		}
-		Trim();
+		if ( !Baked ) Trim();
 	}
 
 	public static string ForProject( string projectDirectory ) => Path.Combine( projectDirectory, ".sbox", "frtbox", "import" );
@@ -68,6 +69,99 @@ public sealed class ImportCache
 	{
 		File.WriteAllText( Path.Combine( Directory, BakedFile ), "Filled by an export: never trimmed.\n" );
 		Baked = true;
+		recording = true;
+	}
+
+	public const string BakedSourcesFile = "baked-sources.bin";
+	static readonly byte[] SourcesMagic = "FRTBOX-BAKED-SOURCES 1\n"u8.ToArray();
+
+	// A bake records the content hash of each source its keys were made from, so the game keys an entry without reading and hashing the source again.
+	// Paths are relative to the export, which may be moved; a source the length it was baked at is taken as unchanged, as an export's files are its own
+	Dictionary<string, (long Length, string Hash)>? bakedSources;
+	readonly ConcurrentDictionary<string, (long Length, string Hash)> hashed = new( StringComparer.OrdinalIgnoreCase );
+	bool recording;
+
+	Dictionary<string, (long Length, string Hash)> BakedSources => Volatile.Read( ref bakedSources ) ?? Interlocked.CompareExchange( ref bakedSources, ReadBakedSources(), null ) ?? bakedSources!;
+
+	string? InExport( string fullPath )
+	{
+		try
+		{
+			if ( Path.GetDirectoryName( Directory ) is not { } export ) return null;
+			var relative = Path.GetRelativePath( export, Path.GetFullPath( fullPath ) );
+			if ( relative == "." || relative.StartsWith( "..", StringComparison.Ordinal ) || Path.IsPathRooted( relative ) ) return null;
+			return relative.Replace( '\\', '/' );
+		}
+		catch ( Exception e ) when ( IsIo( e ) ) { return null; }
+	}
+
+	public bool TryBakedHash( string fullPath, out string hash )
+	{
+		hash = "";
+		if ( !Baked || recording || BakedSources.Count == 0 || InExport( fullPath ) is not { } relative || !BakedSources.TryGetValue( relative, out var known ) ) return false;
+		try
+		{
+			if ( new FileInfo( fullPath ) is not { Exists: true } info || info.Length != known.Length ) return false;
+		}
+		catch ( Exception e ) when ( IsIo( e ) ) { return false; }
+		hash = known.Hash;
+		return true;
+	}
+
+	public void Hashed( string fullPath, long length, string hash )
+	{
+		if ( recording && InExport( fullPath ) is { } relative ) hashed[relative] = (length, hash);
+	}
+
+	public static string HashFile( ImportCache? cache, string fullPath )
+	{
+		if ( cache is not null && cache.TryBakedHash( fullPath, out var known ) ) return known;
+		var bytes = File.ReadAllBytes( fullPath );
+		var hash = HashContent( bytes );
+		cache?.Hashed( fullPath, bytes.Length, hash );
+		return hash;
+	}
+
+	public void WriteBakedSources()
+	{
+		var file = Path.Combine( Directory, BakedSourcesFile );
+		var temp = $"{file}.{System.Environment.ProcessId}.tmp";
+		using ( var writer = new BinaryWriter( File.Create( temp ), Encoding.UTF8 ) )
+		{
+			writer.Write( SourcesMagic );
+			var entries = hashed.ToArray();
+			writer.Write( entries.Length );
+			foreach ( var (path, (length, hash)) in entries.OrderBy( e => e.Key, StringComparer.Ordinal ) )
+			{
+				writer.Write( path );
+				writer.Write( length );
+				writer.Write( hash );
+			}
+		}
+		File.Move( temp, file, overwrite: true );
+	}
+
+	Dictionary<string, (long Length, string Hash)> ReadBakedSources()
+	{
+		var sources = new Dictionary<string, (long, string)>( StringComparer.OrdinalIgnoreCase );
+		if ( !Baked ) return sources;
+		try
+		{
+			using var reader = new BinaryReader( File.OpenRead( Path.Combine( Directory, BakedSourcesFile ) ), Encoding.UTF8 );
+			if ( !reader.ReadBytes( SourcesMagic.Length ).AsSpan().SequenceEqual( SourcesMagic ) ) return sources;
+			for ( int n = reader.ReadInt32(), i = 0; i < n; i++ )
+			{
+				var path = reader.ReadString();
+				var length = reader.ReadInt64();
+				var hash = reader.ReadString();
+				sources[path] = (length, hash);
+			}
+		}
+		catch ( Exception e ) when ( IsIo( e ) || e is EndOfStreamException or FormatException )
+		{
+			sources.Clear();
+		}
+		return sources;
 	}
 
 	public static string ForExport( string gameDirectory ) => Path.Combine( gameDirectory, "imported" );
@@ -135,14 +229,15 @@ public sealed class ImportCache
 			return false;
 		}
 
-		if ( !Unwrap( bytes, out var payload ) )
+		// A bake's entries are written once, by the export, and a write after it is flushed (Write): hashing each again on every launch would be most of reading them
+		if ( !Unwrap( bytes, verify: !Baked, out var payload ) )
 		{
 			Reject( path );
 			return false;
 		}
 		try
 		{
-			using var reader = new BinaryReader( new MemoryStream( payload ), Encoding.UTF8 );
+			using var reader = new BinaryReader( payload, Encoding.UTF8 );
 			value = read( reader );
 		}
 		catch ( Exception e ) when ( e is EndOfStreamException or InvalidDataException or ArgumentException or OverflowException or OutOfMemoryException or IndexOutOfRangeException or FormatException )
@@ -151,6 +246,8 @@ public sealed class ImportCache
 			return false;
 		}
 		Interlocked.Increment( ref hits );
+		// A bake is never trimmed, so its entries need no touch
+		if ( Baked ) return true;
 		// Touch, so the size cap keeps what is in use: at most once a day an entry. Setting a file's time opens it for
 		// writing, which costs far more than the read (a file-system filter scans a file closed after a write), so an
 		// entry touched today is left alone; the cap only needs to tell entries in use from ones long unused.
@@ -166,7 +263,8 @@ public sealed class ImportCache
 	{
 		Interlocked.Increment( ref rejected );
 		Interlocked.Increment( ref misses );
-		TryDelete( path );
+		// A bake isn't written again: a rejected entry of it stays, as it may hold the only copy of what it made (a source an export replaced with a stand-in)
+		if ( !Baked ) TryDelete( path );
 	}
 
 	public void Write( string key, Action<BinaryWriter> write, bool compress = false )
@@ -194,9 +292,13 @@ public sealed class ImportCache
 		{
 			System.IO.Directory.CreateDirectory( Path.GetDirectoryName( path )! );
 			// Not forced to disk: an entry carries its length and hash, so one a crash or power loss leaves torn is a miss
-			// (Reject) and imported again, and a flush for each of a cold load's hundreds of entries is a disk sync apiece
+			// (Reject) and imported again, and a flush for each of a cold load's hundreds of entries is a disk sync apiece.
+			// A baked cache's entries aren't verified when read (TryRead), so one written after its bake is forced to disk.
 			using ( var stream = new FileStream( temp, FileMode.CreateNew, FileAccess.Write, FileShare.None ) )
+			{
 				stream.Write( bytes );
+				if ( Baked && !recording ) stream.Flush( flushToDisk: true );
+			}
 			File.Move( temp, path, overwrite: true );
 			Interlocked.Increment( ref writes );
 		}
@@ -211,7 +313,7 @@ public sealed class ImportCache
 			TryDelete( temp );
 		}
 
-		if ( Interlocked.Increment( ref writesSinceCheck ) >= WritesBetweenSizeChecks )
+		if ( !Baked && Interlocked.Increment( ref writesSinceCheck ) >= WritesBetweenSizeChecks )
 		{
 			Interlocked.Exchange( ref writesSinceCheck, 0 );
 			Trim();
@@ -240,19 +342,21 @@ public sealed class ImportCache
 		return bytes;
 	}
 
-	static bool Unwrap( byte[] bytes, out byte[] payload )
+	static bool Unwrap( byte[] bytes, bool verify, out MemoryStream payload )
 	{
-		payload = [];
+		payload = new MemoryStream( Array.Empty<byte>(), writable: false );
 		if ( bytes.Length < HeaderSize || BinaryPrimitives.ReadUInt32LittleEndian( bytes ) != Magic || BinaryPrimitives.ReadInt32LittleEndian( bytes.AsSpan( 4 ) ) != FormatVersion ) return false;
 		long length = BinaryPrimitives.ReadInt64LittleEndian( bytes.AsSpan( 9 ) );
 		if ( length != bytes.Length - HeaderSize ) return false;
-		var body = bytes.AsSpan( HeaderSize );
-		Span<byte> hash = stackalloc byte[32];
-		SHA256.HashData( body, hash );
-		if ( !hash.SequenceEqual( bytes.AsSpan( 17, 32 ) ) ) return false;
+		if ( verify )
+		{
+			Span<byte> hash = stackalloc byte[32];
+			SHA256.HashData( bytes.AsSpan( HeaderSize ), hash );
+			if ( !hash.SequenceEqual( bytes.AsSpan( 17, 32 ) ) ) return false;
+		}
 		if ( bytes[8] == 0 )
 		{
-			payload = body.ToArray();
+			payload = new MemoryStream( bytes, HeaderSize, bytes.Length - HeaderSize, writable: false );
 			return true;
 		}
 		try
@@ -260,7 +364,8 @@ public sealed class ImportCache
 			using var z = new ZLibStream( new MemoryStream( bytes, HeaderSize, bytes.Length - HeaderSize ), CompressionMode.Decompress );
 			var output = new MemoryStream();
 			z.CopyTo( output );
-			payload = output.ToArray();
+			output.Position = 0;
+			payload = output;
 			return true;
 		}
 		catch ( InvalidDataException )

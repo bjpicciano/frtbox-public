@@ -24,4 +24,7 @@ public partial class ResourceSystem
 		resource.LastSavedSourceHash = resource.LoadedJsonHash;
 		return true;
 	}
+
+	// A source a listing found under its compiled name, which reads itself (BaseFileSystem.ReadPath), is there: it needn't be looked for again
+	static bool ReadsListedSource( string file, string source, bool knownToExist ) => knownToExist && source is not null && BaseFileSystem.ReadPath( file ) == BaseFileSystem.ReadPath( source );
 }

@@ -10,7 +10,7 @@ using System.Threading;
 namespace Sandbox.Engine;
 
 [SkipHotload]
-internal static class Bootstrap
+internal static partial class Bootstrap // f&rtbox: partial
 {
 	/// <summary>
 	/// The github SHA of the current build
@@ -84,7 +84,7 @@ internal static class Bootstrap
 	/// </summary>
 	internal static void PrepareTypeLibraries()
 	{
-		if ( !Application.IsInitialized || Application.IsEditor || Application.IsStandalone || Application.IsHeadless ) return;
+		if ( !Application.IsInitialized || Application.IsEditor || Application.IsHeadless ) return; // f&rtbox: an export has a menu host too (Frtbox.ExportMenu), which waits for these before it reads its project
 		if ( IMenuDll.Current?.GetType().Assembly is not { } menu || IGameInstanceDll.Current?.GetType().Assembly is not { } game ) return;
 
 		using var schedule = ProfileScope.Open( "Bootstrap.PrepareTypeLibraries.Schedule" );

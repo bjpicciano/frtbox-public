@@ -150,9 +150,9 @@ public sealed partial class BackendDevice
 				if ( !stopLoadPipelines && library.Load( path ) is { } shader ) QueueParts( gpu, library, shader, combos, color, layout, objects );
 			}
 
-			foreach ( var path in standInShaders )
+			Parallel.ForEach( standInShaders, AFewAtOnce, path => // f&rtbox: a few at once (AFewAtOnce)
 			{
-				if ( stopLoadPipelines || library.Load( path ) is not { } shader ) continue;
+				if ( stopLoadPipelines || library.Load( path ) is not { } shader ) return; // f&rtbox: Parallel.ForEach
 				try
 				{
 					var keyed = KeyedCombos( passes.ModuleOf( shader ) );
@@ -191,7 +191,7 @@ public sealed partial class BackendDevice
 				{
 					// Its draws make theirs where they're drawn, which reports what's wrong
 				}
-			}
+			} ); // f&rtbox: Parallel.ForEach
 		} );
 	}
 

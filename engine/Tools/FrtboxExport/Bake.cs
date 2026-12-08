@@ -24,7 +24,12 @@ static partial class Bake
 		var cacheDir = ImportCache.ForExport( folder );
 		if ( Directory.Exists( cacheDir ) ) Directory.Delete( cacheDir, true );
 		var assets = Path.Combine( folder, "assets" );
-		var roots = AssetRoots.FromMountOrder( [.. AssetRoots.EngineMountOrder( folder ), new AssetRoot( "game", assets )] );
+		var mounts = AssetRoots.EngineMountOrder( folder );
+		// The game mounts its menu's project before its own (Frtbox.ExportMenu), and with it any assets that has
+		var menuAssets = Path.Combine( folder, "addons", "menu", "Assets" );
+		if ( Directory.Exists( menuAssets ) ) mounts.Add( new AssetRoot( "menu", menuAssets ) );
+		mounts.Add( new AssetRoot( "game", assets ) );
+		var roots = AssetRoots.FromMountOrder( mounts );
 		var redirectFile = Path.Combine( folder, "core", AssetRedirectTable.CoreFile );
 		var redirects = File.Exists( redirectFile ) ? AssetRedirectTable.Load( redirectFile ) : AssetRedirectTable.Empty;
 
@@ -45,8 +50,14 @@ static partial class Bake
 				["failures"] = first.Stats.Failures,
 			};
 			foreach ( var message in first.Messages.Distinct().Take( 20 ) ) Console.WriteLine( $"import: {message}" );
+			// Each is composed by the game on its first launch instead, so each is worth seeing
+			foreach ( var message in first.Messages.Distinct().Skip( 20 ).Where( m => m.Contains( "isn't baked", StringComparison.Ordinal ) ) ) Console.WriteLine( $"import: {message}" );
 
 			if ( !keepSources ) result["sources"] = ReplaceSources( folder, assets, roots, redirects, cache );
+
+			// Last, so the stand-ins ReplaceSources left are what it records
+			cache.WriteBakedSources();
+			result["resourceGuids"] = Frtbox.Backend.Resources.ResourceGuidIndex.WriteBaked( folder );
 
 			result["cacheBytes"] = new DirectoryInfo( cacheDir ).EnumerateFiles( "*", SearchOption.AllDirectories ).Sum( f => f.Length );
 			return result;

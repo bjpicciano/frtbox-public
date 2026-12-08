@@ -19,7 +19,7 @@ public partial class StandaloneAppSystem
 		var frames = Utility.CommandLine.GetSwitchInt( "-test-standalone-frames", 0 );
 		if ( frames == 0 ) return true;
 
-		var playing = Game.ActiveScene is { IsValid: true } && IGameInstance.Current is { IsLoading: false } && !LoadingScreen.IsVisible;
+		var playing = Game.ActiveScene is { IsValid: true } && IGameInstance.Current is { IsLoading: false } && !LoadingScreen.IsVisible && !StandaloneLoadingScreen.IsShowing;
 		if ( !playing || ++_testFrames < frames ) return false;
 		if ( Application.IsHeadless ) return true;
 

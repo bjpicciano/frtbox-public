@@ -1,6 +1,6 @@
 ﻿namespace Sandbox;
 
-internal static class ReflectionUtility
+internal static partial class ReflectionUtility // f&rtbox: partial
 {
 	public static void RunAllStaticConstructors( string assemblyName )
 	{
@@ -428,6 +428,7 @@ internal static class ReflectionUtility
 		{
 			try
 			{
+				if ( PreJitSkipped( asm ) ) return; // f&rtbox: PreJitSkipped
 				Type[] types;
 				try
 				{
@@ -442,7 +443,7 @@ internal static class ReflectionUtility
 
 				foreach ( var t in types )
 				{
-					if ( cts.IsCancellationRequested ) break;
+					if ( cts.IsCancellationRequested || preJitStopped ) break; // f&rtbox: StopPreJIT
 					if ( t.IsGenericTypeDefinition ) continue;
 					if ( t.BaseType == typeof( MulticastDelegate ) ) continue;
 

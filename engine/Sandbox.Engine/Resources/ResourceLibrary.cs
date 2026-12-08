@@ -687,7 +687,7 @@ public partial class ResourceSystem
 		}
 
 		// f&rtbox: a compiled file is never read here, so one whose source is gone is nothing to load
-		if ( fs.FileExists( file ) && !fs.FileExists( BaseFileSystem.ReadPath( file ) ) )
+		if ( !ReadsListedSource( file, source, knownToExist ) && fs.FileExists( file ) && !fs.FileExists( BaseFileSystem.ReadPath( file ) ) ) // f&rtbox: a listed source that is what it reads is there
 		{
 			lock ( lfsPointersReported )
 			{

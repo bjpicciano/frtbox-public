@@ -295,7 +295,7 @@ public sealed class SlangOutput
 	/// are let go and read again when next asked for, so visiting games with their own shaders doesn't grow the process for
 	/// good. What was read from them (compiled shaders) is copied out, so letting a file go never takes it from a user.
 	/// </summary>
-	internal static long Budget { get; set; } = 32L << 20;
+	internal static long Budget { get; set; } = 128L << 20; // f&rtbox: the engine's own compiled shaders pass 32 MiB: under that, a start lets go of the first it read before it is through with them and reads them again
 
 	/// <summary>The bytes of compiled files kept read now, for tests and reports.</summary>
 	internal static long HeldBytes

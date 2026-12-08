@@ -24,6 +24,9 @@ internal static class ExportMenu
 	{
 		if ( IMenuDll.Current is null ) return;
 
+		// Reading the project's metadata uses Json, which the type libraries' worker is still setting up
+		global::Sandbox.Engine.Bootstrap.WaitForPreparedTypeLibraries();
+
 		var config = EngineFileSystem.Root.GetFullPath( $"{Folder}/.sbproj" );
 		if ( !File.Exists( config ) ) { WithoutMenu( $"{config} is missing" ); return; }
 

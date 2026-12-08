@@ -544,7 +544,7 @@ public class BaseFileSystem
 		// expecting: on Linux that means a fresh set of inotify instances per call - one per
 		// mounted filesystem in the aggregate - and the editor watches a stylesheet at a time
 		// until it hits the 128 instance limit and the whole thing falls over.
-		if ( watcher == null && !watchUnavailable )
+		if ( watcher == null && !watchUnavailable && !ContentWatches.Inert( this ) ) // f&rtbox: ContentWatches
 		{
 			try
 			{

@@ -43,6 +43,7 @@ public sealed partial class PassModules
 		// Embedded module paths depend on generated text. A compiler update can invalidate those paths.
 		var embeddedFolder = Path.GetFullPath( EmbeddedFolder ?? Path.Combine( Path.GetDirectoryName( Core ), ".source2", "borealisembedded" ) );
 		if ( keptVersion != SlangCompiler.Version ) ahead.RemoveAll( a => a.Path.StartsWith( embeddedFolder, StringComparison.OrdinalIgnoreCase ) );
+		System.Threading.Volatile.Write( ref stagesAhead, ahead.Count ); // f&rtbox: Warm reads it
 		if ( ahead.Count == 0 ) return prewarming = Task.CompletedTask;
 
 		return prewarming = Task.Run( () =>

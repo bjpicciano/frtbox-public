@@ -82,6 +82,7 @@ public sealed unsafe partial class Device : IDisposable
 	Device( DeviceOptions options )
 	{
 		Profiler = options.Profiler;
+		standaloneGame = options.StandaloneGame; // f&rtbox: DeviceOptions.StandaloneGame
 		using var timing = Enter( "Device" );
 
 		try

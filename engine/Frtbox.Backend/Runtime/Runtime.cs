@@ -254,7 +254,12 @@ internal static class Runtime
 
 	private static readonly HashSet<Assembly> reportedLoadFailures = [];
 
-	internal static IEnumerable<Type> LoadableTypes( Assembly a )
+	// Routing providers and starting modules both walk every module's types
+	private static readonly System.Collections.Concurrent.ConcurrentDictionary<Assembly, Type[]> loadableTypes = new();
+
+	internal static IEnumerable<Type> LoadableTypes( Assembly a ) => loadableTypes.TryGetValue( a, out var known ) ? known : loadableTypes.GetOrAdd( a, ReadLoadableTypes( a ) );
+
+	private static Type[] ReadLoadableTypes( Assembly a )
 	{
 		try
 		{
@@ -269,7 +274,7 @@ internal static class Runtime
 			if ( first ) Log( $"{a.GetName().Name}: some types failed to load and are ignored: {causes}" );
 			if ( BindingSet.Strict ) throw new InvalidOperationException( $"{a.GetName().Name}: types failed to load: {causes}", e );
 
-			return e.Types.Where( t => t != null );
+			return [.. e.Types.Where( t => t != null )];
 		}
 	}
 

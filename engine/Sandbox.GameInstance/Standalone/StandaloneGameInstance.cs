@@ -15,6 +15,7 @@ internal partial class StandaloneGameInstance : GameInstance
 	/// </summary>
 	public override async Task<bool> LoadAsync( PackageLoader.Enroller enroller, CancellationToken token )
 	{
+		await StartupScanDone(); // f&rtbox: StartupScanDone
 		// The project config was embedded in our executable at export time - assets/ holds only content
 		var project = Project.AddFromEmbeddedConfig( Standalone.ProjectConfigJson, Standalone.GamePath );
 		await Project.SyncWithPackageManager();

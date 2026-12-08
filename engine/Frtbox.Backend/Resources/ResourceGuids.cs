@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Frtbox.Assets.Paths;
@@ -27,9 +26,18 @@ internal static class ResourceGuids
 	}
 
 	// Only .meta files changed since the last scan are opened: reading a project's thousands of them was most of the engine's start
-	public static void Rebuild()
+	public static void Rebuild() => Rebuild( rescan: true );
+
+	// A game's mount change (its menu's, then its own) rescans only the roots it added: nothing writes .meta files under a game, and Changed drops the scans.
+	// The editor and tests write them, and a rebuild for a mount change is what picks those up
+	static readonly Dictionary<string, List<(string Path, Guid Guid)>> scans = new( StringComparer.OrdinalIgnoreCase );
+	static int scansDropped;
+	static bool ReuseScans => (Runtime.Mode & (HostMode.Editor | HostMode.Tool | HostMode.Test)) == 0;
+
+	static void Rebuild( bool rescan )
 	{
 		var scanning = Volatile.Read( ref generation );
+		var dropped = Volatile.Read( ref scansDropped );
 		var roots = ResourceRoots.MountOrder();
 		var paths = new Dictionary<string, Guid>( StringComparer.Ordinal );
 		var names = new Dictionary<Guid, string>();
@@ -37,38 +45,24 @@ internal static class ResourceGuids
 		// Mount order: a later root's .meta replaces an earlier one's for the same path, as its file shadows the other's
 		foreach ( var root in roots )
 		{
-			List<(string File, long Length, long Ticks)> metas;
-			try
+			List<(string Path, Guid Guid)> scanned;
+			lock ( scans )
+				if ( rescan || !ReuseScans || !scans.TryGetValue( root.FullPath, out scanned ) ) scanned = null;
+			if ( scanned is null )
 			{
-				var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-				metas = new System.IO.Enumeration.FileSystemEnumerable<(string, long, long)>( root.FullPath, ( ref System.IO.Enumeration.FileSystemEntry e ) => (e.ToFullPath(), e.Length, e.LastWriteTimeUtc.UtcTicks), options )
-				{
-					ShouldIncludePredicate = ( ref System.IO.Enumeration.FileSystemEntry e ) => !e.IsDirectory && e.FileName.EndsWith( ".meta", StringComparison.OrdinalIgnoreCase ),
-				}.ToList();
+				scanned = Scan( root.FullPath );
+				if ( scanned is null ) continue;
+				lock ( scans )
+					if ( ReuseScans && scansDropped == dropped ) scans[root.FullPath] = scanned;
 			}
-			catch ( Exception e ) when ( e is IOException or UnauthorizedAccessException ) { continue; }
 
-			var index = IndexFile( root.FullPath );
-			var known = ReadIndex( index );
-			var found = new ConcurrentBag<(string File, long Length, long Ticks, Guid? Guid)>();
-			Parallel.ForEach( metas, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp( Environment.ProcessorCount / 2, 1, 8 ) }, meta =>
+			foreach ( var (path, g) in scanned )
 			{
-				var guid = known.TryGetValue( meta.File, out var k ) && k.Length == meta.Length && k.Ticks == meta.Ticks ? k.Guid : Read( meta.File );
-				found.Add( (meta.File, meta.Length, meta.Ticks, guid) );
-			} );
-
-			foreach ( var (file, _, _, guid) in found )
-			{
-				if ( guid is not { } g ) continue;
-				var path = AssetPath.Normalize( Path.GetRelativePath( root.FullPath, file[..^".meta".Length] ) );
 				var key = AssetPath.Key( path );
 				if ( paths.TryGetValue( key, out var old ) ) names.Remove( old );
 				paths[key] = g;
 				names[g] = path;
 			}
-
-			if ( found.Count != known.Count || found.Any( x => !known.TryGetValue( x.File, out var k ) || k.Length != x.Length || k.Ticks != x.Ticks ) )
-				WriteIndex( index, found );
 		}
 
 		lock ( sync )
@@ -87,84 +81,83 @@ internal static class ResourceGuids
 		}
 	}
 
+	static List<(string Path, Guid Guid)> Scan( string root )
+	{
+		List<(string File, long Length, long Ticks)> metas;
+		try
+		{
+			var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+			metas = new System.IO.Enumeration.FileSystemEnumerable<(string, long, long)>( root, ( ref System.IO.Enumeration.FileSystemEntry e ) => (e.ToFullPath(), e.Length, e.LastWriteTimeUtc.UtcTicks), options )
+			{
+				ShouldIncludePredicate = ( ref System.IO.Enumeration.FileSystemEntry e ) => !e.IsDirectory && e.FileName.EndsWith( ".meta", StringComparison.OrdinalIgnoreCase ),
+			}.ToList();
+		}
+		catch ( Exception e ) when ( e is IOException or UnauthorizedAccessException ) { return null; }
+
+		var index = IndexFile( root );
+		var known = ResourceGuidIndex.Read( index );
+		var baked = Baked();
+		var found = new ConcurrentBag<(string File, long Length, long Ticks, Guid? Guid)>();
+		int parsed = 0;
+		Parallel.ForEach( metas, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp( Environment.ProcessorCount / 2, 1, 8 ) }, meta =>
+		{
+			Guid? guid;
+			if ( known.TryGetValue( meta.File, out var k ) && k.Length == meta.Length && k.Ticks == meta.Ticks ) guid = k.Guid;
+			else if ( baked.Entries.Count > 0 && baked.Entries.TryGetValue( Path.GetRelativePath( baked.Folder, meta.File ).Replace( '\\', '/' ), out var b ) && b.Length == meta.Length ) guid = b.Guid;
+			else
+			{
+				guid = ResourceGuidIndex.MetaGuid( meta.File );
+				Interlocked.Increment( ref parsed );
+			}
+			found.Add( (meta.File, meta.Length, meta.Ticks, guid) );
+		} );
+
+		// What an export's bake answers needs no index of its own
+		if ( parsed > 0 && (found.Count != known.Count || found.Any( x => !known.TryGetValue( x.File, out var k ) || k.Length != x.Length || k.Ticks != x.Ticks )) )
+			WriteIndex( index, found );
+
+		return [.. found.Where( x => x.Guid is not null ).Select( x => (AssetPath.Normalize( Path.GetRelativePath( root, x.File[..^".meta".Length] ) ), x.Guid.Value) )];
+	}
+
+	// An export's baked index: a file the length it was is taken as unchanged
+	sealed record BakedGuids( string Folder, Dictionary<string, (long Length, long Ticks, Guid? Guid)> Entries );
+	static BakedGuids baked;
+
+	static BakedGuids Baked()
+	{
+		var folder = Core.Platform.GameFolder;
+		var current = Volatile.Read( ref baked );
+		if ( current is not null && current.Folder == folder ) return current;
+		var entries = string.IsNullOrEmpty( folder ) ? new Dictionary<string, (long Length, long Ticks, Guid? Guid)>() : ResourceGuidIndex.Read( ResourceGuidIndex.BakedPath( folder ) );
+		current = new BakedGuids( folder, entries );
+		Volatile.Write( ref baked, current );
+		return current;
+	}
+
 	static string IndexFile( string root ) => Path.Combine( Core.Platform.GameFolder, ".source2", "resourceguids",
 		Convert.ToHexString( System.Security.Cryptography.SHA256.HashData( System.Text.Encoding.UTF8.GetBytes( Path.GetFullPath( root ).ToLowerInvariant() ) ) )[..16] + ".bin" );
 
-	const int IndexFormat = 1;
-
-	static Dictionary<string, (long Length, long Ticks, Guid? Guid)> ReadIndex( string file )
-	{
-		var known = new Dictionary<string, (long, long, Guid?)>( StringComparer.OrdinalIgnoreCase );
-		try
-		{
-			using var reader = new BinaryReader( File.OpenRead( file ) );
-			if ( reader.ReadInt32() != IndexFormat ) return known;
-			for ( int n = reader.ReadInt32(), i = 0; i < n; i++ )
-			{
-				var path = reader.ReadString();
-				var length = reader.ReadInt64();
-				var ticks = reader.ReadInt64();
-				Guid? guid = reader.ReadBoolean() ? new Guid( reader.ReadBytes( 16 ) ) : null;
-				known[path] = (length, ticks, guid);
-			}
-		}
-		catch ( Exception e ) when ( e is IOException or UnauthorizedAccessException or EndOfStreamException or ArgumentException )
-		{
-			known.Clear();
-		}
-
-		return known;
-	}
-
 	static void WriteIndex( string file, IReadOnlyCollection<(string File, long Length, long Ticks, Guid? Guid)> entries )
 	{
-		try
-		{
-			Directory.CreateDirectory( Path.GetDirectoryName( file ) );
-			var temporary = $"{file}.{Guid.NewGuid():N}.tmp";
-			using ( var writer = new BinaryWriter( File.Create( temporary ) ) )
-			{
-				writer.Write( IndexFormat );
-				writer.Write( entries.Count );
-				foreach ( var (path, length, ticks, guid) in entries )
-				{
-					writer.Write( path );
-					writer.Write( length );
-					writer.Write( ticks );
-					writer.Write( guid.HasValue );
-					if ( guid is { } g ) writer.Write( g.ToByteArray() );
-				}
-			}
-
-			File.Move( temporary, file, overwrite: true );
-		}
+		try { ResourceGuidIndex.Write( file, entries ); }
 		catch ( Exception e ) when ( e is IOException or UnauthorizedAccessException ) { }
 	}
 
 	static void EnsureBuilt()
 	{
 		if ( Volatile.Read( ref builtFor ) == Volatile.Read( ref generation ) ) return;
-		Rebuild();
-	}
-
-	static Guid? Read( string metaFile )
-	{
-		try
-		{
-			using var stream = new FileStream( metaFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete );
-			using var doc = JsonDocument.Parse( stream, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip } );
-			if ( doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty( "guid", out var value ) && value.ValueKind == JsonValueKind.String && Guid.TryParse( value.GetString(), out var guid ) && guid != Guid.Empty )
-				return guid;
-		}
-		catch ( Exception e ) when ( e is IOException or UnauthorizedAccessException or JsonException ) { }
-
-		return null;
+		Rebuild( rescan: false );
 	}
 
 	public static void Changed( string resourcePath, bool exists )
 	{
 		if ( string.IsNullOrWhiteSpace( resourcePath ) ) return;
 		EnsureBuilt();
+		lock ( scans )
+		{
+			scans.Clear();
+			scansDropped++;
+		}
 
 		var path = AssetPath.Normalize( resourcePath );
 		var key = AssetPath.Key( path );
@@ -179,7 +172,7 @@ internal static class ResourceGuids
 				var meta = Path.Combine( root.FullPath, path + ".meta" );
 				if ( File.Exists( meta ) || File.Exists( Path.Combine( root.FullPath, path ) ) )
 				{
-					guid = File.Exists( meta ) ? Read( meta ) : null;
+					guid = File.Exists( meta ) ? ResourceGuidIndex.MetaGuid( meta ) : null;
 					break;
 				}
 			}

@@ -96,7 +96,7 @@ public static partial class Graphics
 				// Frames are watched from the first, the menu's: what's made ahead from here on yields to them until a load says
 				// otherwise (the host sets it each frame)
 				b.Device.BuildersYield = true;
-				b.Services.Surfaces.Warm();
+				if ( !Application.IsStandalone ) b.Services.Surfaces.Warm(); // f&rtbox: an export warms none: a game draws few of the default surfaces, each material that loads compiles its own, and the rest would hold the first loading screen
 				b.Services.Passes.Warm();
 
 				// The pass module stages the last runs' draws asked for, read ahead (or compiled, after an update) on workers

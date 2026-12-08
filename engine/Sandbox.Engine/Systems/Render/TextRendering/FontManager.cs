@@ -8,7 +8,7 @@ namespace Sandbox;
 /// <summary>
 /// Loads the font files under /fonts/ and picks the best face for a text style.
 /// </summary>
-internal class FontManager : FontMapper, ICharacterMatcher
+internal partial class FontManager : FontMapper, ICharacterMatcher // f&rtbox: partial
 {
 	public static readonly FontManager Instance = new();
 	static readonly ProfileScope LoadAllScope = new( "FontManager.LoadAll" );
@@ -74,7 +74,7 @@ internal class FontManager : FontMapper, ICharacterMatcher
 		var fontFiles = fileSystem.FindFile( "/fonts/", "*.ttf", true )
 			.Union( fileSystem.FindFile( "/fonts/", "*.otf", true ) );
 
-		Parallel.ForEach( fontFiles, font => Load( fileSystem.OpenRead( $"/fonts/{font}" ) ) );
+		Parallel.ForEach( fontFiles, font => Load( fileSystem, $"/fonts/{font}" ) ); // f&rtbox: a file already loaded isn't parsed again
 
 		foreach ( var pattern in new[] { "*.ttf", "*.otf" } )
 		{
@@ -108,7 +108,7 @@ internal class FontManager : FontMapper, ICharacterMatcher
 		}
 	}
 
-	private void Load( System.IO.Stream stream )
+	private void Load( System.IO.Stream stream, string file = null ) // f&rtbox: file
 	{
 		if ( stream is null ) return;
 
@@ -121,6 +121,7 @@ internal class FontManager : FontMapper, ICharacterMatcher
 		lock ( _loadedFonts )
 		{
 			// the first file in wins, later copies of the same face are dropped
+			if ( file is not null ) _loadedFiles[file] = key; // f&rtbox: the face each file gave
 			if ( !_loadedFonts.TryAdd( key, new LoadedFont( face, isMenu ) ) )
 			{
 				face.Dispose();

@@ -30,10 +30,18 @@ internal sealed class ResourcesModule : IBackendModule
 		FullFileSystem.Changed += ShaderIncludeRoots;
 		FullFileSystem.Changed += () =>
 		{
-			if ( MaterialsAhead ) Content.WarmMaterials( FullFileSystem.SearchPaths.Where( p => !p.IsCloud ).Select( p => p.FullPath ) );
+			if ( MaterialsAhead ) Content.WarmMaterials( FullFileSystem.SearchPaths.Where( p => !p.IsCloud && !IsEngineRoot( p.FullPath ) ).Select( p => p.FullPath ) );
 		};
+		Core.Engine.ShuttingDown += Content.StopWarming;
 		Frtbox.Backend.Render.BlockDecoding.Bc7 = DecodeBc7;
 		Frtbox.Backend.Render.BlockDecoding.Exr = DecodeExr;
+	}
+
+	// The engine's own content: hundreds of materials a game mostly never draws, each warmed reading its shader and images
+	static bool IsEngineRoot( string folder )
+	{
+		var full = Path.TrimEndingDirectorySeparator( Path.GetFullPath( folder ) );
+		return Frtbox.Assets.Paths.AssetRoots.EngineMountOrder( Core.Platform.GameFolder ).Any( r => string.Equals( Path.TrimEndingDirectorySeparator( r.FullPath ), full, StringComparison.OrdinalIgnoreCase ) );
 	}
 
 	static float[] DecodeExr( ReadOnlySpan<byte> file, out int width, out int height )
