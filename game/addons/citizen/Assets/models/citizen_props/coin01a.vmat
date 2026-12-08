@@ -1,9 +1,0 @@
-"Layer0"
-{
-	"shader"		"shaders/standard.shader_c"
-	"F_SPECULAR"		"1"
-	"g_flModelTintAmount"		"1.000000"
-	"g_vColorTint"		"[1 0.7650313 0.3820755 1]"
-	"TextureColor"		"models/citizen_props/coin01a_color.png"
-	"TextureNormal"		"models/citizen_props/coin01a_normal.png"
-}

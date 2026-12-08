@@ -1,9 +1,0 @@
-"Layer0"
-{
-	"shader"		"shaders/standard.shader_c"
-	"F_SPECULAR"		"1"
-	"TextureColor"		"models/citizen_props/chair04blackleather_color.png"
-	"TextureRoughness"		"models/citizen_props/chair04blackleather_rough.png"
-	"TextureNormal"		"models/citizen_props/chair04blackleather_normal.png"
-	"TextureAmbientOcclusion"		"models/citizen_props/chair04_ao.png"
-}

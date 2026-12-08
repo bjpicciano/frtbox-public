@@ -1,7 +1,0 @@
-{
-  "Prefab": "entities/wheel/tractor.prefab",
-  "Title": "#asset.tractor.title",
-  "Description": "#asset.tractor.description",
-  "__references": [],
-  "__version": 0
-}
