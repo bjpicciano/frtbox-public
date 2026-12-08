@@ -28,6 +28,12 @@ internal static class FrtboxCommands
 		linuxServer.SetHandler( ( string output ) => { Environment.ExitCode = (int)LinuxServer.Run( output ); }, linuxOut );
 		rootCommand.Add( linuxServer );
 
+		var updateList = new Option<bool>( "--update-list", description: $"Record the differences there are now in {UpstreamDiff.ListPath}", getDefaultValue: () => false );
+		var upstreamDiff = new Command( "upstream-diff", $"Compare the upstream files this tree changes or deletes, and their added and removed line counts, against strip-upstream's newest commit, with {UpstreamDiff.ListPath}" );
+		upstreamDiff.AddOption( updateList );
+		upstreamDiff.SetHandler( ( bool update ) => { Environment.ExitCode = (int)UpstreamDiff.Run( update ); }, updateList );
+		rootCommand.Add( upstreamDiff );
+
 		AddCheckCommand( rootCommand );
 
 		// The client's version line reads game/.version, which upstream's build doesn't write by default
@@ -46,7 +52,7 @@ internal static class FrtboxCommands
 
 	static void AddCheckCommand( RootCommand rootCommand )
 	{
-		var cmd = new Command( "check", "The gate before integrating: build, the audit (no violation allowed), the hard-rule tests, the tiers that need no engine and a frame on Lavapipe, one line each and a verdict" );
+		var cmd = new Command( "check", "The gate before integrating: the upstream files we differ in against their list, build, the audit (no violation allowed), the hard-rule tests, the tiers that need no engine and a frame on Lavapipe, one line each and a verdict" );
 		var noBuild = new Option<bool>( "--no-build", description: "Use the build that is there", getDefaultValue: () => false );
 		cmd.AddOption( noBuild );
 		cmd.SetHandler( ( bool skipBuild ) => { Environment.ExitCode = (int)new FrtboxCheck( skipBuild ).Run(); }, noBuild );

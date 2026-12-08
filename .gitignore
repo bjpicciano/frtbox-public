@@ -109,6 +109,7 @@ engine/TestResults/
 # Visual Studio
 #
 .vs/
+.vscode/
 .intermediate/
 
 # addon debris

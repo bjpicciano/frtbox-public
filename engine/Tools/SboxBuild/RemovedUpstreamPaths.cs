@@ -609,6 +609,10 @@ internal static class RemovedUpstreamPaths
 			RedirectStandardError = true,
 			UseShellExecute = false,
 			CreateNoWindow = true,
+			// Git's paths are UTF-8; the default is the console's code page on Windows
+			StandardInputEncoding = new System.Text.UTF8Encoding( false ),
+			StandardOutputEncoding = new System.Text.UTF8Encoding( false ),
+			StandardErrorEncoding = new System.Text.UTF8Encoding( false ),
 		};
 		foreach ( var arg in args ) start.ArgumentList.Add( arg );
 		foreach ( var (key, value) in environment ?? [] ) start.Environment[key] = value;

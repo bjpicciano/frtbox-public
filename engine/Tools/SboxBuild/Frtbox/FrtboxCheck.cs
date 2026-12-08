@@ -17,6 +17,11 @@ internal sealed partial class FrtboxCheck( bool noBuild )
 		var logs = Path.Combine( root, "game", "logs", "check" );
 		Directory.CreateDirectory( logs );
 
+		var upstreamClock = Stopwatch.StartNew();
+		var (upstreamPassed, upstreamSummary, upstreamDetails) = UpstreamDiff.Compare( root );
+		foreach ( var line in upstreamDetails ) Log.Error( line );
+		Report( new Stage( "upstream diff", upstreamPassed, upstreamSummary, upstreamClock.Elapsed ) );
+
 		if ( noBuild ) Report( new Stage( "build", true, "skipped (--no-build)", TimeSpan.Zero, Skipped: true ) );
 		else Report( Child( root, logs, "build", "build", TimeSpan.FromMinutes( 45 ), BuildSummary ) );
 
