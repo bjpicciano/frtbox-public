@@ -562,6 +562,7 @@
 			{ "component": "LiteDB", "patterns": [ "LiteDB.dll" ] },
 			{ "component": "K4os.Compression.LZ4", "patterns": [ "K4os.Compression.LZ4{,.Streams}.dll" ] },
 			{ "component": "K4os.Hash.xxHash", "patterns": [ "K4os.Hash.xxHash.dll" ] },
+			{ "component": "ZstdSharp", "patterns": [ "ZstdSharp.dll" ] },
 			// Before MonoMod.*: iced ships inside MonoMod under its own license.
 			{ "component": "iced", "patterns": [ "MonoMod.Iced.dll" ] },
 			{ "component": "MonoMod", "patterns": [ "MonoMod.*.dll" ] },
