@@ -271,7 +271,9 @@ internal static class AssetDatabase
 			return null;
 		}
 
+		// Its writer may load it at once, before the file watcher tells the resource system's file lists of it
 		resolver?.Invalidate();
+		Frtbox.Backend.Resources.ResourceRoots.FilesChanged();
 		return Add( located.Value.Root, located.Value.Relative, appeared: true );
 	}
 
