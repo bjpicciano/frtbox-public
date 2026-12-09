@@ -94,7 +94,7 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 			if ( field == value ) return;
 
 			field = value;
-			if ( value != EnvmapProbeMode.Realtime )
+			if ( !RendersDynamically ) // f&rtbox: as RenderCubemap
 				Dirty = false;
 			UpdateSceneObject();
 		}
@@ -510,7 +510,7 @@ public sealed partial class EnvmapProbe : Component, Component.ExecuteInEditor, 
 
 	internal void RenderCubemap()
 	{
-		if ( Mode != EnvmapProbeMode.Realtime || _dynamicTexture is null )
+		if ( !RendersDynamically || _dynamicTexture is null ) // f&rtbox: a baked probe without its bake captures in its place
 		{
 			Dirty = false;
 			return;
