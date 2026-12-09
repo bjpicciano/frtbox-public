@@ -346,6 +346,7 @@ partial class Compiler
 
 		// Runs after generators but before emit, so compiler-emitted Unsafe calls aren't mistaken for
 		// user code. No tree is exempt, including the compiler-extra one.
+		using var emittingBeside = EmitBesideAccessCheck( compiler, ilHotloadSupported ); // f&rtbox: the check and emit each bind every method body and neither changes the compilation, so they run side by side (Frtbox/Compiler.AccessReuse.cs); one the build doesn't take is stopped and waited for when it leaves
 		if ( whitelist )
 		{
 			using var scope = Profile?.Invoke( "Compiler.CheckAccess" );
