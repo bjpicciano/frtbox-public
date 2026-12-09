@@ -106,7 +106,6 @@
 	<!-- Its tests of Borealis.Source2's readers (VPKs, entity lumps, its texture reader), which are removed upstream paths: nothing here reads those formats -->
 	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Borealis.Vulkan.Test'">
 		<Compile Remove="EntityLumpTests.cs" />
-		<Compile Remove="PngTests.cs" />
 		<Compile Remove="PngTextureTests.cs" />
 		<Compile Remove="VpkFileTests.cs" />
 	</ItemGroup>
@@ -137,7 +136,6 @@
 		<Compile Remove="StandaloneModuleTests.cs" />
 		<Compile Remove="TextureCopySizeTests.cs" />
 		<Compile Remove="UploadBudgetTests.cs" />
-		<Compile Remove="ZstdTests.cs" />
 	</ItemGroup>
 
 	<!-- Its tests built on GpuDrivenTests' scenes, which draw the lab's rock surfaces (above) -->

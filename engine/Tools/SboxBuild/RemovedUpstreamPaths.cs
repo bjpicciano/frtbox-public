@@ -61,6 +61,8 @@ internal static class RemovedUpstreamPaths
 		"engine/Tests/ShaderCorpus",
 		// Tests of Borealis.Source2's readers of compiled files
 		"engine/Tests/Borealis.Vulkan.Test/WebStreamedTextureTests.cs",
+		"engine/Tests/Borealis.Vulkan.Test/ZstdTests.cs",
+		"engine/Tests/Borealis.Vulkan.Test/PngTests.cs",
 		"engine/Tests/Sandbox.Test.Unit/Borealis/Kv3VersionOneTests.cs",
 		"engine/Tests/Sandbox.Test.Unit/Borealis/ResourceReaderFuzzTests.cs",
 		"engine/Tests/Sandbox.Test.Unit/Borealis/SoundResourceTests.cs",
