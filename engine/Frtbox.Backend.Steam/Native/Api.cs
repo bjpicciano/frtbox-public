@@ -189,7 +189,8 @@ internal static unsafe class Api
 	public static delegate* unmanaged< IntPtr, SteamNetworkingIdentity*, byte*, SteamNetConnectionRealTimeStatus*, int > Nm_GetSessionConnectionInfo;
 
 	public static delegate* unmanaged< IntPtr, int, int > Inv_GetResultStatus;
-	public static delegate* unmanaged< IntPtr, int, Sandbox.Services.InventoryItem*, uint*, byte > Inv_GetResultItems;
+	public static delegate* unmanaged< IntPtr, int, SteamItemDetails*, uint*, byte > Inv_GetResultItems;
+	public static delegate* unmanaged< IntPtr, int, uint, byte*, byte*, uint*, byte > Inv_GetResultItemProperty;
 	public static delegate* unmanaged< IntPtr, int, void > Inv_DestroyResult;
 	public static delegate* unmanaged< IntPtr, int*, byte > Inv_GetAllItems;
 	public static delegate* unmanaged< IntPtr, int, void*, uint*, byte > Inv_SerializeResult;
@@ -383,7 +384,8 @@ internal static unsafe class Api
 		Nm_GetSessionConnectionInfo = (delegate* unmanaged< IntPtr, SteamNetworkingIdentity*, byte*, SteamNetConnectionRealTimeStatus*, int >)E( "SteamAPI_ISteamNetworkingMessages_GetSessionConnectionInfo" );
 
 		Inv_GetResultStatus = (delegate* unmanaged< IntPtr, int, int >)E( "SteamAPI_ISteamInventory_GetResultStatus" );
-		Inv_GetResultItems = (delegate* unmanaged< IntPtr, int, Sandbox.Services.InventoryItem*, uint*, byte >)E( "SteamAPI_ISteamInventory_GetResultItems" );
+		Inv_GetResultItems = (delegate* unmanaged< IntPtr, int, SteamItemDetails*, uint*, byte >)E( "SteamAPI_ISteamInventory_GetResultItems" );
+		Inv_GetResultItemProperty = (delegate* unmanaged< IntPtr, int, uint, byte*, byte*, uint*, byte >)E( "SteamAPI_ISteamInventory_GetResultItemProperty" );
 		Inv_DestroyResult = (delegate* unmanaged< IntPtr, int, void >)E( "SteamAPI_ISteamInventory_DestroyResult" );
 		Inv_GetAllItems = (delegate* unmanaged< IntPtr, int*, byte >)E( "SteamAPI_ISteamInventory_GetAllItems" );
 		Inv_SerializeResult = (delegate* unmanaged< IntPtr, int, void*, uint*, byte >)E( "SteamAPI_ISteamInventory_SerializeResult" );

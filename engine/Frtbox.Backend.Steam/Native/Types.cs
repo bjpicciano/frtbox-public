@@ -62,6 +62,16 @@ internal unsafe struct SteamNetworkingMessage
 	[FieldOffset( 196 )] public int Flags;
 }
 
+// SteamItemDetails_t: the same offsets under either packing.
+[StructLayout( LayoutKind.Explicit, Size = 16 )]
+internal struct SteamItemDetails
+{
+	[FieldOffset( 0 )] public ulong ItemId;
+	[FieldOffset( 8 )] public int Definition;
+	[FieldOffset( 12 )] public ushort Quantity;
+	[FieldOffset( 14 )] public ushort Flags;
+}
+
 [StructLayout( LayoutKind.Explicit, Size = 120 )]
 internal struct SteamNetConnectionRealTimeStatus
 {
