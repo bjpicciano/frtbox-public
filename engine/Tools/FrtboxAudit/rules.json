@@ -259,8 +259,8 @@
 					"id": "Facepunch.Breen",
 					"verdict": "allow",
 					"license": "MIT",
-					"versions": [ "1.0.9" ],
-					"note": "Facepunch's C#-like scripting language (.csx scripts, Sandbox.ScriptSystem). nuget.org 1.0.9 declares the license expression MIT and the package ships an MIT LICENSE file (Copyright (c) 2026 Garry Newman), so it may be shipped, changed and redistributed with that notice (dependency_index.json lists it); it is binary-only: no project URL, a repository element with a commit and no URL, and no public repository. Each new version is reviewed again before it is allowed (versions), and build.allow pins its Breen.dll by hash."
+					"versions": [ "1.0.12" ],
+					"note": "Facepunch's C#-like scripting language (.csx scripts, Sandbox.ScriptSystem). nuget.org 1.0.12 declares the license expression MIT and the package ships an MIT LICENSE file (Copyright (c) 2026 Garry Newman), so it may be shipped, changed and redistributed with that notice (dependency_index.json lists it); it is binary-only: no project URL, a repository element with a commit and no URL, and no public repository. Each new version is reviewed again before it is allowed (versions), and build.allow pins its Breen.dll by hash."
 				},
 				{
 					"id": "Facepunch.*",
@@ -596,7 +596,7 @@
 			{ "component": "Concentus", "patterns": [ "Concentus.dll" ] },
 			{ "component": "NLayer", "patterns": [ "NLayer.dll" ] },
 			// Exactly lib/net10.0/Breen.dll of the reviewed Facepunch.Breen version (dependency.nuget's versions); a new version adds its hash
-			{ "component": "Facepunch.Breen", "company": "^Facepunch$", "patterns": [ "Breen.dll" ], "sha256": [ "f6770152274cc8a84bb317fa1869604473d2773a667a18b53c380b3d880b3b61" ] },
+			{ "component": "Facepunch.Breen", "company": "^Facepunch$", "patterns": [ "Breen.dll" ], "sha256": [ "b1054065a09e272f9e1f845d8b6f539333a7914aa3fe0b848487ff718d36d698" ] },
 			// Compatibility launchers under s&box's executable names (engine/Launcher/Forwarder): ours only with our version resource.
 			// FileVersionInfo reads it on Windows only, so elsewhere these names count as unlisted.
 			{ "kind": "forwarder", "company": "^f&rtbox contributors$", "product": "^f&rtbox$", "patterns": [ "sbox.exe", "sbox-dev.exe", "sbox-launcher.exe", "sbox-server.exe", "sbox-cli.exe" ] },

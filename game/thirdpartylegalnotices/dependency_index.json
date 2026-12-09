@@ -595,7 +595,7 @@
 			],
 			"License": "MIT",
 			"ProjectUrl": "https://www.nuget.org/packages/Facepunch.Breen",
-			"Version": "1.0.9",
+			"Version": "1.0.12",
 			"Linkage": "dynamic",
 			"Copyright": [
 				"2026 Garry Newman"
