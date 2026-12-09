@@ -154,7 +154,7 @@ engine/Sandbox.Engine/Scene/Components/Component.Serialize.cs	5	0
 engine/Sandbox.Engine/Scene/Components/Game/Dresser.cs	3	1
 engine/Sandbox.Engine/Scene/Components/Game/PlayerController/PlayerController.cs	0	1
 engine/Sandbox.Engine/Scene/Components/IndirectLighting/IndirectLightVolume.cs	1	1
-engine/Sandbox.Engine/Scene/Components/Light/EnvmapProbe.cs	16	15
+engine/Sandbox.Engine/Scene/Components/Light/EnvmapProbe.cs	18	17
 engine/Sandbox.Engine/Scene/Components/Map/HammerMesh.cs	0	1
 engine/Sandbox.Engine/Scene/Components/Map/MapInstance.cs	5	3
 engine/Sandbox.Engine/Scene/Components/Render/Decal.cs	0	1
@@ -181,7 +181,7 @@ engine/Sandbox.Engine/Systems/Networking/PlayerInfo/ConnectionInfoManager.cs	7	2
 engine/Sandbox.Engine/Systems/Networking/System/Channel/Connection.Filter.cs	1	0
 engine/Sandbox.Engine/Systems/Networking/System/GameNetworkSystem/GameNetworkSystem.Static.cs	4	3
 engine/Sandbox.Engine/Systems/Networking/System/NetworkSystem.Connections.cs	1	1
-engine/Sandbox.Engine/Systems/Networking/System/NetworkSystem.Handshake.cs	3	1
+engine/Sandbox.Engine/Systems/Networking/System/NetworkSystem.Handshake.cs	4	1
 engine/Sandbox.Engine/Systems/Networking/System/NetworkSystem.Send.cs	2	2
 engine/Sandbox.Engine/Systems/Networking/Transports/Tcp/TcpChannel.cs	2	0
 engine/Sandbox.Engine/Systems/Project/Project/Project.Compiling.cs	5	1
