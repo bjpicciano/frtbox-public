@@ -61,7 +61,7 @@ game\frtbox-server.exe +game <path to a project's .sbproj>
 ## Rules
 
 - Clean room. Work only from the MIT source, public documentation and observed behaviour. Never decompile, disassemble or copy from Valve's or Facepunch's closed binaries.
-- Nothing proprietary in the repo or in what it builds: no Valve or Facepunch code, binaries or assets beyond the MIT source. The one exception is the Steamworks redistributable. Art and binary data are recorded in `game/thirdpartylegalnotices/asset_provenance.json`.
+- Nothing proprietary in the repo or in what it builds: no Valve or Facepunch code, binaries or assets beyond the MIT source. The one exception is the Steamworks redistributable, which the build fetches and an export carries only for a game with a Steam App ID; distributing it takes your own Steamworks agreement with Valve. Art and binary data are recorded in `game/thirdpartylegalnotices/asset_provenance.json`.
 - Project assets load from source files only. Valve's compiled `_c` files are never read.
 - No dependency on Facepunch's online services.
 

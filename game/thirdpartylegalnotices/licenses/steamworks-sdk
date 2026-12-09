@@ -1,6 +1,6 @@
 Steamworks SDK redistributables (steam_api64.dll, libsteam_api.so), version 1.65
 Copyright (c) Valve Corporation. All rights reserved.
 
-These libraries are proprietary software of Valve Corporation. They are redistributed under the Steamworks SDK Access Agreement (https://partner.steamgames.com/documentation/sdk_access_agreement), which permits shipping them with applications that use the Steamworks API, and are not covered by this project's license. Steam and the Steam logo are trademarks of Valve Corporation.
+These libraries are proprietary software of Valve Corporation. They are not covered by this project's license. Valve licenses them under the Steamworks SDK Access Agreement (https://partner.steamgames.com/documentation/sdk_access_agreement), which lets those who have accepted it ship them with applications that use the Steamworks API: whoever distributes a game or build carrying these files needs that agreement with Valve themselves. Steam and the Steam logo are trademarks of Valve Corporation.
 
 The MIT license of the Steamworks.NET.AnyCPU NuGet package the build takes these files from covers that wrapper's code only, not these libraries.

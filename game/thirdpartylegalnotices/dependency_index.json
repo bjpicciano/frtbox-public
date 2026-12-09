@@ -361,7 +361,7 @@
 		{
 			"Name": "FidelityFX FSR",
 			"Ships": [ "core/shaders/**/ffx_*.h", "core/shaders/**/downsample_spd.shader" ],
-			"Comment": "AMD FidelityFX Super Resolution 1 v1.0.2: game/core/shaders/common/ffx/ffx_a.h and ffx_fsr1.h, unchanged from ffx-fsr/ in the public MIT release (GPUOpen-Effects/FidelityFX-FSR, master), whose license.txt is the license file.",
+			"Comment": "AMD FidelityFX Super Resolution 1 v1.0.2: game/core/shaders/passes/frame/ffx/ffx_a.h and ffx_fsr1.h, unchanged from ffx-fsr/ in the public MIT release (GPUOpen-Effects/FidelityFX-FSR, master), whose license.txt is the license file.",
 			"UsedBy": [
 				"game/core/shaders"
 			],
@@ -504,7 +504,7 @@
 		{
 			"Name": "Steamworks SDK",
 			"Ships": [ "bin/win64/steam_api64.dll", "bin/linuxsteamrt64/libsteam_api.so" ],
-			"Comment": "Valve's Steamworks API redistributable, version 1.65: steam_api64.dll in game/bin/win64 and libsteam_api.so in game/bin/linuxsteamrt64, loaded at run time by Frtbox.Backend.Steam. The one proprietary redistributable the project ships, under the Steamworks SDK Access Agreement; not committed. engine/Frtbox.Backend.Steam/fetch_deps.py takes the files from the Steamworks.NET.AnyCPU NuGet package and checks them against pinned SHA-256 hashes: that package's MIT license covers the Steamworks.NET wrapper code only, not Valve's binaries, and the wrapper itself is not used.",
+			"Comment": "Valve's Steamworks API redistributable, version 1.65: steam_api64.dll in game/bin/win64 and libsteam_api.so in game/bin/linuxsteamrt64, loaded at run time by Frtbox.Backend.Steam. The one proprietary redistributable the build fetches; not committed. Valve licenses it under the Steamworks SDK Access Agreement to those who have accepted that agreement: an export carries it only for a game with a Steam App ID, whose developer needs their own. engine/Frtbox.Backend.Steam/fetch_deps.py takes the files from the Steamworks.NET.AnyCPU NuGet package and checks them against pinned SHA-256 hashes: that package's MIT license covers the Steamworks.NET wrapper code only, not Valve's binaries, and the wrapper itself is not used.",
 			"UsedBy": [
 				"Frtbox.Backend.Steam"
 			],
@@ -785,7 +785,7 @@
 		{
 			"Name": "XeGTAO",
 			"Ships": [ "core/shaders/**/XeGTAO.*", "core/shaders/**/xe_gtao.slangh" ],
-			"Comment": "Ground-truth ambient occlusion, vendored as game/core/shaders/common/thirdparty/XeGTAO.h and XeGTAO.hlsl.",
+			"Comment": "Ground-truth ambient occlusion, vendored as game/core/shaders/passes/lighting/XeGTAO.h and game/core/shaders/legacy/common/thirdparty/XeGTAO.hlsl.",
 			"UsedBy": [
 				"game/core/shaders"
 			],
@@ -799,7 +799,7 @@
 		{
 			"Name": "Activision envmap filtering",
 			"Ships": [ "core/shaders/**/envmap/coeffs_*.hlsl", "core/shaders/**/envmap/coeffs_*.slangh", "core/shaders/**/envmap_filtering.slangh" ],
-			"Comment": "Environment map filtering coefficients and code: game/core/shaders/common/thirdparty/envmap/coeffs_*.hlsl and part of game/core/shaders/envmap_filtering.hlsl.",
+			"Comment": "Environment map filtering coefficients and code: game/core/shaders/legacy/common/thirdparty/envmap/coeffs_*.hlsl, game/core/shaders/sbox/thirdparty/envmap/coeffs_*.slangh and part of game/core/shaders/legacy/envmap_filtering.hlsl.",
 			"UsedBy": [
 				"game/core/shaders"
 			],
@@ -813,7 +813,7 @@
 		{
 			"Name": "Inigo Quilez SDF",
 			"Ships": [ "core/shaders/**/sdf.hlsl", "core/shaders/**/sdf.slangh" ],
-			"Comment": "2D signed distance functions in game/core/shaders/Hud/sdf.hlsl.",
+			"Comment": "2D signed distance functions in game/core/shaders/legacy/Hud/sdf.hlsl.",
 			"UsedBy": [
 				"game/core/shaders"
 			],
@@ -853,7 +853,7 @@
 		},
 		{
 			"Name": "Box2D",
-			"Comment": "The 2D physics engine the backend's physics module (engine/Frtbox.Backend.Physics) forwards engine/box2d.def's calls to: built from its public repository at a pinned commit by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache, loaded at run time as box2d. Also Box2D 2.4's dynamic AABB tree (b2DynamicTree), the base of engine/Borealis/Culling/SpatialTree.cs.",
+			"Comment": "The 2D physics engine the backend's physics module (engine/Frtbox.Backend.Physics) forwards engine/Definitions/engine/box2d.def's calls to: built from its public repository at a pinned commit by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache, loaded at run time as box2d. Also Box2D 2.4's dynamic AABB tree (b2DynamicTree), the base of engine/Borealis/Culling/SpatialTree.cs.",
 			"Ships": [ "bin/win64/box2d.dll", "bin/linuxsteamrt64/libbox2d.so", "bin/managed/Borealis.dll" ],
 			"UsedBy": [
 				"Frtbox.Backend.Physics",
@@ -914,7 +914,7 @@
 		{
 			"Name": "DirectX-Graphics-Samples",
 			"Ships": [ "core/shaders/**/downsample_cs.shader" ],
-			"Comment": "The Gaussian blur path of game/core/shaders/downsample_cs.shader, from MiniEngine's BlurCS.hlsl.",
+			"Comment": "The Gaussian blur path of game/core/shaders/passes/frame/downsample_cs.shader, from MiniEngine's BlurCS.hlsl.",
 			"UsedBy": [
 				"game/core/shaders"
 			],
@@ -1090,7 +1090,7 @@
 		},
 		{
 			"Name": "Mesa Lavapipe",
-			"Comment": "Mesa's software Vulkan driver, for render tests with no GPU: mesa-dist-win's public MSVC build, fetched by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache. Tests only; never shipped.",
+			"Comment": "Mesa's software Vulkan driver, for render tests with no GPU: mesa-dist-win's public MSVC build, fetched by engine/Tools/NativeDeps/nativedeps.py into the shared dependency cache. Tests only: the build stages it in game/bin/win64 for them, and an export leaves it out.",
 			"UsedBy": [
 				"render tests"
 			],
