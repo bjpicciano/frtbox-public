@@ -21,19 +21,8 @@ internal class BuildAddons
 
 			if ( !seedOnly && !BuildSolution( gameDir ) ) return ExitCode.Failure;
 
-			Log.Info( "Seeding the bundled addon cache" );
-
-			string projectBuildPath = Path.Combine( gameDir, "bin", "managed", "ProjectBuild" + (OperatingSystem.IsWindows() ? ".exe" : "") );
-			if ( !File.Exists( projectBuildPath ) )
-			{
-				Log.Error( $"Error: ProjectBuild not found at {projectBuildPath}" );
-				return ExitCode.Failure;
-			}
-
-			if ( !AddonCachePublisher.Build( gameDir, ( project, staging ) => Utility.RunProcess( projectBuildPath, $"--project \"{project}\" --seed-cache --out \"{staging}\"", gameDir ) ) )
-				return ExitCode.Failure;
-
-			Log.Info( "Bundled addon cache built successfully." );
+			// f&rtbox: no shipped addon cache is seeded: AssemblyCacheLayout.BundledProjects names upstream's sandbox and benchmark addons, which aren't here
+			Log.Info( "Addons built successfully!" );
 			return ExitCode.Success;
 		}
 		catch ( Exception ex )
@@ -47,17 +36,20 @@ internal class BuildAddons
 	{
 		Log.Info( "Step 1: Generate solution" );
 
-		string sboxDevPath = Path.Combine( gameDir, "sbox-dev" + (OperatingSystem.IsWindows() ? ".exe" : "") );
+		string sboxDevPath = Path.Combine( gameDir, "frtbox-dev" + (OperatingSystem.IsWindows() ? ".exe" : "") );
 		if ( !File.Exists( sboxDevPath ) )
 		{
-			Log.Error( $"Error: sbox-dev not found at {sboxDevPath}" );
+			Log.Error( $"Error: frtbox-dev not found at {sboxDevPath}" );
 			return false;
 		}
 
+		// Headless; and like every f&rtbox executable a tool starts, it writes no user-level state
 		bool gameTestSuccess = Utility.RunProcess(
 			sboxDevPath,
 			"-generatesolution",
-			gameDir
+			gameDir,
+			new Dictionary<string, string> { ["FRTBOX_NO_USER_STATE"] = "1", ["FRTBOX_EDITOR_AUTOMATION"] = "1" },
+			timeoutMs: 10 * 60 * 1000
 		);
 
 		if ( !gameTestSuccess )
@@ -70,7 +62,7 @@ internal class BuildAddons
 
 		bool addonsSuccess = Utility.RunDotnetCommand(
 			gameDir,
-			"build \"s&box.slnx\""
+			"build \"frtbox.slnx\""
 		);
 
 		if ( !addonsSuccess )

@@ -310,8 +310,8 @@ internal static class Program
 	static async Task<int> Call( Options options, CancellationToken cancellation )
 	{
 		var running = options.Mode == "--project" ? await FindRunning( options.Target, required: false ) : null;
-		using var owned = options.Mode == "--project" && running is null ? OpenEditor( options ) : null;
-		using var process = owned?.Process ?? running ?? await FindTarget( options );
+		using var opened = options.Mode == "--project" && running is null ? OpenEditor( options ) : null;
+		using var process = opened ?? running ?? await FindTarget( options );
 		using var pipe = await OpenPipe( process, options, cancellation );
 		try
 		{
@@ -319,18 +319,18 @@ internal static class Program
 		}
 		finally
 		{
-			if ( owned is not null ) await Quit( pipe, process );
+			if ( opened is not null ) await Quit( pipe, process );
 		}
 	}
 
-	static OwnedProcess OpenEditor( Options options )
+	static Process OpenEditor( Options options )
 	{
 		var executable = Path.Combine( options.EngineDirectory, "frtbox-dev" + (OperatingSystem.IsWindows() ? ".exe" : "") );
 		if ( !File.Exists( executable ) )
 			throw new FileNotFoundException( "Engine executable not found. Use --engine to specify the game directory.", executable );
 
 		Console.Error.WriteLine( $"frtbox-cli: opening {options.Target} in the editor for the call." );
-		return new OwnedProcess( executable, options.EngineDirectory, ["-mcp", "-project", options.Target] );
+		return OwnedProcess.Start( executable, options.EngineDirectory, ["-mcp", "-project", options.Target] );
 	}
 
 	static async Task Quit( NamedPipeClientStream pipe, Process process )

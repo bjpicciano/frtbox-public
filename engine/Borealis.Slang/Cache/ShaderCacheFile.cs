@@ -46,7 +46,7 @@ internal static class ShaderCacheFile
 	/// (shipped) entry, read with an empty key, is used too where a dependency is missing rather than changed: a player's
 	/// install has no private headers its compile read (the build leaves them out), and compiling again couldn't find them.
 	/// </summary>
-	public static bool TryRead<T>( ReadOnlyMemory<byte> bytes, string key, Func<string, string> resolve, Func<BinaryReader, List<string>, T> payload, out T value )
+	public static bool TryRead<T>( ReadOnlyMemory<byte> bytes, string key, Func<string, string> resolve, Func<BinaryReader, List<string>, T> payload, out T value, bool trustDependencies = false ) // f&rtbox: trustDependencies (OfflineCompiles.Trusted)
 	{
 		value = default;
 		try
