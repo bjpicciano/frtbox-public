@@ -1,6 +1,6 @@
 # f&rtbox
 
-A game engine and editor made from Facepunch's MIT-licensed [s&box](https://github.com/Facepunch/sbox-public) C# source, running on open components instead of Valve's Source 2. Existing s&box projects open in its editor, can be edited and played there, and export to standalone builds that carry nothing proprietary. It is not a replacement for s&box as the place to author a game. It is not affiliated with Facepunch or Valve.
+A game engine and editor made from Facepunch's MIT-licensed [s&box](https://github.com/Facepunch/sbox-public) C# source, running on open components instead of Valve's Source 2. Existing s&box projects open in its editor, can be edited and played there, and export to standalone builds that carry nothing proprietary. It is not a replacement for s&box as the place to author a game, and a game authored in s&box stays subject to [s&box's terms](https://facepunch.com/legal/tos) on distributing it, whichever engine exports it. It is not affiliated with Facepunch or Valve.
 
 ## What it is made of
 
