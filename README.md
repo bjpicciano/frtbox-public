@@ -18,7 +18,7 @@ game\frtbox-dev.exe -project <path to your game's .sbproj>
 - s&box's C# engine and editor (scenes, networking, UI, audio mixer, the Qt editor), kept as close to upstream's as possible so its updates keep merging in.
 - Borealis, Facepunch's MIT renderer on Vulkan, with shaders compiled from source by Slang.
 - Box3D for physics, SDL3 for windows, input and audio output, Qt 6 for the editor, ufbx and open image decoders for importing, and an animation graph evaluator of our own.
-- Steam, through the Steamworks redistributable, as a networking API only: P2P lobbies and dedicated servers.
+- Steam, through the Steamworks redistributable, for P2P lobbies, dedicated servers and a game's Steam inventory.
 
 Assets load from their source files, such as FBX and OBJ, PNG and TGA, text `.vmdl` and `.vmat`, JSON scenes and prefabs.
 
@@ -45,7 +45,7 @@ Assets load from their source files, such as FBX and OBJ, PNG and TGA, text `.vm
 
 ## What it leaves out
 
-- The s&box platform: no main menu, game or package browser, cloud assets, accounts, publishing, stats or achievements. A client runs only the game it is given, with a pause menu of ours (resume, settings, quit) on Escape; a game that wants a main menu or a server browser brings its own.
+- The s&box platform: no main menu, game or package browser, cloud assets, accounts, publishing, stats, achievements or cloud database. A client runs only the game it is given, with a pause menu of ours (resume, settings, quit) on Escape; a game that wants a main menu or a server browser brings its own.
 - Mounts of other games' content.
 - ActionGraph. Projects that use it open, with their graphs kept and inert.
 - Valve's closed native tools: Hammer, the Material Editor and ModelDoc. A map (`.vmap`) can't be opened, edited or played; Convert to Scene turns its source into a scene. Materials and models are edited as their text files; opening one in the editor says its tool is unavailable. Shader Graph, Movie Maker and AnimGraph are upstream's as they are and aren't tested here.
