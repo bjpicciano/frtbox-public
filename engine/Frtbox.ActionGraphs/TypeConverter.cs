@@ -26,7 +26,7 @@ public sealed class TypeConverter : JsonConverter<Type>
 	{
 		if ( reader.TokenType == JsonTokenType.String )
 		{
-			return TypeLoader.TypeFromIdentifier( reader.GetString()! );
+			return FromIdentifier( reader.GetString()! );
 		}
 
 		return Read( JsonNode.Parse( ref reader ) );
@@ -40,7 +40,7 @@ public sealed class TypeConverter : JsonConverter<Type>
 				return null;
 
 			case JsonValue value when value.TryGetValue<string>( out var identifier ):
-				return TypeLoader.TypeFromIdentifier( identifier );
+				return FromIdentifier( identifier );
 
 			case JsonObject obj when obj.ContainsKey( ArrayKey ):
 				{
@@ -62,6 +62,19 @@ public sealed class TypeConverter : JsonConverter<Type>
 
 			default:
 				throw new JsonException( $"Expected a type, got: {node.ToJsonString()}" );
+		}
+	}
+
+	// A type that isn't loaded reads as null, as s&box reads it: what holds it is dropped where it's used (a movie track whose component is gone), not the whole document
+	private Type? FromIdentifier( string identifier )
+	{
+		try
+		{
+			return TypeLoader.TypeFromIdentifier( identifier );
+		}
+		catch ( Exception e ) when ( e is not JsonException )
+		{
+			return null;
 		}
 	}
 
