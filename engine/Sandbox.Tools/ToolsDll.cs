@@ -70,7 +70,8 @@ internal class ToolsDll : IToolsDll
 
 		Sandbox.Generator.Processor.DefaultPackageAssetResolver = ResolvePackageAsset;
 
-		EditorCookie = new CookieContainer( "tools" );
+		// f&rtbox: a run that leaves no user state doesn't take the person's editor preferences or save its own (Frtbox.EditorPreferenceStore)
+		EditorCookie = new CookieContainer( "tools", fileSystem: Frtbox.EditorPreferenceStore.FileSystem() );
 
 		// make sure mixer is initialized at least once
 		Mixer.ResetToDefault();

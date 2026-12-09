@@ -271,7 +271,7 @@ engine/Sandbox.Tools/Scene/SceneSource.cs	2	1
 engine/Sandbox.Tools/Scene/Session/SceneEditorSession.cs	1	0
 engine/Sandbox.Tools/StartupLoadProject.cs	4	49
 engine/Sandbox.Tools/TaskbarJumpList.cs	3	3
-engine/Sandbox.Tools/ToolsDll.cs	6	4
+engine/Sandbox.Tools/ToolsDll.cs	8	5
 engine/Sandbox.Tools/Utility/ExportConfig.cs	3	2
 engine/Sandbox.Tools/Utility/FileAssociations.cs	5	4
 engine/Sandbox.Tools/Utility/ProjectPublisher/PackageManifest.Reachability.cs	1	1
