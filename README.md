@@ -2,6 +2,17 @@
 
 A game engine and editor made from Facepunch's MIT-licensed [s&box](https://github.com/Facepunch/sbox-public) C# source, running on open components instead of Valve's Source 2. Existing s&box projects open in its editor, can be edited and played there, and export to standalone builds that carry nothing proprietary, apart from Steam's library in a game that uses Steam. It is not a replacement for s&box as the place to author a game, and a game authored in s&box stays subject to [s&box's terms](https://facepunch.com/legal/tos) on distributing it, whichever engine exports it. It is not affiliated with Facepunch or Valve.
 
+## Build it
+
+You need Windows, the [.NET 11 SDK](https://dotnet.microsoft.com/download), Python 3 and a GPU with Vulkan 1.3.
+
+```
+Setup.bat
+game\frtbox-dev.exe -project <path to your game's .sbproj>
+```
+
+`Setup.bat` downloads the dependencies and builds the engine. The second line opens your game in the editor.
+
 ## What it is made of
 
 - s&box's C# engine and editor (scenes, networking, UI, audio mixer, the Qt editor), kept as close to upstream's as possible so its updates keep merging in.
@@ -45,18 +56,11 @@ Assets load from their source files, such as FBX and OBJ, PNG and TGA, text `.vm
 - The sounds a game brings itself, such as footsteps, impacts, water, explosions and ambience: upstream's core events for them play nothing. The core sounds are the editor's own and the interface sounds of Kenney's CC0 Interface Sounds and UI Audio packs.
 - Linux, beyond a headless dedicated server (`SboxBuild linux-server`).
 
-## Build and run
+## Other commands
 
-On Windows with the .NET 11 SDK, Python 3 and a GPU with Vulkan 1.3:
-
-```
-Setup.bat
-game\frtbox-dev.exe -project <path to a project's .sbproj>
-game\frtbox.exe +game <path to a project's .sbproj>
-game\frtbox-server.exe +game <path to a project's .sbproj>
-```
-
-`frtbox-dev` is the editor, `frtbox` the game client and `frtbox-server` the dedicated server. After the first setup, `dotnet run --project engine/Tools/SboxBuild/SboxBuild.csproj -- build` rebuilds and `-- test --no-build` runs the tests.
+- `game\frtbox.exe +game <path to a game's .sbproj>` runs the game without the editor.
+- `game\frtbox-server.exe +game <path to a game's .sbproj>` runs a dedicated server.
+- `dotnet run --project engine/Tools/SboxBuild/SboxBuild.csproj -- build` rebuilds after a change, and `-- test --no-build` runs the tests.
 
 ## Rules
 
