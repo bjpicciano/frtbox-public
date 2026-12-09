@@ -41,10 +41,11 @@ internal static class PhysicsAggregateBuilder
 				PhysicsAggregateDescription.JointKind.BallSocket => w.AddSphericalJoint( a, b, j.Frame1, j.Frame2 ),
 				// A model's slider runs along its frames' Z, a prismatic joint along frame X
 				PhysicsAggregateDescription.JointKind.Slider => w.AddPrismaticJoint( a, b, SliderFrame( j.Frame1 ), SliderFrame( j.Frame2 ) ),
+				PhysicsAggregateDescription.JointKind.Filter => w.AddFilterJoint( a, b ),
 				_ => w.AddWeldJoint( a, b, j.Frame1, j.Frame2 ),
 			};
 
-			joint.SetEnableCollision( j.EnableCollision );
+			joint.SetEnableCollision( j.EnableCollision && j.Kind != PhysicsAggregateDescription.JointKind.Filter );
 			if ( j.Friction > 0 ) joint.SetFriction( j.Friction );
 			if ( j.EnableLimit )
 			{

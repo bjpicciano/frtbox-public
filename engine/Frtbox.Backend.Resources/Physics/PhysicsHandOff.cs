@@ -53,6 +53,7 @@ internal static class PhysicsHandOff
 				Sandbox.PhysicsJointType.REVOLUTE_JOINT => PhysicsAggregateDescription.JointKind.Hinge,
 				Sandbox.PhysicsJointType.PRISMATIC_JOINT => PhysicsAggregateDescription.JointKind.Slider,
 				Sandbox.PhysicsJointType.SPHERICAL_JOINT or Sandbox.PhysicsJointType.CONICAL_JOINT or Sandbox.PhysicsJointType.QUAT_ORTHOTWIST_JOINT => PhysicsAggregateDescription.JointKind.BallSocket,
+				Sandbox.PhysicsJointType.FILTER_JOINT => PhysicsAggregateDescription.JointKind.Filter,
 				_ => PhysicsAggregateDescription.JointKind.Fixed,
 			};
 			var joint = new PhysicsAggregateDescription.Joint

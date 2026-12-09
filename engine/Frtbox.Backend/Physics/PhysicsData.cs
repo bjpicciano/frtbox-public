@@ -59,7 +59,7 @@ internal sealed class PhysicsAggregateDescription
 		public string[] Tags = [];
 	}
 
-	public enum JointKind { Fixed, Hinge, BallSocket, Slider }
+	public enum JointKind { Fixed, Hinge, BallSocket, Slider, Filter }
 
 	public sealed class Joint
 	{
