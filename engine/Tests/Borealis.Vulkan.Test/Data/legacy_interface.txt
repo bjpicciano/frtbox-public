@@ -4784,6 +4784,7 @@ float3 WaterWorld(float3 position){...}
 #define WATER_PIXEL_FADE float2( 0.5, 3 )
 #define WATER_MESH_FADE float2( 1.5708, 3.1416 )
 void WaterWaves(float2 rest,float footprint,float2 fade,out float3 offset,out float2 slope,out float3 jacobian){...}
+float WaterWaveSlopeVariance(float footprint,float2 fade){...}
 void WaterWaves(float2 rest,float footprint,out float3 offset,out float2 slope,out float3 jacobian){...}
 void WaterWaves(float2 rest,float footprint,out float3 offset,out float2 slope){...}
 void WaterWaves(float2 rest,out float3 offset,out float2 slope,out float3 jacobian){...}
