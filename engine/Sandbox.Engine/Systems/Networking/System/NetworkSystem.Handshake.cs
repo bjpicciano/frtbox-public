@@ -107,6 +107,7 @@ internal partial class NetworkSystem
 		log.Trace( $"My Client ID is {Connection.Local.Id}" );
 
 		await Frtbox.LocalSessionGame.FindAsync( msg, source );
+		if ( !IsLoadingServerInfo() ) return; // f&rtbox: as after upstream's awaits
 
 		// This is a bit of a mess, it needs a good cleaning up. If they have a menu package, then load it first.
 		if ( !string.IsNullOrEmpty( msg.GamePackage ) )
