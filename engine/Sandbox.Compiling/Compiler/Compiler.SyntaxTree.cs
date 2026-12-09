@@ -27,7 +27,6 @@ partial class Compiler
 		catch ( System.Exception e )
 		{
 			Log.Warning( e, e.Message );
-			unreadSources.Add( e.Message );
 		}
 
 		return sources;
@@ -129,13 +128,9 @@ partial class Compiler
 
 			// Calculate the path on real filesystem so debuggers can find it.
 			var physicalPath = filesystem.GetFullPath( localPath ) ?? localPath;
-			var contents = filesystem is MemoryFileSystem ? filesystem.ReadAllText( localPath ) : ReadTextForgiving( physicalPath, 40, 25 );
+			var contents = filesystem is MemoryFileSystem ? filesystem.ReadAllText( localPath ) : ReadTextForgiving( physicalPath );
 
-			if ( contents is null )
-			{
-				unreadSources.Add( physicalPath );
-				return;
-			}
+			if ( contents is null ) return;
 
 			var hash = contents.FastHash64();
 

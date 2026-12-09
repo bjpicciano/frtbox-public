@@ -322,7 +322,6 @@ internal partial class GameInstanceDll
 		// and us not being able to understand because we don't have the
 		// new code compiled and loaded yet!
 		SyncContext.RunBlocking( NetworkCompileGroup.BuildAsync() );
-		NetworkCompileCache.Keep( NetworkCompileGroup.BuildResult.Output ); // f&rtbox: for the next join
 		if ( !NetworkCompileGroup.BuildResult.Success )
 			return false;
 

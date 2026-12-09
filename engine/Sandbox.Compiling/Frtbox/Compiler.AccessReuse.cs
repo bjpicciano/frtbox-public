@@ -131,11 +131,10 @@ partial class Compiler
 		accessWalked = (new WeakReference<CSharpCompilation>( compilation ), trees, compilation.References.ToHashSet(), output.Archive.SyntaxTrees.FirstOrDefault( x => x.FilePath == CompilerExtraPath )?.GetText());
 	}
 
-	// After a compile succeeded. Its check is kept, as the generator compares the next compile with this one. True for a prime, which keeps nothing more
-	bool KeepSucceeded( CSharpCompilation succeeded, CompilerOutput output )
+	// After a compile succeeded. Its check is kept, as the generator compares the next compile with this one
+	void KeepSucceeded( CSharpCompilation succeeded )
 	{
 		accessChecked = accessWalked.Compilation is { } walked && walked.TryGetTarget( out var compilation ) && ReferenceEquals( compilation, succeeded ) ? accessWalked : default;
 		accessWalked = default;
-		return Primes( output );
 	}
 }

@@ -390,7 +390,7 @@ partial class Compiler
 			incrementalState.Reset();
 		else
 			incrementalState.Update( archive, inputSyntaxTrees, WithHotloadOriginalTrees( compiler, hotloadOriginalTrees ) );
-		if ( KeepSucceeded( compiler, output ) ) return; // f&rtbox: the access check is kept for the next compile (Frtbox/Compiler.AccessReuse.cs), and a prime keeps only what the next compile works from (Frtbox/Compiler.Prime.cs)
+		KeepSucceeded( compiler ); // f&rtbox: the access check is kept for the next compile (Frtbox/Compiler.AccessReuse.cs)
 
 		using ( var a_stream = new System.IO.MemoryStream( output.AssemblyData ) )
 		{

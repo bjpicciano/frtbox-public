@@ -40,7 +40,6 @@ Assets load from their source files, such as FBX and OBJ, PNG and TGA, text `.vm
 
 - An RPC to one connection looks it up instead of testing every connection.
 - `net_share_pings 0` stops a host sending every player's ping to every player.
-- Unchanged project code isn't recompiled at start, and a joining client reuses host code it compiled before.
 - A navmesh generated at load is kept for the next run.
 - `FRTBOX_PHYSICS_WORKERS` and `FRTBOX_IMPORT_THREADS` set the thread counts.
 
