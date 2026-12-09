@@ -7,7 +7,7 @@
 .gitignore	45	0
 AGENTS.md	30	33
 LICENSE.md	2	0
-README.md	33	67
+README.md	51	63
 SECURITY.md	1	1
 Setup.sh	2	4
 engine/Borealis.Backend/BackendContext.GpuDriven.cs	1	0
