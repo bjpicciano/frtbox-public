@@ -7,7 +7,7 @@
 .gitignore	45	0
 AGENTS.md	30	33
 LICENSE.md	2	0
-README.md	55	63
+README.md	54	63
 SECURITY.md	1	1
 Setup.sh	2	4
 engine/Borealis.Backend/BackendContext.GpuDriven.cs	1	0
@@ -105,9 +105,8 @@ engine/Sandbox.AppSystem/ToolAppSystem.cs	1	1
 engine/Sandbox.CodeUpgrader/Diagnostics.cs	2	1
 engine/Sandbox.Compiling/CompileGroup.cs	1	1
 engine/Sandbox.Compiling/Compiler/Compiler.Access.cs	2	1
-engine/Sandbox.Compiling/Compiler/Compiler.Build.cs	6	1
+engine/Sandbox.Compiling/Compiler/Compiler.Build.cs	2	1
 engine/Sandbox.Compiling/Compiler/Compiler.References.cs	1	0
-engine/Sandbox.Compiling/Compiler/Compiler.SyntaxTree.cs	11	2
 engine/Sandbox.Engine/Application.cs	1	1
 engine/Sandbox.Engine/Core/BenchmarkOrchestrator.cs	25	14
 engine/Sandbox.Engine/Core/Bootstrap.cs	5	3
@@ -184,7 +183,7 @@ engine/Sandbox.Engine/Systems/Networking/System/NetworkSystem.Connections.cs	1	1
 engine/Sandbox.Engine/Systems/Networking/System/NetworkSystem.Handshake.cs	4	1
 engine/Sandbox.Engine/Systems/Networking/System/NetworkSystem.Send.cs	2	2
 engine/Sandbox.Engine/Systems/Networking/Transports/Tcp/TcpChannel.cs	2	0
-engine/Sandbox.Engine/Systems/Project/Project/Project.Compiling.cs	5	1
+engine/Sandbox.Engine/Systems/Project/Project/Project.Compiling.cs	1	1
 engine/Sandbox.Engine/Systems/Project/Project/Project.Static.cs	22	6
 engine/Sandbox.Engine/Systems/Project/Project/Project.cs	2	2
 engine/Sandbox.Engine/Systems/Project/ProjectConfig.cs	11	1
@@ -220,7 +219,6 @@ engine/Sandbox.Engine/Utility/Web/Http.cs	1	5
 engine/Sandbox.Engine/Utility/WebSocket.cs	1	1
 engine/Sandbox.Engine/Utility/WebSurface.cs	1	1
 engine/Sandbox.Filesystem/BaseFileSystem.cs	25	6
-engine/Sandbox.GameInstance/GameInstanceDll.Network.cs	2	0
 engine/Sandbox.GameInstance/GameInstanceDll.cs	7	4
 engine/Sandbox.GameInstance/Standalone/StandaloneGameInstance.cs	1	0
 engine/Sandbox.Generator/Processor.cs	2	0
@@ -282,7 +280,6 @@ engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.Compile.cs	3	0
 engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.Executable.cs	4	4
 engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.Files.cs	42	13
 engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.cs	17	2
-engine/Sandbox.Tools/Utility/Utility.Projects.cs	2	2
 engine/Sandbox.Tools/Utility/Utility.cs	2	1
 engine/Tests/Borealis.Vulkan.Test/Data/legacy_interface.txt	13	0
 engine/Tests/Borealis.Vulkan.Test/Fixtures.cs	3	12
@@ -355,7 +352,7 @@ engine/Tools/SboxBuild/Program.cs	6	294
 engine/Tools/SboxBuild/SboxBuild.csproj	4	15
 engine/Tools/SboxBuild/Steps/Bootstrap.cs	10	13
 engine/Tools/SboxBuild/Steps/Build.cs	60	27
-engine/Tools/SboxBuild/Steps/BuildAddons.cs	14	24
+engine/Tools/SboxBuild/Steps/BuildAddons.cs	15	17
 engine/Tools/SboxBuild/Steps/BuildManaged.cs	17	11
 engine/Tools/SboxBuild/Steps/BuildShaders.cs	11	11
 engine/Tools/SboxBuild/Steps/FormatAll.cs	0	3
