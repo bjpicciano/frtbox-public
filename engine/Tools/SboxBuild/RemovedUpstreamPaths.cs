@@ -216,6 +216,8 @@ internal static class RemovedUpstreamPaths
 		// Upstream's contributor guide and pull request template, which ask for unit tests and API documentation where applicable; AGENTS.md says how to send a change here
 		"CONTRIBUTING.md",
 		".github/PULL_REQUEST_TEMPLATE.md",
+		// Upstream's issue form asking Facepunch to allow an API in game code: the access rules here are upstream's, kept as they are
+		".github/ISSUE_TEMPLATE/whitelist.yml",
 		// Listed the files of a compiled map's package for Hammer's agent tools: this engine reads no compiled file
 		"engine/Sandbox.Tools/MapEditor/VpkDirectory.cs",
 		// Hammer's agent tools, which drive the native Hammer this engine doesn't have. The one that needs no Hammer, a map's conversion to a scene, is ours in Sandbox.Tools/Mcp/MapTools.cs
