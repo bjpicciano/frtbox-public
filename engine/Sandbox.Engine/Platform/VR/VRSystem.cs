@@ -66,7 +66,7 @@ internal static unsafe partial class VRSystem
 
 		var debug = CommandLine.HasSwitch( "-vrdebug" );
 		var info = new InstanceInfo { useDebugMessenger = debug };
-		Encoding.ASCII.GetBytes( "s&box", new Span<byte>( info.appName, Constants.MaxAppNameSize - 1 ) );
+		Encoding.ASCII.GetBytes( "f&rtbox", new Span<byte>( info.appName, Constants.MaxAppNameSize - 1 ) ); // f&rtbox: our name for the headset's runtime
 		Encoding.ASCII.GetBytes( "core/cfg/fpxr/actions.json", new Span<byte>( info.actionManifestPath, Constants.MaxPathSize - 1 ) );
 
 		instance = Instance.Create( info );

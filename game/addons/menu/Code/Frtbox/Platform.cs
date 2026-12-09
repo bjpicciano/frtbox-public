@@ -269,10 +269,16 @@ namespace MenuProject.Modals
 
 namespace MenuProject.MenuUI.Popups
 {
-	// What upstream's opens on a name in the chat: the platform's card for that player
-	public static class FriendCard
+	// The platform's card for a player: what upstream's opens on a name in the chat, and on a game's Game.Overlay.ShowPlayerCard
+	public class FriendCard : Panel
 	{
 		public static void ShowFromClick( PanelEvent e, Friend friend ) { }
+
+		public static FriendCard Show( Panel parent, Friend friend, Sandbox.UI.Popup.PositionMode position, float offset, Rect? anchor = null )
+		{
+			Platform.PlatformRoot.Unavailable( "Game.Overlay.ShowPlayerCard" );
+			return null;
+		}
 	}
 }
 
