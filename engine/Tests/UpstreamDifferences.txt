@@ -2,7 +2,7 @@
 .github/ISSUE_TEMPLATE/bug_report.yml	2	2
 .github/ISSUE_TEMPLATE/config.yml	2	5
 .github/ISSUE_TEMPLATE/crash.yml	3	21
-.github/workflows/pull_request_checks.yml	6	5
+.github/workflows/pull_request_checks.yml	7	5
 .github/workflows/pull_request_formatting.yml	1	0
 .gitignore	45	0
 AGENTS.md	30	33

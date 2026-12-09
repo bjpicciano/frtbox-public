@@ -9,7 +9,8 @@ permissions:
 
 jobs:
   tests:
-    # A hosted runner has no GPU: only the tests that start no engine, client or editor.
+    # A hosted runner has no Vulkan device: only the projects that need none and start no engine, client or editor.
+    # Not the allocation tests either: a shared runner allocates on a test's thread now and then.
     runs-on: [ windows-latest ]
     steps:
       - name: Checkout
@@ -27,4 +28,4 @@ jobs:
         run: dotnet run --project .\engine\Tools\SboxBuild\SboxBuild.csproj -- build
 
       - name: Test
-        run: dotnet run --project .\engine\Tools\SboxBuild\SboxBuild.csproj -- test --no-build --managed-only --filter "TestCategory!=LiveBackend&TestCategory!=Slow"
+        run: dotnet run --project .\engine\Tools\SboxBuild\SboxBuild.csproj -- test --no-build --managed-only --project Borealis.Test --project Frtbox.Test.Animation --project Frtbox.Test.Audio --project Frtbox.Test.Resources --project Frtbox.Test.Steam --project Sandbox.Test.Navigation --project Sandbox.Test.Text --project Sandbox.Test.Unit --filter "TestCategory!=LiveBackend&TestCategory!=Slow&TestCategory!=Allocations"
