@@ -1,4 +1,4 @@
-﻿using Sandbox.Network;
+using Sandbox.Network;
 using Sandbox.Tasks;
 using Sandbox.Diagnostics;
 using System;
@@ -292,9 +292,10 @@ internal partial class GameInstanceDll
 
 	void QueueCodeArchive( StringTable.Entry entry, LoadedAssembly[] installed = null )
 	{
-		var archive = new CodeArchive( entry.Data );
+		var archiveBytes = entry.Data;
+		var archive = new CodeArchive( archiveBytes );
 		var compiler = NetworkCompileGroup.GetOrCreateCompiler( archive.CompilerName );
-		var local = installed?.FirstOrDefault( a => a.Name == compiler.AssemblyName && a.CodeArchiveBytes.AsSpan().SequenceEqual( entry.Data ) );
+		var local = installed?.FirstOrDefault( a => a.Name == compiler.AssemblyName && a.CodeArchiveBytes.AsSpan().SequenceEqual( archiveBytes ) );
 		var project = (local?.Package as LocalPackage)?.Compiler;
 		if ( local?.CompiledAssemblyBytes is { } bytes
 			&& (project is null || project.Output is { Successful: true, Archive.Configuration.Whitelist: true } build && build.Version == local.Version)
@@ -304,8 +305,8 @@ internal partial class GameInstanceDll
 			return;
 		}
 
-		NetworkCompileCache.Attach( compiler, entry.Data ); // f&rtbox: the host's code compiled on an earlier join, when it's the same (Frtbox/NetworkCompileCache.cs)
-		compiler.UpdateFromArchive( archive );
+		Project.ConfigureAssemblyCache( compiler );
+		compiler.UpdateFromArchive( archive, archiveBytes );
 	}
 
 	bool FinishLoadingCodeArchives()

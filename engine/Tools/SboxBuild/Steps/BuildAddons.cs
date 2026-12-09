@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using static Facepunch.Constants;
 
@@ -6,7 +6,7 @@ namespace Facepunch.Steps;
 
 internal class BuildAddons
 {
-	internal ExitCode Run()
+	internal ExitCode Run( bool seedOnly )
 	{
 		if ( !Backend.CanBuildAddons )
 		{
@@ -19,44 +19,21 @@ internal class BuildAddons
 			string rootDir = Directory.GetCurrentDirectory();
 			string gameDir = Path.Combine( rootDir, "game" );
 
-			Log.Info( "Step 1: Generate solution" );
+			if ( !seedOnly && !BuildSolution( gameDir ) ) return ExitCode.Failure;
 
-			string sboxDevPath = Path.Combine( gameDir, "frtbox-dev" + (OperatingSystem.IsWindows() ? ".exe" : "") );
-			if ( !File.Exists( sboxDevPath ) )
+			Log.Info( "Seeding the bundled addon cache" );
+
+			string projectBuildPath = Path.Combine( gameDir, "bin", "managed", "ProjectBuild" + (OperatingSystem.IsWindows() ? ".exe" : "") );
+			if ( !File.Exists( projectBuildPath ) )
 			{
-				Log.Error( $"Error: frtbox-dev not found at {sboxDevPath}" );
+				Log.Error( $"Error: ProjectBuild not found at {projectBuildPath}" );
 				return ExitCode.Failure;
 			}
 
-			// Headless; and like every f&rtbox executable a tool starts, it writes no user-level state
-			bool gameTestSuccess = Utility.RunProcess(
-				sboxDevPath,
-				"-generatesolution",
-				gameDir,
-				new Dictionary<string, string> { ["FRTBOX_NO_USER_STATE"] = "1", ["FRTBOX_EDITOR_AUTOMATION"] = "1" },
-				timeoutMs: 10 * 60 * 1000
-			);
-
-			if ( !gameTestSuccess )
-			{
-				Log.Error( "Solution generation failed!" );
+			if ( !AddonCachePublisher.Build( gameDir, ( project, staging ) => Utility.RunProcess( projectBuildPath, $"--project \"{project}\" --seed-cache --out \"{staging}\"", gameDir ) ) )
 				return ExitCode.Failure;
-			}
 
-			Log.Info( "Step 2: Building Addons" );
-
-			bool addonsSuccess = Utility.RunDotnetCommand(
-				gameDir,
-				"build \"frtbox.slnx\""
-			);
-
-			if ( !addonsSuccess )
-			{
-				Log.Error( "Addons build failed!" );
-				return ExitCode.Failure;
-			}
-
-			Log.Info( "Addons built successfully!" );
+			Log.Info( "Bundled addon cache built successfully." );
 			return ExitCode.Success;
 		}
 		catch ( Exception ex )
@@ -64,5 +41,44 @@ internal class BuildAddons
 			Log.Error( $"Build operations failed with error: {ex}" );
 			return ExitCode.Failure;
 		}
+	}
+
+	static bool BuildSolution( string gameDir )
+	{
+		Log.Info( "Step 1: Generate solution" );
+
+		string sboxDevPath = Path.Combine( gameDir, "sbox-dev" + (OperatingSystem.IsWindows() ? ".exe" : "") );
+		if ( !File.Exists( sboxDevPath ) )
+		{
+			Log.Error( $"Error: sbox-dev not found at {sboxDevPath}" );
+			return false;
+		}
+
+		bool gameTestSuccess = Utility.RunProcess(
+			sboxDevPath,
+			"-generatesolution",
+			gameDir
+		);
+
+		if ( !gameTestSuccess )
+		{
+			Log.Error( "Solution generation failed!" );
+			return false;
+		}
+
+		Log.Info( "Step 2: Building Addons" );
+
+		bool addonsSuccess = Utility.RunDotnetCommand(
+			gameDir,
+			"build \"s&box.slnx\""
+		);
+
+		if ( !addonsSuccess )
+		{
+			Log.Error( "Addons build failed!" );
+			return false;
+		}
+
+		return true;
 	}
 }

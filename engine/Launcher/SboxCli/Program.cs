@@ -104,7 +104,7 @@ internal static class Program
 			}
 			finally
 			{
-				// In particular, wait for Connect's finally to dispose its owned process job.
+				// In particular, wait for Connect's finally to kill its owned process.
 				try { await connection; } catch ( OperationCanceledException ) when ( lifetime.IsCancellationRequested ) { }
 			}
 
@@ -134,7 +134,7 @@ internal static class Program
 
 	static async Task Connect( Options options, ChannelReader<string> messages, CancellationToken cancellation )
 	{
-		OwnedProcess owned = null;
+		Process owned = null;
 		Process process = null;
 		NamedPipeClientStream pipe = null;
 
@@ -160,8 +160,8 @@ internal static class Program
 				string[] arguments = options.Mode == "--project"
 					? ["-mcp", "-project", options.Target]
 					: ["-mcp", "+game", options.Target];
-				owned = new OwnedProcess( executable, options.EngineDirectory, arguments );
-				process = owned.Process;
+				owned = OwnedProcess.Start( executable, options.EngineDirectory, arguments );
+				process = owned;
 			}
 
 			Console.Error.WriteLine( $"frtbox-cli: connecting to PID {process.Id} ({(owned is null ? "attached" : "owned")})." );
@@ -173,7 +173,7 @@ internal static class Program
 		{
 			if ( owned is not null )
 			{
-				// Best effort graceful quit, followed by the job's unconditional process-tree cleanup.
+				// Best effort graceful quit, followed by an unconditional process-tree kill.
 				try
 				{
 					using var shutdown = new CancellationTokenSource( TimeSpan.FromSeconds( 2 ) );
@@ -185,8 +185,12 @@ internal static class Program
 				}
 				catch ( Exception ) { }
 
+				try
+				{
+					owned.Kill( entireProcessTree: true );
+				}
+				catch ( Exception ) { }
 			}
-			owned?.Dispose();
 			process?.Dispose();
 			pipe?.Dispose();
 		}
