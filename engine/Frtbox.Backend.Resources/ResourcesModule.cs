@@ -34,6 +34,7 @@ internal sealed class ResourcesModule : IBackendModule
 		};
 		Core.Engine.ShuttingDown += Content.StopWarming;
 		Frtbox.Backend.Render.BlockDecoding.Bc7 = DecodeBc7;
+		Frtbox.Backend.Render.BlockDecoding.EncodeBc7 = EncodeBc7;
 		Frtbox.Backend.Render.BlockDecoding.Exr = DecodeExr;
 	}
 
@@ -68,6 +69,20 @@ internal sealed class ResourcesModule : IBackendModule
 		if ( !Frtbox.Import.Textures.BlockCompression.Available ) return null;
 		try { return Frtbox.Import.Textures.BlockCompression.DecodeBc7( blocks, width, height ); }
 		catch ( InvalidDataException ) { return null; }
+	}
+
+	// A band of four rows at a time on every core: a baked lightmap is a million blocks in one image
+	static byte[] EncodeBc7( byte[] rgba, int width, int height, bool perceptual )
+	{
+		if ( !Frtbox.Import.Textures.BlockCompression.Available || rgba is null || rgba.Length < (long)width * height * 4 ) return null;
+		int bands = (height + 3) / 4, band = (width + 3) / 4 * 16;
+		var blocks = new byte[(long)bands * band];
+		System.Threading.Tasks.Parallel.For( 0, bands, b =>
+		{
+			var rows = Math.Min( 4, height - b * 4 );
+			Frtbox.Import.Textures.BlockCompression.EncodeBc7( rgba.AsSpan( b * 4 * width * 4, rows * width * 4 ), width, rows, perceptual ).CopyTo( blocks, (long)b * band );
+		} );
+		return blocks;
 	}
 
 	// Includes resolve against what is mounted now, later mounts first: the renderer's own roots are taken once, before any game mounts.

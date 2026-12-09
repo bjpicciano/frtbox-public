@@ -27,13 +27,13 @@ these, do what the line says, or tell the user it is unsupported here; don't bui
   text file.
 - **Compiled files** (`.vmdl_c`, `.vtex_c` and every other `_c` file) are never read or written.
   An asset that a project has only compiled is missing here; it needs its source file.
-- **s&box's lighting bakes**, which are compiled. Envmap probes and indirect light volumes are
-  baked again here and saved as source textures in the scene's `_scene_data` folder: save the
-  scene, then run `await Editor.SceneCompileSession.Current.StartAsync();` with `run_csharp`
-  (the editor's Scene Compiler, F9). That call succeeds even when nothing compiled: a failure is
+- **s&box's lighting bakes**, which are compiled. Envmap probes, indirect light volumes and
+  lightmaps are baked again here and saved as source textures in the scene's `_scene_data`
+  folder: save the scene, then run `await Editor.SceneCompileSession.Current.StartAsync();` with
+  `run_csharp` (the editor's Scene Compiler, F9). That call succeeds even when nothing compiled: a failure is
   only logged, so read the console after it ("Compile Scene failed" with the reason, such as
   "Save the scene before compiling."), and `Editor.SceneCompileSession.Current.Lines` ends in
-  "Done" when it baked. A baked lightmap isn't saved; it lights the scene until the editor closes.
+  "Done" when it baked.
 - **ActionGraph.** Graphs stay in the files and do nothing. Behaviour goes in C#.
 - **The platform**: publishing, cloud assets and packages, accounts, stats and achievements, and
   mounts of other games' content. A game ships as a standalone export (the `export` toolset).

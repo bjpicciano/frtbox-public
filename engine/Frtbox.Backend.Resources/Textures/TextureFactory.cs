@@ -31,7 +31,7 @@ internal sealed class TextureFactory : IResourceFactory
 		var said = kind switch
 		{
 			"envmap" or "ddgi" => "baked envmap probes or indirect light volumes aren't here, and compiled bakes are never read. Bake them again in the editor",
-			"lightmaps" => "baked lightmap isn't here, and compiled bakes are never read. A lightmap isn't saved here: baked in the editor, it lights the scene until it closes",
+			"lightmaps" => "baked lightmap isn't here, and compiled bakes are never read. Bake it again in the editor",
 			_ => "baked data isn't here, and compiled bakes are never read",
 		};
 		if ( unbaked.TryAdd( $"{scene}|{said}", 0 ) ) Runtime.Log( $"{scene}.scene's {said}" );

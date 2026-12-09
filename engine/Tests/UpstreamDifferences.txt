@@ -188,7 +188,6 @@ engine/Sandbox.Engine/Systems/Project/Project/Project.Compiling.cs	5	1
 engine/Sandbox.Engine/Systems/Project/Project/Project.Static.cs	22	6
 engine/Sandbox.Engine/Systems/Project/Project/Project.cs	2	2
 engine/Sandbox.Engine/Systems/Project/ProjectConfig.cs	11	1
-engine/Sandbox.Engine/Systems/Render/BakedLightmap.Baking.cs	3	0
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.Buffers.cs	1	0
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.FrameThread.cs	1	0
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.TextureData.cs	1	0

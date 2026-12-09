@@ -12,8 +12,9 @@ public partial class Texture
 {
 	static readonly int[] SavedFaceOf = [1, 0, 3, 2, 5, 4];
 
-	// Cube faces are turned as SaveToVtex documents: rendered for sampling with an inverted scale, saved for sampling as they are
-	internal byte[] SaveToDds()
+	// Cube faces are turned as SaveToVtex documents: rendered for sampling with an inverted scale, saved for sampling as they are.
+	// A 2D texture asked for as BC7 is saved as BC7; asked for any other format, as its own, 8 bits or half floats
+	internal byte[] SaveToDds( ImageFormat? requested = null )
 	{
 		var desc = Desc;
 		if ( desc.IsArray ) throw new NotSupportedException( "A texture array can't be saved as a bake" );
@@ -23,8 +24,10 @@ public partial class Texture
 		var format = hdr ? ImageFormat.RGBA16161616F : ImageFormat.RGBA8888;
 		int width = desc.m_nWidth, height = desc.m_nHeight, depth = volume ? Math.Max( 1, (int)desc.m_nDepth ) : 1, mips = Math.Max( 1, Mips );
 
+		if ( requested == ImageFormat.BC7 && !desc.IsCube && !volume && SaveToBc7( width, height, mips ) is { } compressed ) return compressed;
+
 		using var data = new MemoryStream();
-		data.Write( Dds.Header( width, height, depth, mips, desc.IsCube, hdr ) );
+		data.Write( Dds.Header( width, height, depth, mips, desc.IsCube, format ) );
 
 		for ( int face = 0; face < (desc.IsCube ? 6 : 1); face++ )
 		{
@@ -50,7 +53,28 @@ public partial class Texture
 		}
 
 		var saved = data.ToArray();
-		BakedTextures.Saved( saved, desc.IsCube ? "CUBE" : volume ? "3D" : "2D", hdr );
+		BakedTextures.Saved( saved, desc.IsCube ? "CUBE" : volume ? "3D" : "2D", format );
+		return saved;
+	}
+
+	// Null without an encoder
+	byte[] SaveToBc7( int width, int height, int mips )
+	{
+		using var data = new MemoryStream();
+		data.Write( Dds.Header( width, height, 1, mips, false, ImageFormat.BC7 ) );
+		for ( int mip = 0; mip < mips; mip++ )
+		{
+			int w = Math.Max( 1, width >> mip ), h = Math.Max( 1, height >> mip );
+			var pixels = new byte[GetImageFormatSize( ImageFormat.RGBA8888, w, h )];
+			GetPixels( (0, 0, w, h), 0, mip, pixels.AsSpan(), ImageFormat.RGBA8888 );
+			using var bitmap = new Bitmap( w, h );
+			bitmap.SetPixelData( pixels, Flags.HasFlag( TextureFlags.PremultipliedAlpha ) );
+			if ( bitmap.ToFormat( ImageFormat.BC7 ) is not { } blocks ) return null;
+			data.Write( blocks );
+		}
+
+		var saved = data.ToArray();
+		BakedTextures.Saved( saved, "2D", ImageFormat.BC7 );
 		return saved;
 	}
 
@@ -90,20 +114,21 @@ internal static class Dds
 {
 	public static ReadOnlySpan<byte> Magic => "DDS "u8;
 
-	const int Float16 = 10, Unorm8 = 28;
+	const int Float16 = 10, Unorm8 = 28, Bc7 = 98;
 
 	// A DX10 header, which names its format and that it's a cube outright
-	public static byte[] Header( int width, int height, int depth, int mips, bool cube, bool hdr )
+	public static byte[] Header( int width, int height, int depth, int mips, bool cube, ImageFormat format )
 	{
+		var blocks = format == ImageFormat.BC7;
 		var header = new byte[4 + 124 + 20];
 		Magic.CopyTo( header );
 		void Int( int at, int value ) => BinaryPrimitives.WriteInt32LittleEndian( header.AsSpan( at ), value );
 
 		Int( 4, 124 );
-		Int( 8, 0x1 | 0x2 | 0x4 | 0x8 | 0x1000 | 0x20000 | (depth > 1 ? 0x800000 : 0) ); // caps, height, width, pitch, pixel format, mip count, depth
+		Int( 8, 0x1 | 0x2 | 0x4 | (blocks ? 0x80000 : 0x8) | 0x1000 | 0x20000 | (depth > 1 ? 0x800000 : 0) ); // caps, height, width, linear size or pitch, pixel format, mip count, depth
 		Int( 12, height );
 		Int( 16, width );
-		Int( 20, width * (hdr ? 8 : 4) );
+		Int( 20, blocks ? (width + 3) / 4 * ((height + 3) / 4) * 16 : width * (format == ImageFormat.RGBA16161616F ? 8 : 4) );
 		Int( 24, depth );
 		Int( 28, mips );
 		Int( 76, 32 );
@@ -111,7 +136,7 @@ internal static class Dds
 		"DX10"u8.CopyTo( header.AsSpan( 84 ) );
 		Int( 108, 0x1000 | 0x8 | (mips > 1 ? 0x400000 : 0) ); // texture, complex, mipmap
 		Int( 112, cube ? 0xFE00 : depth > 1 ? 0x200000 : 0 );
-		Int( 128, hdr ? Float16 : Unorm8 );
+		Int( 128, blocks ? Bc7 : format == ImageFormat.RGBA16161616F ? Float16 : Unorm8 );
 		Int( 132, depth > 1 ? 4 : 3 ); // texture 3D or 2D
 		Int( 136, cube ? 0x4 : 0 );
 		Int( 140, 1 );
@@ -121,12 +146,12 @@ internal static class Dds
 
 internal static class BakedTextures
 {
-	sealed record Bake( string Type, bool Hdr );
+	sealed record Bake( string Type, ImageFormat Format );
 
 	// What SaveToDds made, until it's written: no other bytes are taken for a bake
 	static readonly ConditionalWeakTable<byte[], Bake> saved = new();
 
-	internal static void Saved( byte[] dds, string type, bool hdr ) => saved.AddOrUpdate( dds, new Bake( type, hdr ) );
+	internal static void Saved( byte[] dds, string type, ImageFormat format ) => saved.AddOrUpdate( dds, new Bake( type, format ) );
 
 	static int refused;
 
@@ -150,7 +175,7 @@ internal static class BakedTextures
 			.Append( "{\n" )
 			.Append( $"\t\"Images\": [ \"{System.IO.Path.GetFileName( image )}\" ],\n" )
 			.Append( "\t\"InputColorSpace\": \"Linear\",\n" )
-			.Append( $"\t\"OutputFormat\": \"{(bake.Hdr ? "RGBA16161616F" : "RGBA8888")}\",\n" )
+			.Append( $"\t\"OutputFormat\": \"{bake.Format}\",\n" )
 			.Append( "\t\"OutputColorSpace\": \"Linear\",\n" )
 			.Append( $"\t\"OutputTypeString\": \"{bake.Type}\"\n" )
 			.Append( "}\n" ).ToString() );

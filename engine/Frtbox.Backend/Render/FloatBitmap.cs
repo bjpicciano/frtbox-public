@@ -173,6 +173,7 @@ internal sealed unsafe class FloatBitmap : NativeObject, IFloatBitMap_t
 
 	bool IFloatBitMap_t.WriteToBuffer( IntPtr pBuffer, int nBufSize, ImageFormat fmt, bool bLowQualityFastCompile, bool bIsSrgb, uint nFlags )
 	{
+		if ( fmt == ImageFormat.BC7 ) return WriteBc7( (byte*)pBuffer, nBufSize, bIsSrgb );
 		var pixel = ImageConversion.PixelSize( fmt );
 		var count = (long)width * height * depth;
 		if ( pBuffer == IntPtr.Zero || pixel == 0 || nBufSize < count * pixel ) return false;
@@ -184,6 +185,27 @@ internal sealed unsafe class FloatBitmap : NativeObject, IFloatBitMap_t
 			ImageConversion.Write( to + i * pixel, fmt, new Vector4( r, g, b, pixels[i * 4 + 3] ) );
 		}
 
+		return true;
+	}
+
+	// Weighted for sight when sRGB, evenly for data, as the texture importer compresses
+	bool WriteBc7( byte* to, int size, bool srgb )
+	{
+		if ( BlockDecoding.EncodeBc7 is not { } encode || to is null || depth != 1 || width == 0 || height == 0 ) return false;
+		var rgba = new byte[(long)width * height * 4];
+		fixed ( byte* bytes = rgba )
+		{
+			for ( long i = 0; i < (long)width * height; i++ )
+			{
+				float r = pixels[i * 4], g = pixels[i * 4 + 1], b = pixels[i * 4 + 2];
+				if ( srgb ) (r, g, b) = (ToSrgb( r ), ToSrgb( g ), ToSrgb( b ));
+				ImageConversion.Write( bytes + i * 4, ImageFormat.RGBA8888, new Vector4( r, g, b, pixels[i * 4 + 3] ) );
+			}
+		}
+
+		var blocks = encode( rgba, width, height, srgb );
+		if ( blocks is null || blocks.Length > size ) return false;
+		blocks.CopyTo( new Span<byte>( to, size ) );
 		return true;
 	}
 

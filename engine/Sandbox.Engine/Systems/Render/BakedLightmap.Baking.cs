@@ -104,9 +104,6 @@ public sealed partial class BakedLightmap : ISceneCompile
 	/// </summary>
 	async Task Apply( Lightmap lightmap, Func<string, byte[], string> write, CancellationToken ct = default )
 	{
-		// f&rtbox: kept in memory, as without write: saved they'd be compiled .vtex_c files, which nothing here reads back
-		if ( write is not null && Frtbox.CompiledOutput.Refused( "Saving a baked lightmap" ) ) write = null;
-
 		// Left to pick a format, a vtex compresses it, and light indices don't survive that
 		// Probe and fog volumes stay uncompressed, a compressed volume streamed the wrong size on load. Compress them once that's fixed
 		// Saved one at a time off the main thread, the live textures lighting the scene until all are. Save them at once if the wait matters

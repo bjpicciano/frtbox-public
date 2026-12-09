@@ -39,7 +39,7 @@ Assets load from their source files: FBX and OBJ, PNG and TGA, text `.vmdl` and 
 - Mounts of other games' content.
 - ActionGraph. Projects that use it open, with their graphs kept and inert.
 - Valve's closed native tools: Hammer, the Material Editor and ModelDoc. A map (`.vmap`) can't be opened, edited or played; Convert to Scene turns its source into a scene. Materials and models are edited as their text files; opening one in the editor says its tool is unavailable.
-- s&box's lighting bakes, which are compiled: envmap probes and indirect light volumes are baked again in the editor and saved as source textures. A baked lightmap isn't saved.
+- s&box's lighting bakes, which are compiled: envmap probes, indirect light volumes and lightmaps are baked again in the editor and saved as source textures. A lightmap baked in s&box has to be baked again here, and a lightmap's irradiance is saved as uncompressed half floats.
 - What s&box does through closed libraries: FSR3 and DLSS upscaling, video playback and recording, the web panel and VR headsets (`-vr` finds none, and a game runs flat).
 - Facepunch's art, such as the citizen model and its clothing. The effect textures Facepunch ships outside the MIT source are generated stand-ins.
 - The sounds a game brings itself, such as footsteps, impacts, water, explosions and ambience: upstream's core events for them play nothing. The core sounds are the editor's own and the interface sounds of Kenney's CC0 Interface Sounds and UI Audio packs.
