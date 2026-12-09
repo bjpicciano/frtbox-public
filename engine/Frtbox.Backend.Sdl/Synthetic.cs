@@ -59,9 +59,9 @@ public static unsafe class Synthetic
 
 	static nint getWindowId, getKeyFromScancode, pushEvent;
 
-	static uint WindowId() => ((delegate* unmanaged<nint, uint>)Api.Get( ref getWindowId, "SDL_GetWindowID" ))( GameWindowGlue.Current );
+	static uint WindowId() => ((delegate* unmanaged< nint, uint >)Api.Get( ref getWindowId, "SDL_GetWindowID" ))( GameWindowGlue.Current );
 
-	static uint KeyFor( int scancode ) => ((delegate* unmanaged<int, uint, byte, uint>)Api.Get( ref getKeyFromScancode, "SDL_GetKeyFromScancode" ))( scancode, 0, 1 );
+	static uint KeyFor( int scancode ) => ((delegate* unmanaged< int, uint, byte, uint >)Api.Get( ref getKeyFromScancode, "SDL_GetKeyFromScancode" ))( scancode, 0, 1 );
 
-	static void Push( Native.Event e ) => ((delegate* unmanaged<Native.Event*, byte>)Api.Get( ref pushEvent, "SDL_PushEvent" ))( &e );
+	static void Push( Native.Event e ) => ((delegate* unmanaged< Native.Event*, byte >)Api.Get( ref pushEvent, "SDL_PushEvent" ))( &e );
 }

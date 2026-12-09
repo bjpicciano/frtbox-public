@@ -9,11 +9,11 @@ internal static unsafe class EditorViews
 {
 	static readonly Sandbox.Diagnostics.Logger log = new( "EditorViews" );
 
-	static delegate* unmanaged<IntPtr, int*, int*, int> attach;
-	static delegate* unmanaged<IntPtr, byte*, int, int, int> present;
-	static delegate* unmanaged<IntPtr, int*, int*, double*, double*, int> stats;
-	static delegate* unmanaged<IntPtr, char*, int*, int*, int> grab;
-	static delegate* unmanaged<IntPtr, int*, int*, uint*, int, int> pixelsOf;
+	static delegate* unmanaged< IntPtr, int*, int*, int > attach;
+	static delegate* unmanaged< IntPtr, byte*, int, int, int > present;
+	static delegate* unmanaged< IntPtr, int*, int*, double*, double*, int > stats;
+	static delegate* unmanaged< IntPtr, char*, int*, int*, int > grab;
+	static delegate* unmanaged< IntPtr, int*, int*, uint*, int, int > pixelsOf;
 
 	static readonly Dictionary<IntPtr, double> lastReadMs = [];
 
@@ -34,20 +34,20 @@ internal static unsafe class EditorViews
 			return false;
 		}
 
-		attach = (delegate* unmanaged<IntPtr, int*, int*, int>)attachFn;
-		present = (delegate* unmanaged<IntPtr, byte*, int, int, int>)presentFn;
-		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_view_stats", out var statsFn ) ) stats = (delegate* unmanaged<IntPtr, int*, int*, double*, double*, int>)statsFn;
-		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_view_grab", out var grabFn ) ) grab = (delegate* unmanaged<IntPtr, char*, int*, int*, int>)grabFn;
-		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_grab", out var pixelsFn ) ) pixelsOf = (delegate* unmanaged<IntPtr, int*, int*, uint*, int, int>)pixelsFn;
+		attach = (delegate* unmanaged< IntPtr, int*, int*, int >)attachFn;
+		present = (delegate* unmanaged< IntPtr, byte*, int, int, int >)presentFn;
+		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_view_stats", out var statsFn ) ) stats = (delegate* unmanaged< IntPtr, int*, int*, double*, double*, int >)statsFn;
+		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_view_grab", out var grabFn ) ) grab = (delegate* unmanaged< IntPtr, char*, int*, int*, int >)grabFn;
+		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_grab", out var pixelsFn ) ) pixelsOf = (delegate* unmanaged< IntPtr, int*, int*, uint*, int, int >)pixelsFn;
 
-		((delegate* unmanaged<delegate* unmanaged<IntPtr, int, int, void>, delegate* unmanaged<IntPtr, void>, void>)setHost)( &Resized, &Destroyed );
+		((delegate* unmanaged< delegate* unmanaged< IntPtr, int, int, void >, delegate* unmanaged< IntPtr, void >, void >)setHost)( &Resized, &Destroyed );
 		return true;
 	}
 
 	public static void PaintWidgetsWhereOffscreen( IntPtr glue )
 	{
 		if ( attach is null || !NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_platform_name", out var platformFn ) ) return;
-		var platform = Marshal.PtrToStringUTF8( ((delegate* unmanaged<IntPtr>)platformFn)() );
+		var platform = Marshal.PtrToStringUTF8( ((delegate* unmanaged< IntPtr >)platformFn)() );
 		if ( platform != "offscreen" ) return;
 		Editor.WidgetWindows.Painter = new Painter();
 		// No HWND under any widget for SDL to adopt: the play widget's input comes from Qt (PlayWidgetInput's automation platform)
@@ -68,7 +68,7 @@ internal static unsafe class EditorViews
 	public static void Uninstall( IntPtr glue )
 	{
 		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_set_view_host", out var setHost ) )
-			((delegate* unmanaged<IntPtr, IntPtr, void>)setHost)( 0, 0 );
+			((delegate* unmanaged< IntPtr, IntPtr, void >)setHost)( 0, 0 );
 		attach = null;
 		present = null;
 		if ( Editor.WidgetWindows.Painter is Painter ) Editor.WidgetWindows.Painter = null;
@@ -111,13 +111,13 @@ internal static unsafe class EditorViews
 	{
 		if ( library == IntPtr.Zero ) return null;
 		var glue = library;
-		var platform = NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_platform_name", out var platformFn ) ? Marshal.PtrToStringUTF8( ((delegate* unmanaged<IntPtr>)platformFn)() ) : null;
+		var platform = NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_platform_name", out var platformFn ) ? Marshal.PtrToStringUTF8( ((delegate* unmanaged< IntPtr >)platformFn)() ) : null;
 		var result = new Dictionary<string, object> { ["platform"] = platform, ["quiet"] = false, ["refused"] = 0, ["parked"] = 0, ["active"] = 0L, ["focus"] = 0L };
 		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_desktop_stats", out var statsFn ) )
 		{
 			int refused, parked;
 			IntPtr active, focus;
-			result["quiet"] = ((delegate* unmanaged<int*, int*, IntPtr*, IntPtr*, int>)statsFn)( &refused, &parked, &active, &focus ) != 0;
+			result["quiet"] = ((delegate* unmanaged< int*, int*, IntPtr*, IntPtr*, int >)statsFn)( &refused, &parked, &active, &focus ) != 0;
 			result["refused"] = refused;
 			result["parked"] = parked;
 			result["active"] = (long)active;
@@ -135,9 +135,14 @@ internal static unsafe class EditorViews
 		if ( stats( widget, &presents, &paints, &presentMs, &paintMs ) == 0 ) return null;
 		return new()
 		{
-			["width"] = size.Width, ["height"] = size.Height, ["frame"] = Frame,
-			["readbacks"] = presents, ["readbackMs"] = lastReadMs.GetValueOrDefault( widget ),
-			["paints"] = paints, ["presentMs"] = presentMs, ["paintMs"] = paintMs,
+			["width"] = size.Width,
+			["height"] = size.Height,
+			["frame"] = Frame,
+			["readbacks"] = presents,
+			["readbackMs"] = lastReadMs.GetValueOrDefault( widget ),
+			["paints"] = paints,
+			["presentMs"] = presentMs,
+			["paintMs"] = paintMs,
 		};
 	}
 

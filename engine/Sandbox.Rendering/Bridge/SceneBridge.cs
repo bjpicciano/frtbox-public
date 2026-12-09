@@ -907,7 +907,7 @@ internal sealed partial class SceneBridge : ISceneRenderer
 
 		view.ToolsView = camera.ToolsView;
 		view.ToolsVisMode = ToolsVisModeOf( camera );
-		view.Wireframe = camera.WireframeMode || Frtbox.DebugViews.Wireframe != 0; // f&rtbox: mat_wireframe is the closed renderer's
+		view.Wireframe = camera.WireframeMode || Frtbox.DebugViews.Wireframe != 0; /* f&rtbox: mat_wireframe is the closed renderer's */
 		// A reflection draws a depth-only prepass, and no shadows unless r.reflections.shadows is on (CameraRenderer.Configure)
 		view.Reflection = setup.Reflection;
 		view.ReflectionShadows = setup.Reflection && CommandList.ReflectionShadows;

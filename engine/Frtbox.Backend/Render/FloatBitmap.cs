@@ -239,12 +239,12 @@ internal sealed unsafe class FloatBitmap : NativeObject, IFloatBitMap_t
 	{
 		var result = new float[(long)newWidth * newHeight * depth * 4];
 		for ( int z = 0; z < depth; z++ )
-		for ( int y = 0; y < newHeight; y++ )
-		for ( int x = 0; x < newWidth; x++ )
-		{
-			var (sx, sy) = source( x, y );
-			Array.Copy( pixels, Index( sx, sy, z ), result, ((z * newHeight + y) * newWidth + x) * 4, 4 );
-		}
+			for ( int y = 0; y < newHeight; y++ )
+				for ( int x = 0; x < newWidth; x++ )
+				{
+					var (sx, sy) = source( x, y );
+					Array.Copy( pixels, Index( sx, sy, z ), result, ((z * newHeight + y) * newWidth + x) * 4, 4 );
+				}
 
 		(pixels, width, height) = (result, newWidth, newHeight);
 	}
@@ -261,19 +261,19 @@ internal sealed unsafe class FloatBitmap : NativeObject, IFloatBitMap_t
 		var result = new float[(long)nNewWidth * nNewHeight * depth * 4];
 		int At( int v, int n ) => bClamp ? Math.Clamp( v, 0, n - 1 ) : Wrap( v, n );
 		for ( int z = 0; z < depth; z++ )
-		for ( int y = 0; y < nNewHeight; y++ )
-		for ( int x = 0; x < nNewWidth; x++ )
-		{
-			float fx = (x + 0.5f) * width / nNewWidth - 0.5f, fy = (y + 0.5f) * height / nNewHeight - 0.5f;
-			int x0 = (int)MathF.Floor( fx ), y0 = (int)MathF.Floor( fy );
-			float tx = fx - x0, ty = fy - y0;
-			for ( int c = 0; c < 4; c++ )
-			{
-				float a = pixels[Index( At( x0, width ), At( y0, height ), z ) + c], b = pixels[Index( At( x0 + 1, width ), At( y0, height ), z ) + c];
-				float d = pixels[Index( At( x0, width ), At( y0 + 1, height ), z ) + c], e = pixels[Index( At( x0 + 1, width ), At( y0 + 1, height ), z ) + c];
-				result[((z * nNewHeight + y) * nNewWidth + x) * 4 + c] = (a + (b - a) * tx) * (1 - ty) + (d + (e - d) * tx) * ty;
-			}
-		}
+			for ( int y = 0; y < nNewHeight; y++ )
+				for ( int x = 0; x < nNewWidth; x++ )
+				{
+					float fx = (x + 0.5f) * width / nNewWidth - 0.5f, fy = (y + 0.5f) * height / nNewHeight - 0.5f;
+					int x0 = (int)MathF.Floor( fx ), y0 = (int)MathF.Floor( fy );
+					float tx = fx - x0, ty = fy - y0;
+					for ( int c = 0; c < 4; c++ )
+					{
+						float a = pixels[Index( At( x0, width ), At( y0, height ), z ) + c], b = pixels[Index( At( x0 + 1, width ), At( y0, height ), z ) + c];
+						float d = pixels[Index( At( x0, width ), At( y0 + 1, height ), z ) + c], e = pixels[Index( At( x0 + 1, width ), At( y0 + 1, height ), z ) + c];
+						result[((z * nNewHeight + y) * nNewWidth + x) * 4 + c] = (a + (b - a) * tx) * (1 - ty) + (d + (e - d) * tx) * ty;
+					}
+				}
 
 		(pixels, width, height) = (result, nNewWidth, nNewHeight);
 	}

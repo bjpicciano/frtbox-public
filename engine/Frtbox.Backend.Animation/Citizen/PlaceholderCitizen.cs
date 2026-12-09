@@ -54,11 +54,23 @@ internal static class PlaceholderCitizen
 
 	static readonly Dictionary<string, string> limbEnd = new( StringComparer.OrdinalIgnoreCase )
 	{
-		["pelvis"] = "spine_0", ["spine_0"] = "spine_1", ["spine_1"] = "spine_2", ["spine_2"] = "neck_0", ["neck_0"] = "head",
-		["clavicle_L"] = "arm_upper_L", ["arm_upper_L"] = "arm_lower_L", ["arm_lower_L"] = "hand_L",
-		["clavicle_R"] = "arm_upper_R", ["arm_upper_R"] = "arm_lower_R", ["arm_lower_R"] = "hand_R",
-		["leg_upper_L"] = "leg_lower_L", ["leg_lower_L"] = "ankle_L", ["ankle_L"] = "ball_L",
-		["leg_upper_R"] = "leg_lower_R", ["leg_lower_R"] = "ankle_R", ["ankle_R"] = "ball_R",
+		["pelvis"] = "spine_0",
+		["spine_0"] = "spine_1",
+		["spine_1"] = "spine_2",
+		["spine_2"] = "neck_0",
+		["neck_0"] = "head",
+		["clavicle_L"] = "arm_upper_L",
+		["arm_upper_L"] = "arm_lower_L",
+		["arm_lower_L"] = "hand_L",
+		["clavicle_R"] = "arm_upper_R",
+		["arm_upper_R"] = "arm_lower_R",
+		["arm_lower_R"] = "hand_R",
+		["leg_upper_L"] = "leg_lower_L",
+		["leg_lower_L"] = "ankle_L",
+		["ankle_L"] = "ball_L",
+		["leg_upper_R"] = "leg_lower_R",
+		["leg_lower_R"] = "ankle_R",
+		["ankle_R"] = "ball_R",
 	};
 
 	public static float RadiusOf( string bone ) => Array.Find( skeleton, x => string.Equals( x.Name, bone, StringComparison.OrdinalIgnoreCase ) ).Radius;

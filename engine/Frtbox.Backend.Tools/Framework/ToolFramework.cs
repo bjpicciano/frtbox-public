@@ -72,7 +72,7 @@ internal sealed unsafe class ToolFramework : IBackendModule
 		global::Editor.ManagedTools.InitFinish();
 	}
 
-	static delegate* unmanaged<IntPtr, int> glueInitEngineTool;
+	static delegate* unmanaged< IntPtr, int > glueInitEngineTool;
 
 	// Replaced in the managed table, which holds its own copy after the exchange.
 	static void AnswerEngineTools()
@@ -196,7 +196,7 @@ internal sealed unsafe class ToolFramework : IBackendModule
 		{
 			sink = to;
 			callback = ( level, message ) => sink?.Invoke( level, Marshal.PtrToStringUTF8( message ) );
-			((delegate* unmanaged<IntPtr, void>)NativeLibrary.GetExport( library, "frtbox_qtglue_set_log_callback" ))( Marshal.GetFunctionPointerForDelegate( callback ) );
+			((delegate* unmanaged< IntPtr, void >)NativeLibrary.GetExport( library, "frtbox_qtglue_set_log_callback" ))( Marshal.GetFunctionPointerForDelegate( callback ) );
 		}
 
 		static readonly Sandbox.Diagnostics.Logger faultLog = new( "NativeFault" );
@@ -220,7 +220,7 @@ internal sealed unsafe class ToolFramework : IBackendModule
 			catch ( UnauthorizedAccessException ) { }
 
 			fixed ( char* p = path )
-				((delegate* unmanaged<char*, delegate* unmanaged<IntPtr, void>, delegate* unmanaged<char*, int, int>, void>)record)( p, &LogFault, &ManagedStack );
+				((delegate* unmanaged< char*, delegate* unmanaged< IntPtr, void >, delegate* unmanaged< char*, int, int >, void >)record)( p, &LogFault, &ManagedStack );
 		}
 
 		[UnmanagedCallersOnly]
@@ -253,15 +253,15 @@ internal sealed unsafe class ToolFramework : IBackendModule
 		}
 
 		// For tests: an access violation in the next frame's event pump.
-		internal static void TestFault() => ((delegate* unmanaged<void>)NativeLibrary.GetExport( library, "frtbox_qtglue_test_fault" ))();
+		internal static void TestFault() => ((delegate* unmanaged< void >)NativeLibrary.GetExport( library, "frtbox_qtglue_test_fault" ))();
 
 		public static void SetAutomation( bool on ) =>
-			((delegate* unmanaged<int, void>)NativeLibrary.GetExport( library, "frtbox_qtglue_set_automation" ))( on ? 1 : 0 );
+			((delegate* unmanaged< int, void >)NativeLibrary.GetExport( library, "frtbox_qtglue_set_automation" ))( on ? 1 : 0 );
 
 		public static void Shutdown()
 		{
-			((delegate* unmanaged<void>)NativeLibrary.GetExport( library, "frtbox_qtglue_shutdown" ))();
-			((delegate* unmanaged<IntPtr, void>)NativeLibrary.GetExport( library, "frtbox_qtglue_set_log_callback" ))( IntPtr.Zero );
+			((delegate* unmanaged< void >)NativeLibrary.GetExport( library, "frtbox_qtglue_shutdown" ))();
+			((delegate* unmanaged< IntPtr, void >)NativeLibrary.GetExport( library, "frtbox_qtglue_set_log_callback" ))( IntPtr.Zero );
 			sink = null;
 		}
 	}

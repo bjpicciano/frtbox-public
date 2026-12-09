@@ -111,7 +111,7 @@ internal static unsafe class Server
 		Api.Gs_SetAdvertiseServerActive( GameServer, advertise ? (byte)1 : (byte)0 );
 	}
 
-	static void SetString( delegate* unmanaged<IntPtr, byte*, void> set, string value )
+	static void SetString( delegate* unmanaged< IntPtr, byte*, void > set, string value )
 	{
 		using var s = new Utf8( value ?? "" );
 		set( GameServer, s.Ptr );

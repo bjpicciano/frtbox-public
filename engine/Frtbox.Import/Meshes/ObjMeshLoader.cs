@@ -48,7 +48,7 @@ public sealed class ObjMeshLoader : IMeshSourceLoader<MeshScene>
 		foreach ( var raw in text.AsSpan().EnumerateLines() )
 		{
 			lineNumber++;
-			if ( ( lineNumber & 0xFFFF ) == 0 ) cancellationToken.ThrowIfCancellationRequested();
+			if ( (lineNumber & 0xFFFF) == 0 ) cancellationToken.ThrowIfCancellationRequested();
 			var line = raw.Trim();
 			int hash = line.IndexOf( '#' );
 			if ( hash >= 0 ) line = line[..hash].TrimEnd();

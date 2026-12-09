@@ -12,7 +12,7 @@ internal static unsafe class MessageBoxes
 	{
 		using var t = new Utf8( title );
 		using var m = new Utf8( message );
-		var shown = ((delegate* unmanaged<uint, byte*, byte*, nint, byte>)Api.Get( ref showSimple, "SDL_ShowSimpleMessageBox" ))( Error, t.Pointer, m.Pointer, 0 ) != 0;
-		if ( !shown ) throw new InvalidOperationException( Utf8.From( ((delegate* unmanaged<byte*>)Api.Get( ref getError, "SDL_GetError" ))() ) );
+		var shown = ((delegate* unmanaged< uint, byte*, byte*, nint, byte >)Api.Get( ref showSimple, "SDL_ShowSimpleMessageBox" ))( Error, t.Pointer, m.Pointer, 0 ) != 0;
+		if ( !shown ) throw new InvalidOperationException( Utf8.From( ((delegate* unmanaged< byte* >)Api.Get( ref getError, "SDL_GetError" ))() ) );
 	}
 }

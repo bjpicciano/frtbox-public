@@ -60,10 +60,10 @@ public static partial class ImageHeader
 			if ( f[i] != 0xFF ) return null;
 			byte marker = f[i + 1];
 			if ( marker == 0xFF ) { i++; continue; }
-			int length = BinaryPrimitives.ReadUInt16BigEndian( f[( i + 2 )..] );
+			int length = BinaryPrimitives.ReadUInt16BigEndian( f[(i + 2)..] );
 			// Start of frame: C0..CF except C4 (DHT), C8 (JPG) and CC (DAC).
 			if ( marker is >= 0xC0 and <= 0xCF and not 0xC4 and not 0xC8 and not 0xCC )
-				return (BinaryPrimitives.ReadUInt16BigEndian( f[( i + 7 )..] ), BinaryPrimitives.ReadUInt16BigEndian( f[( i + 5 )..] ));
+				return (BinaryPrimitives.ReadUInt16BigEndian( f[(i + 7)..] ), BinaryPrimitives.ReadUInt16BigEndian( f[(i + 5)..] ));
 			i += 2 + length;
 		}
 		return null;
@@ -73,11 +73,11 @@ public static partial class ImageHeader
 	{
 		if ( f.Length < 30 || !f[..4].SequenceEqual( "RIFF"u8 ) || !f[8..12].SequenceEqual( "WEBP"u8 ) ) return null;
 		var chunk = f[12..16];
-		if ( chunk.SequenceEqual( "VP8X"u8 ) ) return (1 + ( f[24] | f[25] << 8 | f[26] << 16 ), 1 + ( f[27] | f[28] << 8 | f[29] << 16 ));
+		if ( chunk.SequenceEqual( "VP8X"u8 ) ) return (1 + (f[24] | f[25] << 8 | f[26] << 16), 1 + (f[27] | f[28] << 8 | f[29] << 16));
 		if ( chunk.SequenceEqual( "VP8L"u8 ) )
 		{
 			uint bits = BinaryPrimitives.ReadUInt32LittleEndian( f[21..] );
-			return ((int)( bits & 0x3FFF ) + 1, (int)( ( bits >> 14 ) & 0x3FFF ) + 1);
+			return ((int)(bits & 0x3FFF) + 1, (int)((bits >> 14) & 0x3FFF) + 1);
 		}
 		if ( chunk.SequenceEqual( "VP8 "u8 ) ) return (BinaryPrimitives.ReadUInt16LittleEndian( f[26..] ) & 0x3FFF, BinaryPrimitives.ReadUInt16LittleEndian( f[28..] ) & 0x3FFF);
 		return null;
@@ -100,8 +100,8 @@ public static partial class ImageHeader
 			i += 4;
 			if ( name == "dataWindow" && size == 16 )
 			{
-				int xMin = BinaryPrimitives.ReadInt32LittleEndian( f[i..] ), yMin = BinaryPrimitives.ReadInt32LittleEndian( f[( i + 4 )..] );
-				int xMax = BinaryPrimitives.ReadInt32LittleEndian( f[( i + 8 )..] ), yMax = BinaryPrimitives.ReadInt32LittleEndian( f[( i + 12 )..] );
+				int xMin = BinaryPrimitives.ReadInt32LittleEndian( f[i..] ), yMin = BinaryPrimitives.ReadInt32LittleEndian( f[(i + 4)..] );
+				int xMax = BinaryPrimitives.ReadInt32LittleEndian( f[(i + 8)..] ), yMax = BinaryPrimitives.ReadInt32LittleEndian( f[(i + 12)..] );
 				return ((long)xMax - xMin + 1, (long)yMax - yMin + 1);
 			}
 			if ( size < 0 ) return null;

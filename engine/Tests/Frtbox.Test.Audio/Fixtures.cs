@@ -56,11 +56,11 @@ public static class Fixtures
 				case WavSample.U8: d[0] = (byte)Math.Clamp( (int)Math.Round( s * 128 ) + 128, 0, 255 ); break;
 				case WavSample.S16: BinaryPrimitives.WriteInt16LittleEndian( d, (short)Math.Clamp( (int)Math.Round( s * 32768 ), short.MinValue, short.MaxValue ) ); break;
 				case WavSample.S24:
-				{
-					var v = Math.Clamp( (int)Math.Round( s * 8388608.0 ), -8388608, 8388607 );
-					d[0] = (byte)v; d[1] = (byte)(v >> 8); d[2] = (byte)(v >> 16);
-					break;
-				}
+					{
+						var v = Math.Clamp( (int)Math.Round( s * 8388608.0 ), -8388608, 8388607 );
+						d[0] = (byte)v; d[1] = (byte)(v >> 8); d[2] = (byte)(v >> 16);
+						break;
+					}
 				case WavSample.S32: BinaryPrimitives.WriteInt32LittleEndian( d, (int)Math.Clamp( Math.Round( s * 2147483648.0 ), int.MinValue, int.MaxValue ) ); break;
 				case WavSample.F32: BinaryPrimitives.WriteSingleLittleEndian( d, samples[i] ); break;
 				case WavSample.F64: BinaryPrimitives.WriteDoubleLittleEndian( d, samples[i] ); break;

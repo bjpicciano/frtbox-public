@@ -145,7 +145,7 @@ public static class CacheFormats
 				throw new InvalidDataException( "inconsistent morph arrays" );
 			s.Morphs.Add( m );
 		}
-		if ( s.Normals.Length != n || ( s.Tangents.Length != 0 && s.Tangents.Length != n ) || s.Indices.Any( i => (uint)i >= (uint)n ) )
+		if ( s.Normals.Length != n || (s.Tangents.Length != 0 && s.Tangents.Length != n) || s.Indices.Any( i => (uint)i >= (uint)n ) )
 			throw new InvalidDataException( "inconsistent surface arrays" );
 		return s;
 	}

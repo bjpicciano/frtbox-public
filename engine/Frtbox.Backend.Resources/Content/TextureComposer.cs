@@ -41,7 +41,7 @@ internal static class TextureComposer
 		if ( width > max || height > max )
 		{
 			float f = (float)max / Math.Max( width, height );
-			(width, height) = (Math.Max( 4, (int)( width * f ) / 4 * 4 ), Math.Max( 4, (int)( height * f ) / 4 * 4 ));
+			(width, height) = (Math.Max( 4, (int)(width * f) / 4 * 4 ), Math.Max( 4, (int)(height * f) / 4 * 4 ));
 			warnings.Add( $"downscaled to {width}x{height}, {max} at most on a side" );
 		}
 
@@ -107,14 +107,14 @@ internal static class TextureComposer
 		for ( int y = 0; y < height; y++ )
 			for ( int x = 0; x < width; x++ )
 			{
-				float sx = Math.Clamp( ( x + 0.5f ) * image.Width / width - 0.5f, 0, image.Width - 1 ), sy = Math.Clamp( ( y + 0.5f ) * image.Height / height - 0.5f, 0, image.Height - 1 );
+				float sx = Math.Clamp( (x + 0.5f) * image.Width / width - 0.5f, 0, image.Width - 1 ), sy = Math.Clamp( (y + 0.5f) * image.Height / height - 0.5f, 0, image.Height - 1 );
 				int x0 = (int)sx, y0 = (int)sy, x1 = Math.Min( x0 + 1, image.Width - 1 ), y1 = Math.Min( y0 + 1, image.Height - 1 );
 				float fx = sx - x0, fy = sy - y0;
 				for ( int c = 0; c < 4; c++ )
 				{
-					float a = src[( y0 * image.Width + x0 ) * 4 + c], b = src[( y0 * image.Width + x1 ) * 4 + c];
-					float d = src[( y1 * image.Width + x0 ) * 4 + c], e = src[( y1 * image.Width + x1 ) * 4 + c];
-					dst[( y * width + x ) * 4 + c] = ( a + ( b - a ) * fx ) * ( 1 - fy ) + ( d + ( e - d ) * fx ) * fy;
+					float a = src[(y0 * image.Width + x0) * 4 + c], b = src[(y0 * image.Width + x1) * 4 + c];
+					float d = src[(y1 * image.Width + x0) * 4 + c], e = src[(y1 * image.Width + x1) * 4 + c];
+					dst[(y * width + x) * 4 + c] = (a + (b - a) * fx) * (1 - fy) + (d + (e - d) * fx) * fy;
 				}
 			}
 		return ImagePixels.FromFloats( width, height, dst );
@@ -204,7 +204,7 @@ internal static class TextureComposer
 		if ( sum < 1e-6f ) return (0.50196f, 0.50196f);
 		float px = n.X / sum, py = n.Y / sum;
 		const float bias = 1.00392163f;
-		return (Math.Clamp( ( px + py + bias ) * 0.5f, 0, 1 ), Math.Clamp( ( px - py + bias ) * 0.5f, 0, 1 ));
+		return (Math.Clamp( (px + py + bias) * 0.5f, 0, 1 ), Math.Clamp( (px - py + bias) * 0.5f, 0, 1 ));
 	}
 
 	static List<float[]> Chain( float[] top, int width, int height, int levels, Kind kind )
@@ -230,14 +230,14 @@ internal static class TextureComposer
 			for ( int x = 0; x < w; x++ )
 			{
 				int x0 = Math.Min( x * 2, width - 1 ), x1 = Math.Min( x * 2 + 1, width - 1 );
-				int a = ( y0 * width + x0 ) * 4, b = ( y0 * width + x1 ) * 4, c = ( y1 * width + x0 ) * 4, d = ( y1 * width + x1 ) * 4;
-				int o = ( y * w + x ) * 4;
+				int a = (y0 * width + x0) * 4, b = (y0 * width + x1) * 4, c = (y1 * width + x0) * 4, d = (y1 * width + x1) * 4;
+				int o = (y * w + x) * 4;
 				for ( int ch = 0; ch < 4; ch++ )
 				{
 					if ( kind == Kind.Color && ch < 3 )
-						dst[o + ch] = ToSrgb( ( ToLinear( src[a + ch] ) + ToLinear( src[b + ch] ) + ToLinear( src[c + ch] ) + ToLinear( src[d + ch] ) ) * 0.25f );
+						dst[o + ch] = ToSrgb( (ToLinear( src[a + ch] ) + ToLinear( src[b + ch] ) + ToLinear( src[c + ch] ) + ToLinear( src[d + ch] )) * 0.25f );
 					else
-						dst[o + ch] = ( src[a + ch] + src[b + ch] + src[c + ch] + src[d + ch] ) * 0.25f;
+						dst[o + ch] = (src[a + ch] + src[b + ch] + src[c + ch] + src[d + ch]) * 0.25f;
 				}
 				if ( kind == Kind.Normal )
 				{
@@ -252,7 +252,7 @@ internal static class TextureComposer
 		return dst;
 	}
 
-	static float ToLinear( float c ) => c <= 0.04045f ? c / 12.92f : MathF.Pow( ( c + 0.055f ) / 1.055f, 2.4f );
+	static float ToLinear( float c ) => c <= 0.04045f ? c / 12.92f : MathF.Pow( (c + 0.055f) / 1.055f, 2.4f );
 
 	static float ToSrgb( float l ) => l <= 0.0031308f ? l * 12.92f : 1.055f * MathF.Pow( l, 1 / 2.4f ) - 0.055f;
 

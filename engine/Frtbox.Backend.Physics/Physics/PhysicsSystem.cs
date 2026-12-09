@@ -62,16 +62,16 @@ internal sealed class PhysicsSystem : Ig_pPhysicsSystemStatic
 	{
 		if ( pSurfaceProperties is not SurfaceProperties surface ) return;
 		foreach ( var world in Worlds )
-		foreach ( var body in world.BodiesSnapshot() )
-		{
-			foreach ( var shape in body.Shapes )
+			foreach ( var body in world.BodiesSnapshot() )
 			{
-				if ( shape.SurfaceIndex != surface.Index ) continue;
-				body.MassChanged();
-				body.Change( BodyChange.Surfaces );
-				break;
+				foreach ( var shape in body.Shapes )
+				{
+					if ( shape.SurfaceIndex != surface.Index ) continue;
+					body.MassChanged();
+					body.Change( BodyChange.Surfaces );
+					break;
+				}
 			}
-		}
 	}
 }
 

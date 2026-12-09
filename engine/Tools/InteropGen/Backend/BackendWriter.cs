@@ -82,7 +82,7 @@ internal class BackendWriter : BaseWriter
 
 	private string TypeInterface( Class c )
 	{
-		return Interface( c ) ?? (externalInterfaces.TryGetValue( (c.ManagedNameWithNamespace, c.NativeNameWithNamespace ), out string n ) ? n : null);
+		return Interface( c ) ?? (externalInterfaces.TryGetValue( (c.ManagedNameWithNamespace, c.NativeNameWithNamespace), out string n ) ? n : null);
 	}
 
 	private void NameExternalInterfaces()

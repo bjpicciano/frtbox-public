@@ -167,7 +167,7 @@ public class ContentTests
 			([0b000, 0b100, 0b101, 0b001], -N.Vector3.UnitY), ([0b010, 0b011, 0b111, 0b110], N.Vector3.UnitY),
 			([0b000, 0b010, 0b110, 0b100], -N.Vector3.UnitZ), ([0b001, 0b101, 0b111, 0b011], N.Vector3.UnitZ),
 		];
-		var vertices = Enumerable.Range( 0, 8 ).SelectMany( c => new[] { ( c & 4 ) == 0 ? min.X : max.X, ( c & 2 ) == 0 ? min.Y : max.Y, ( c & 1 ) == 0 ? min.Z : max.Z } );
+		var vertices = Enumerable.Range( 0, 8 ).SelectMany( c => new[] { (c & 4) == 0 ? min.X : max.X, (c & 2) == 0 ? min.Y : max.Y, (c & 1) == 0 ? min.Z : max.Z } );
 		var indices = faces.SelectMany( f => f.Corners.Select( ( c, i ) => i == 3 ? -c - 1 : c ) );
 		var normals = faces.SelectMany( f => Enumerable.Repeat( new[] { f.Normal.X, f.Normal.Y, f.Normal.Z }, 4 ).SelectMany( n => n ) );
 		return $$"""

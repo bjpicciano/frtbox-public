@@ -183,9 +183,9 @@ internal static unsafe class ServerLists
 	static IntPtr CreateVTable()
 	{
 		var table = (IntPtr*)NativeMemory.Alloc( (nuint)(3 * sizeof( IntPtr )) );
-		table[0] = (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, int, void>)&ServerResponded;
-		table[1] = (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, int, void>)&ServerFailedToRespond;
-		table[2] = (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, int, void>)&RefreshComplete;
+		table[0] = (IntPtr)(delegate* unmanaged< IntPtr, IntPtr, int, void >)&ServerResponded;
+		table[1] = (IntPtr)(delegate* unmanaged< IntPtr, IntPtr, int, void >)&ServerFailedToRespond;
+		table[2] = (IntPtr)(delegate* unmanaged< IntPtr, IntPtr, int, void >)&RefreshComplete;
 		return (IntPtr)table;
 	}
 

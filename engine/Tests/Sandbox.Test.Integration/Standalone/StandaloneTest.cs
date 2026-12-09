@@ -35,7 +35,7 @@ public class StandaloneTest
 		var tempFolderName = Guid.NewGuid().ToString();
 		config.TargetDir = Path.Combine( Path.GetTempPath(), tempFolderName, "sboxexportest" );
 		config.AppId = 480; // SpaceWar AppID
-		// f&rtbox: upstream's icon is Facepunch's and not in the repository
+		/* f&rtbox: upstream's icon is Facepunch's and not in the repository */
 		config.TargetIcon = ExportContents.WriteIcon( Path.Combine( Path.GetTempPath(), tempFolderName ) ); // the wizard always offers one, so exercise the icon path
 
 		// We'll test to make sure this env var isn't changed by running the exported game

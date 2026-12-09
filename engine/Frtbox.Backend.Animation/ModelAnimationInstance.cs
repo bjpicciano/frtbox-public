@@ -499,7 +499,7 @@ internal sealed unsafe class ModelAnimationInstance : NativeObject, IModelAnimat
 
 	void NotifyGraphChanged()
 	{
-		if ( graphChanged != IntPtr.Zero ) ((delegate* unmanaged[Stdcall]<IntPtr, void>)graphChanged)( IntPtr.Zero );
+		if ( graphChanged != IntPtr.Zero ) ((delegate* unmanaged[Stdcall]< IntPtr, void >)graphChanged)( IntPtr.Zero );
 	}
 
 	public GraphState Graph => graphState;
@@ -575,7 +575,7 @@ internal sealed unsafe class ModelAnimationInstance : NativeObject, IModelAnimat
 	void IModelAnimationInstance.RunAnimationEvents( IntPtr callback )
 	{
 		if ( callback == IntPtr.Zero || pendingEvents.Count == 0 ) return;
-		var call = (delegate* unmanaged[Stdcall]<IntPtr, float, float, IntPtr, void>)callback;
+		var call = (delegate* unmanaged[Stdcall]< IntPtr, float, float, IntPtr, void >)callback;
 		var events = pendingEvents.ToArray();
 		pendingEvents.Clear();
 
@@ -681,7 +681,7 @@ internal sealed unsafe class ModelAnimationInstance : NativeObject, IModelAnimat
 
 	void NotifyController()
 	{
-		if ( controller is not null && controllerCreated != IntPtr.Zero ) ((delegate* unmanaged[Stdcall]<void>)controllerCreated)();
+		if ( controller is not null && controllerCreated != IntPtr.Zero ) ((delegate* unmanaged[Stdcall]< void >)controllerCreated)();
 	}
 
 	public GraphController Controller => controller;

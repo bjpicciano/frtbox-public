@@ -63,16 +63,16 @@ internal sealed class CollisionFilter
 				classTags.Clear();
 				version++;
 				foreach ( var body in all )
-				foreach ( var shape in body.Shapes )
-					Assign( shape );
+					foreach ( var shape in body.Shapes )
+						Assign( shape );
 				RebuildMasks();
 				classesChanged = false;
 				return true;
 			}
 
 			foreach ( var body in changed )
-			foreach ( var shape in body.Shapes )
-				if ( shape.FilterVersion != version ) Assign( shape );
+				foreach ( var shape in body.Shapes )
+					if ( shape.FilterVersion != version ) Assign( shape );
 
 			if ( classesChanged )
 			{

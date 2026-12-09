@@ -770,7 +770,7 @@ partial class PhysicsWorld
 
 		if ( request.FilterDelegate != IntPtr.Zero )
 		{
-			var accept = ((delegate* unmanaged<int, byte>)request.FilterDelegate)( shape.ManagedHandle );
+			var accept = ((delegate* unmanaged< int, byte >)request.FilterDelegate)( shape.ManagedHandle );
 			if ( accept == 0 ) return false;
 		}
 

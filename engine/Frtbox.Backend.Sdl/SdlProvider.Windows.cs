@@ -33,26 +33,26 @@ internal sealed unsafe partial class SdlProvider
 		Console.WriteLine( $"Frtbox.Backend.Sdl: {what}" );
 	}
 
-	static uint Props() => ((delegate* unmanaged<uint>)Api.Get( ref createProperties, "SDL_CreateProperties" ))();
-	static void Free( uint props ) => ((delegate* unmanaged<uint, void>)Api.Get( ref destroyProperties, "SDL_DestroyProperties" ))( props );
+	static uint Props() => ((delegate* unmanaged< uint >)Api.Get( ref createProperties, "SDL_CreateProperties" ))();
+	static void Free( uint props ) => ((delegate* unmanaged< uint, void >)Api.Get( ref destroyProperties, "SDL_DestroyProperties" ))( props );
 
 	static void SetNumber( uint props, string name, long value )
 	{
 		using var key = new Utf8( name );
-		((delegate* unmanaged<uint, byte*, long, byte>)Api.Get( ref setNumberProperty, "SDL_SetNumberProperty" ))( props, key.Pointer, value );
+		((delegate* unmanaged< uint, byte*, long, byte >)Api.Get( ref setNumberProperty, "SDL_SetNumberProperty" ))( props, key.Pointer, value );
 	}
 
 	static long GetNumber( uint props, string name, long fallback )
 	{
 		using var key = new Utf8( name );
-		return ((delegate* unmanaged<uint, byte*, long, long>)Api.Get( ref getNumberProperty, "SDL_GetNumberProperty" ))( props, key.Pointer, fallback );
+		return ((delegate* unmanaged< uint, byte*, long, long >)Api.Get( ref getNumberProperty, "SDL_GetNumberProperty" ))( props, key.Pointer, fallback );
 	}
 
 	static void SetString( uint props, string name, string value )
 	{
 		using var key = new Utf8( name );
 		using var text = new Utf8( value );
-		((delegate* unmanaged<uint, byte*, byte*, byte>)Api.Get( ref setStringProperty, "SDL_SetStringProperty" ))( props, key.Pointer, text.Pointer );
+		((delegate* unmanaged< uint, byte*, byte*, byte >)Api.Get( ref setStringProperty, "SDL_SetStringProperty" ))( props, key.Pointer, text.Pointer );
 	}
 
 	static nint Create( uint props )
@@ -64,7 +64,7 @@ internal sealed unsafe partial class SdlProvider
 			SetNumber( props, "SDL.window.create.y", Offscreen );
 		}
 
-		var window = ((delegate* unmanaged<uint, nint>)Api.Get( ref createWindowWithProperties, "SDL_CreateWindowWithProperties" ))( props );
+		var window = ((delegate* unmanaged< uint, nint >)Api.Get( ref createWindowWithProperties, "SDL_CreateWindowWithProperties" ))( props );
 		if ( window != 0 ) lock ( Windows ) Windows.Add( window );
 		return window;
 	}
@@ -95,7 +95,7 @@ internal sealed unsafe partial class SdlProvider
 	IntPtr ISdlStatic.CreatePopupWindow( IntPtr parent, int x, int y, int width, int height, NativeEngine.Sdl.WindowFlags flags )
 	{
 		var made = (ulong)flags | (Hosting.Offscreen ? NotFocusable : 0);
-		var window = ((delegate* unmanaged<nint, int, int, int, int, ulong, nint>)Api.Get( ref createPopupWindow, "SDL_CreatePopupWindow" ))( parent, x, y, width, height, made );
+		var window = ((delegate* unmanaged< nint, int, int, int, int, ulong, nint >)Api.Get( ref createPopupWindow, "SDL_CreatePopupWindow" ))( parent, x, y, width, height, made );
 		if ( window != 0 ) lock ( Windows ) Windows.Add( window );
 		return window;
 	}
@@ -104,24 +104,24 @@ internal sealed unsafe partial class SdlProvider
 	{
 		lock ( Windows ) Windows.Remove( window );
 		lock ( offscreenRelative ) offscreenRelative.Remove( window );
-		((delegate* unmanaged<nint, void>)Api.Get( ref destroyWindow, "SDL_DestroyWindow" ))( window );
+		((delegate* unmanaged< nint, void >)Api.Get( ref destroyWindow, "SDL_DestroyWindow" ))( window );
 	}
 
-	bool ISdlStatic.ShowWindow( IntPtr window ) => ((delegate* unmanaged<nint, byte>)Api.Get( ref showWindow, "SDL_ShowWindow" ))( window ) != 0;
+	bool ISdlStatic.ShowWindow( IntPtr window ) => ((delegate* unmanaged< nint, byte >)Api.Get( ref showWindow, "SDL_ShowWindow" ))( window ) != 0;
 
-	bool ISdlStatic.RaiseWindow( IntPtr window ) => Hosting.Offscreen || ((delegate* unmanaged<nint, byte>)Api.Get( ref raiseWindow, "SDL_RaiseWindow" ))( window ) != 0;
+	bool ISdlStatic.RaiseWindow( IntPtr window ) => Hosting.Offscreen || ((delegate* unmanaged< nint, byte >)Api.Get( ref raiseWindow, "SDL_RaiseWindow" ))( window ) != 0;
 
-	bool ISdlStatic.SetWindowPosition( IntPtr window, int x, int y ) => Hosting.Offscreen || ((delegate* unmanaged<nint, int, int, byte>)Api.Get( ref setWindowPosition, "SDL_SetWindowPosition" ))( window, x, y ) != 0;
+	bool ISdlStatic.SetWindowPosition( IntPtr window, int x, int y ) => Hosting.Offscreen || ((delegate* unmanaged< nint, int, int, byte >)Api.Get( ref setWindowPosition, "SDL_SetWindowPosition" ))( window, x, y ) != 0;
 
-	bool ISdlStatic.SetWindowFullscreen( IntPtr window, bool fullscreen ) => Hosting.Offscreen || ((delegate* unmanaged<nint, byte, byte>)Api.Get( ref setWindowFullscreen, "SDL_SetWindowFullscreen" ))( window, (byte)(fullscreen ? 1 : 0) ) != 0;
+	bool ISdlStatic.SetWindowFullscreen( IntPtr window, bool fullscreen ) => Hosting.Offscreen || ((delegate* unmanaged< nint, byte, byte >)Api.Get( ref setWindowFullscreen, "SDL_SetWindowFullscreen" ))( window, (byte)(fullscreen ? 1 : 0) ) != 0;
 
-	bool ISdlStatic.MaximizeWindow( IntPtr window ) => Hosting.Offscreen || ((delegate* unmanaged<nint, byte>)Api.Get( ref maximizeWindow, "SDL_MaximizeWindow" ))( window ) != 0;
+	bool ISdlStatic.MaximizeWindow( IntPtr window ) => Hosting.Offscreen || ((delegate* unmanaged< nint, byte >)Api.Get( ref maximizeWindow, "SDL_MaximizeWindow" ))( window ) != 0;
 
-	bool ISdlStatic.CaptureMouse( bool capture ) => Hosting.Offscreen || ((delegate* unmanaged<byte, byte>)Api.Get( ref captureMouse, "SDL_CaptureMouse" ))( (byte)(capture ? 1 : 0) ) != 0;
+	bool ISdlStatic.CaptureMouse( bool capture ) => Hosting.Offscreen || ((delegate* unmanaged< byte, byte >)Api.Get( ref captureMouse, "SDL_CaptureMouse" ))( (byte)(capture ? 1 : 0) ) != 0;
 
 	void ISdlStatic.WarpMouseInWindow( IntPtr window, float x, float y )
 	{
-		if ( !Hosting.Offscreen ) ((delegate* unmanaged<nint, float, float, void>)Api.Get( ref warpMouseInWindow, "SDL_WarpMouseInWindow" ))( window, x, y );
+		if ( !Hosting.Offscreen ) ((delegate* unmanaged< nint, float, float, void >)Api.Get( ref warpMouseInWindow, "SDL_WarpMouseInWindow" ))( window, x, y );
 	}
 
 	// Off screen the desktop's cursor isn't ours to capture, but the engine takes motion as a captured mouse's only while SDL says the window has it: the mode is kept per window here
@@ -144,7 +144,7 @@ internal sealed unsafe partial class SdlProvider
 			return true;
 		}
 
-		return ((delegate* unmanaged<nint, byte, byte>)Api.Get( ref setWindowRelativeMouseMode, "SDL_SetWindowRelativeMouseMode" ))( window, (byte)(relative ? 1 : 0) ) != 0;
+		return ((delegate* unmanaged< nint, byte, byte >)Api.Get( ref setWindowRelativeMouseMode, "SDL_SetWindowRelativeMouseMode" ))( window, (byte)(relative ? 1 : 0) ) != 0;
 	}
 
 	bool ISdlStatic.SetClipboardText( string text )
@@ -156,7 +156,7 @@ internal sealed unsafe partial class SdlProvider
 		}
 
 		using var utf8 = new Utf8( text );
-		return ((delegate* unmanaged<byte*, byte>)Api.Get( ref setClipboardText, "SDL_SetClipboardText" ))( utf8.Pointer ) != 0;
+		return ((delegate* unmanaged< byte*, byte >)Api.Get( ref setClipboardText, "SDL_SetClipboardText" ))( utf8.Pointer ) != 0;
 	}
 
 	string ISdlStatic.GetClipboardText()
@@ -164,7 +164,7 @@ internal sealed unsafe partial class SdlProvider
 		if ( Hosting.Offscreen ) return privateClipboard ?? "";
 
 		// SDL_GetClipboardText's memory is the caller's to SDL_free
-		var text = ((delegate* unmanaged<nint>)Api.Get( ref getClipboardText, "SDL_GetClipboardText" ))();
+		var text = ((delegate* unmanaged< nint >)Api.Get( ref getClipboardText, "SDL_GetClipboardText" ))();
 		if ( text == IntPtr.Zero ) return "";
 		try
 		{
@@ -172,13 +172,13 @@ internal sealed unsafe partial class SdlProvider
 		}
 		finally
 		{
-			((delegate* unmanaged<nint, void>)Api.Get( ref free, "SDL_free" ))( text );
+			((delegate* unmanaged< nint, void >)Api.Get( ref free, "SDL_free" ))( text );
 		}
 	}
 
-	bool ISdlStatic.HasClipboardText() => Hosting.Offscreen ? !string.IsNullOrEmpty( privateClipboard ) : ((delegate* unmanaged<byte>)Api.Get( ref hasClipboardText, "SDL_HasClipboardText" ))() != 0;
+	bool ISdlStatic.HasClipboardText() => Hosting.Offscreen ? !string.IsNullOrEmpty( privateClipboard ) : ((delegate* unmanaged< byte >)Api.Get( ref hasClipboardText, "SDL_HasClipboardText" ))() != 0;
 
-	void ISdlStatic.Free( IntPtr mem ) => ((delegate* unmanaged<nint, void>)Api.Get( ref free, "SDL_free" ))( mem );
+	void ISdlStatic.Free( IntPtr mem ) => ((delegate* unmanaged< nint, void >)Api.Get( ref free, "SDL_free" ))( mem );
 
 	static nint hasClipboardData, getClipboardData, setClipboardData, malloc;
 	static readonly Dictionary<string, byte[]> privateClipboardData = new( StringComparer.OrdinalIgnoreCase );
@@ -188,7 +188,7 @@ internal sealed unsafe partial class SdlProvider
 		if ( string.IsNullOrEmpty( mimeType ) ) return false;
 		if ( Hosting.Offscreen ) return privateClipboardData.ContainsKey( mimeType );
 		using var mime = new Utf8( mimeType );
-		return ((delegate* unmanaged<byte*, byte>)Api.Get( ref hasClipboardData, "SDL_HasClipboardData" ))( mime.Pointer ) != 0;
+		return ((delegate* unmanaged< byte*, byte >)Api.Get( ref hasClipboardData, "SDL_HasClipboardData" ))( mime.Pointer ) != 0;
 	}
 
 	// SDL's memory, the caller's to Free
@@ -199,7 +199,7 @@ internal sealed unsafe partial class SdlProvider
 		if ( Hosting.Offscreen )
 		{
 			if ( !privateClipboardData.TryGetValue( mimeType, out var kept ) ) return 0;
-			var copy = ((delegate* unmanaged<nuint, nint>)Api.Get( ref malloc, "SDL_malloc" ))( (nuint)kept.Length );
+			var copy = ((delegate* unmanaged< nuint, nint >)Api.Get( ref malloc, "SDL_malloc" ))( (nuint)kept.Length );
 			if ( copy == 0 ) return 0;
 			kept.CopyTo( new Span<byte>( (void*)copy, kept.Length ) );
 			length = (ulong)kept.Length;
@@ -208,7 +208,7 @@ internal sealed unsafe partial class SdlProvider
 
 		using var mime = new Utf8( mimeType );
 		nuint size = 0;
-		var data = ((delegate* unmanaged<byte*, nuint*, nint>)Api.Get( ref getClipboardData, "SDL_GetClipboardData" ))( mime.Pointer, &size );
+		var data = ((delegate* unmanaged< byte*, nuint*, nint >)Api.Get( ref getClipboardData, "SDL_GetClipboardData" ))( mime.Pointer, &size );
 		length = data == 0 ? 0 : size;
 		return data;
 	}
@@ -234,7 +234,7 @@ internal sealed unsafe partial class SdlProvider
 		data.CopyTo( new Span<byte>( offered + 1, data.Length ) );
 		using var mime = new Utf8( mimeType );
 		var types = mime.Pointer;
-		return ((delegate* unmanaged<delegate* unmanaged<void*, byte*, nuint*, void*>, delegate* unmanaged<void*, void>, void*, byte**, nuint, byte>)Api.Get( ref setClipboardData, "SDL_SetClipboardData" ))( &OfferClipboard, &ReleaseClipboard, offered, &types, 1 ) != 0;
+		return ((delegate* unmanaged< delegate* unmanaged< void*, byte*, nuint*, void* >, delegate* unmanaged< void*, void >, void*, byte**, nuint, byte >)Api.Get( ref setClipboardData, "SDL_SetClipboardData" ))( &OfferClipboard, &ReleaseClipboard, offered, &types, 1 ) != 0;
 	}
 
 	[UnmanagedCallersOnly]
@@ -248,57 +248,57 @@ internal sealed unsafe partial class SdlProvider
 	[UnmanagedCallersOnly]
 	static void ReleaseClipboard( void* userdata ) => NativeMemory.Free( userdata );
 
-	void ISdlStatic.DelayPrecise( ulong ns ) => ((delegate* unmanaged<ulong, void>)Api.Get( ref delayPrecise, "SDL_DelayPrecise" ))( ns );
+	void ISdlStatic.DelayPrecise( ulong ns ) => ((delegate* unmanaged< ulong, void >)Api.Get( ref delayPrecise, "SDL_DelayPrecise" ))( ns );
 
 	static void Cancel( IntPtr callback, IntPtr userdata )
 	{
 		TellOnce( "a file dialog was asked for off screen: answered as cancelled" );
-		((delegate* unmanaged<nint, nint, int, void>)callback)( userdata, 0, -1 );
+		((delegate* unmanaged< nint, nint, int, void >)callback)( userdata, 0, -1 );
 	}
 
 	void ISdlStatic.ShowOpenFolderDialogAt( IntPtr callback, IntPtr userdata, IntPtr window, IntPtr defaultPath )
 	{
 		if ( Hosting.Offscreen ) Cancel( callback, userdata );
-		else ((delegate* unmanaged<nint, nint, nint, nint, byte, void>)Api.Get( ref showOpenFolderDialog, "SDL_ShowOpenFolderDialog" ))( callback, userdata, window, defaultPath, 0 );
+		else ((delegate* unmanaged< nint, nint, nint, nint, byte, void >)Api.Get( ref showOpenFolderDialog, "SDL_ShowOpenFolderDialog" ))( callback, userdata, window, defaultPath, 0 );
 	}
 
 	void ISdlStatic.ShowOpenFileDialog( IntPtr callback, IntPtr userdata, IntPtr window, IntPtr filters, int filterCount, IntPtr defaultPath, bool allowMany )
 	{
 		if ( Hosting.Offscreen ) Cancel( callback, userdata );
-		else ((delegate* unmanaged<nint, nint, nint, nint, int, nint, byte, void>)Api.Get( ref showOpenFileDialog, "SDL_ShowOpenFileDialog" ))( callback, userdata, window, filters, filterCount, defaultPath, (byte)(allowMany ? 1 : 0) );
+		else ((delegate* unmanaged< nint, nint, nint, nint, int, nint, byte, void >)Api.Get( ref showOpenFileDialog, "SDL_ShowOpenFileDialog" ))( callback, userdata, window, filters, filterCount, defaultPath, (byte)(allowMany ? 1 : 0) );
 	}
 
 	void ISdlStatic.ShowSaveFileDialog( IntPtr callback, IntPtr userdata, IntPtr window, IntPtr filters, int filterCount, IntPtr defaultPath )
 	{
 		if ( Hosting.Offscreen ) Cancel( callback, userdata );
-		else ((delegate* unmanaged<nint, nint, nint, nint, int, nint, void>)Api.Get( ref showSaveFileDialog, "SDL_ShowSaveFileDialog" ))( callback, userdata, window, filters, filterCount, defaultPath );
+		else ((delegate* unmanaged< nint, nint, nint, nint, int, nint, void >)Api.Get( ref showSaveFileDialog, "SDL_ShowSaveFileDialog" ))( callback, userdata, window, filters, filterCount, defaultPath );
 	}
 
-	nint Surface( nint window ) => ((delegate* unmanaged<nint, nint>)Api.Get( ref getWindowSurface, "SDL_GetWindowSurface" ))( window );
+	nint Surface( nint window ) => ((delegate* unmanaged< nint, nint >)Api.Get( ref getWindowSurface, "SDL_GetWindowSurface" ))( window );
 
-	bool Update( nint window ) => ((delegate* unmanaged<nint, byte>)Api.Get( ref updateWindowSurface, "SDL_UpdateWindowSurface" ))( window ) != 0;
+	bool Update( nint window ) => ((delegate* unmanaged< nint, byte >)Api.Get( ref updateWindowSurface, "SDL_UpdateWindowSurface" ))( window ) != 0;
 
 	bool ISdlStatic.FillWindowColor( IntPtr window, byte red, byte green, byte blue, byte alpha )
 	{
 		var surface = Surface( window );
 		if ( surface == 0 ) return false;
-		var color = ((delegate* unmanaged<nint, byte, byte, byte, byte, uint>)Api.Get( ref mapSurfaceRgba, "SDL_MapSurfaceRGBA" ))( surface, red, green, blue, alpha );
-		return ((delegate* unmanaged<nint, nint, uint, byte>)Api.Get( ref fillSurfaceRect, "SDL_FillSurfaceRect" ))( surface, 0, color ) != 0 && Update( window );
+		var color = ((delegate* unmanaged< nint, byte, byte, byte, byte, uint >)Api.Get( ref mapSurfaceRgba, "SDL_MapSurfaceRGBA" ))( surface, red, green, blue, alpha );
+		return ((delegate* unmanaged< nint, nint, uint, byte >)Api.Get( ref fillSurfaceRect, "SDL_FillSurfaceRect" ))( surface, 0, color ) != 0 && Update( window );
 	}
 
 	bool ISdlStatic.PresentWindowPixels( IntPtr window, int width, int height, IntPtr pixels, int pitch )
 	{
 		var target = Surface( window );
 		if ( target == 0 ) return false;
-		var source = ((delegate* unmanaged<int, int, uint, nint, int, nint>)Api.Get( ref createSurfaceFrom, "SDL_CreateSurfaceFrom" ))( width, height, PixelFormatRgba32, pixels, pitch );
+		var source = ((delegate* unmanaged< int, int, uint, nint, int, nint >)Api.Get( ref createSurfaceFrom, "SDL_CreateSurfaceFrom" ))( width, height, PixelFormatRgba32, pixels, pitch );
 		if ( source == 0 ) return false;
 		try
 		{
-			return ((delegate* unmanaged<nint, nint, nint, nint, byte>)Api.Get( ref blitSurface, "SDL_BlitSurface" ))( source, 0, target, 0 ) != 0 && Update( window );
+			return ((delegate* unmanaged< nint, nint, nint, nint, byte >)Api.Get( ref blitSurface, "SDL_BlitSurface" ))( source, 0, target, 0 ) != 0 && Update( window );
 		}
 		finally
 		{
-			((delegate* unmanaged<nint, void>)Api.Get( ref destroySurface, "SDL_DestroySurface" ))( source );
+			((delegate* unmanaged< nint, void >)Api.Get( ref destroySurface, "SDL_DestroySurface" ))( source );
 		}
 	}
 
@@ -312,9 +312,9 @@ internal sealed unsafe partial class SdlProvider
 	internal static nint Hwnd( nint window )
 	{
 		if ( !OperatingSystem.IsWindows() || window == 0 ) return 0;
-		var props = ((delegate* unmanaged<nint, uint>)Api.Get( ref getWindowProperties, "SDL_GetWindowProperties" ))( window );
+		var props = ((delegate* unmanaged< nint, uint >)Api.Get( ref getWindowProperties, "SDL_GetWindowProperties" ))( window );
 		using var key = new Utf8( "SDL.window.win32.hwnd" );
-		return ((delegate* unmanaged<uint, byte*, nint, nint>)Api.Get( ref getPointerProperty, "SDL_GetPointerProperty" ))( props, key.Pointer, 0 );
+		return ((delegate* unmanaged< uint, byte*, nint, nint >)Api.Get( ref getPointerProperty, "SDL_GetPointerProperty" ))( props, key.Pointer, 0 );
 	}
 
 	void ISdlStatic.SendWindowToBack( IntPtr window )

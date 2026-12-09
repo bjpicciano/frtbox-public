@@ -119,7 +119,7 @@ partial class PhysicsBody
 	void IIPhysicsBody.Sleep()
 	{
 		if ( Sleeping || Type == PhysicsBodyType.Static ) return;
-		SetState( BodyChange.Sleep | BodyChange.Velocity, linear: default(Vector3), angular: default(Vector3), sleeping: true );
+		SetState( BodyChange.Sleep | BodyChange.Velocity, linear: default( Vector3 ), angular: default( Vector3 ), sleeping: true );
 	}
 
 	bool IIPhysicsBody.IsSleeping() => Sleeping;
@@ -170,7 +170,7 @@ partial class PhysicsBody
 		Type = type;
 		const BodyChange changed = BodyChange.Mode | BodyChange.Mass | BodyChange.Velocity | BodyChange.Sleep;
 		if ( type == PhysicsBodyType.Dynamic ) Change( changed );
-		else if ( type == PhysicsBodyType.Static ) SetState( changed, linear: default(Vector3), angular: default(Vector3), sleeping: false );
+		else if ( type == PhysicsBodyType.Static ) SetState( changed, linear: default( Vector3 ), angular: default( Vector3 ), sleeping: false );
 		else SetState( changed, sleeping: false );
 	}
 

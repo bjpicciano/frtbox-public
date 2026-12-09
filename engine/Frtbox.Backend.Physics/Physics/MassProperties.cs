@@ -130,37 +130,37 @@ internal struct MassProperties
 			if ( off < 1e-12 * (Math.Abs( a[0, 0] ) + Math.Abs( a[1, 1] ) + Math.Abs( a[2, 2] ) + 1e-30) ) break;
 
 			for ( int p = 0; p < 2; p++ )
-			for ( int q = p + 1; q < 3; q++ )
-			{
-				if ( Math.Abs( a[p, q] ) < 1e-30 ) continue;
-				var theta = (a[q, q] - a[p, p]) / (2 * a[p, q]);
-				var t = Math.Sign( theta ) / (Math.Abs( theta ) + Math.Sqrt( theta * theta + 1 ));
-				if ( theta == 0 ) t = 1;
-				var c = 1 / Math.Sqrt( t * t + 1 );
-				var s = t * c;
+				for ( int q = p + 1; q < 3; q++ )
+				{
+					if ( Math.Abs( a[p, q] ) < 1e-30 ) continue;
+					var theta = (a[q, q] - a[p, p]) / (2 * a[p, q]);
+					var t = Math.Sign( theta ) / (Math.Abs( theta ) + Math.Sqrt( theta * theta + 1 ));
+					if ( theta == 0 ) t = 1;
+					var c = 1 / Math.Sqrt( t * t + 1 );
+					var s = t * c;
 
-				for ( int k = 0; k < 3; k++ )
-				{
-					var akp = a[k, p];
-					var akq = a[k, q];
-					a[k, p] = c * akp - s * akq;
-					a[k, q] = s * akp + c * akq;
+					for ( int k = 0; k < 3; k++ )
+					{
+						var akp = a[k, p];
+						var akq = a[k, q];
+						a[k, p] = c * akp - s * akq;
+						a[k, q] = s * akp + c * akq;
+					}
+					for ( int k = 0; k < 3; k++ )
+					{
+						var apk = a[p, k];
+						var aqk = a[q, k];
+						a[p, k] = c * apk - s * aqk;
+						a[q, k] = s * apk + c * aqk;
+					}
+					for ( int k = 0; k < 3; k++ )
+					{
+						var vkp = v[k, p];
+						var vkq = v[k, q];
+						v[k, p] = c * vkp - s * vkq;
+						v[k, q] = s * vkp + c * vkq;
+					}
 				}
-				for ( int k = 0; k < 3; k++ )
-				{
-					var apk = a[p, k];
-					var aqk = a[q, k];
-					a[p, k] = c * apk - s * aqk;
-					a[q, k] = s * apk + c * aqk;
-				}
-				for ( int k = 0; k < 3; k++ )
-				{
-					var vkp = v[k, p];
-					var vkq = v[k, q];
-					v[k, p] = c * vkp - s * vkq;
-					v[k, q] = s * vkp + c * vkq;
-				}
-			}
 		}
 
 		var x = new Vector3( (float)v[0, 0], (float)v[1, 0], (float)v[2, 0] );

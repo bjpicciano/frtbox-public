@@ -344,7 +344,8 @@ public sealed class SlangOutput
 			var ours = IsOurs( path );
 			if ( ours != true && !File.Exists( path ) ) return null;
 			if ( ours == false ) return new SlangOutput( [] );
-			if ( ours == true ) try
+			if ( ours is null ) { if ( attempt == ReadTries ) return null; Thread.Sleep( RetryMilliseconds * attempt ); continue; }
+			try
 			{
 				info.Refresh();
 				var time = info.LastWriteTimeUtc;

@@ -149,46 +149,46 @@ public sealed class WavFile
 				break;
 			case FormatMsAdpcm:
 			case FormatImaAdpcm:
-			{
-				if ( blockAlign == 0 ) throw new AudioFormatException( "ADPCM WAV has no block size" );
-				var ms = effective == FormatMsAdpcm;
-				// The block decoders keep per-channel state on the stack.
-				if ( channels > 8 ) throw new AudioFormatException( "ADPCM WAV with more than 8 channels" );
-				encoding = ms ? SourceEncoding.MsAdpcm : SourceEncoding.ImaAdpcm;
-				var header = (ms ? 7 : 4) * channels;
-				if ( blockAlign <= header ) throw new AudioFormatException( "ADPCM block smaller than its header" );
-				var computed = ms ? (blockAlign - header) * 2 / channels + 2 : (blockAlign - header) * 2 / channels + 1;
-				framesPerBlock = computed;
-				if ( f.Length >= 20 )
 				{
-					var declared = BinaryPrimitives.ReadUInt16LittleEndian( f[18..] );
-					if ( declared > 0 && declared <= computed ) framesPerBlock = declared;
-				}
-
-				if ( ms )
-				{
-					coefficients = StandardMsCoefficients;
-					if ( f.Length >= 22 )
+					if ( blockAlign == 0 ) throw new AudioFormatException( "ADPCM WAV has no block size" );
+					var ms = effective == FormatMsAdpcm;
+					// The block decoders keep per-channel state on the stack.
+					if ( channels > 8 ) throw new AudioFormatException( "ADPCM WAV with more than 8 channels" );
+					encoding = ms ? SourceEncoding.MsAdpcm : SourceEncoding.ImaAdpcm;
+					var header = (ms ? 7 : 4) * channels;
+					if ( blockAlign <= header ) throw new AudioFormatException( "ADPCM block smaller than its header" );
+					var computed = ms ? (blockAlign - header) * 2 / channels + 2 : (blockAlign - header) * 2 / channels + 1;
+					framesPerBlock = computed;
+					if ( f.Length >= 20 )
 					{
-						var count = BinaryPrimitives.ReadUInt16LittleEndian( f[20..] );
-						if ( count > 0 && f.Length >= 22 + count * 4 )
+						var declared = BinaryPrimitives.ReadUInt16LittleEndian( f[18..] );
+						if ( declared > 0 && declared <= computed ) framesPerBlock = declared;
+					}
+
+					if ( ms )
+					{
+						coefficients = StandardMsCoefficients;
+						if ( f.Length >= 22 )
 						{
-							coefficients = new short[count * 2];
-							for ( var i = 0; i < coefficients.Length; i++ ) coefficients[i] = BinaryPrimitives.ReadInt16LittleEndian( f[(22 + i * 2)..] );
+							var count = BinaryPrimitives.ReadUInt16LittleEndian( f[20..] );
+							if ( count > 0 && f.Length >= 22 + count * 4 )
+							{
+								coefficients = new short[count * 2];
+								for ( var i = 0; i < coefficients.Length; i++ ) coefficients[i] = BinaryPrimitives.ReadInt16LittleEndian( f[(22 + i * 2)..] );
+							}
 						}
 					}
-				}
 
-				var blocks = payload.Length / blockAlign;
-				var tail = payload.Length % blockAlign;
-				frames = (long)blocks * framesPerBlock + (tail > header ? (ms ? (tail - header) * 2 / channels + 2 : (tail - header) * 2 / channels + 1) : 0);
-				// The fact chunk trims the last block's padding. Some writers get it wrong (libsndfile writes the padded
-				// length divided by the channel count), so only a figure that lands inside the last block, and isn't that
-				// one, is believed: when in doubt, play the padding rather than cut audio.
-				if ( factFrames is { } fact && fact <= frames && fact > frames - framesPerBlock && (channels == 1 || fact != frames / channels) ) frames = fact;
-				bits = 16;
-				break;
-			}
+					var blocks = payload.Length / blockAlign;
+					var tail = payload.Length % blockAlign;
+					frames = (long)blocks * framesPerBlock + (tail > header ? (ms ? (tail - header) * 2 / channels + 2 : (tail - header) * 2 / channels + 1) : 0);
+					// The fact chunk trims the last block's padding. Some writers get it wrong (libsndfile writes the padded
+					// length divided by the channel count), so only a figure that lands inside the last block, and isn't that
+					// one, is believed: when in doubt, play the padding rather than cut audio.
+					if ( factFrames is { } fact && fact <= frames && fact > frames - framesPerBlock && (channels == 1 || fact != frames / channels) ) frames = fact;
+					bits = 16;
+					break;
+				}
 			default:
 				throw new AudioFormatException( $"Unsupported WAV format 0x{effective:x4}" );
 		}

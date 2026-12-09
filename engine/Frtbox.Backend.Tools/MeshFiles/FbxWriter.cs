@@ -89,7 +89,7 @@ internal static class FbxWriter
 		writer.Write( FooterId );
 		writer.Write( 0 );
 		writer.Flush();
-		int padding = (int)( 16 - stream.Position % 16 );
+		int padding = (int)(16 - stream.Position % 16);
 		writer.Write( new byte[padding] );
 		writer.Write( Version );
 		writer.Write( new byte[120] );
@@ -224,7 +224,7 @@ internal static class FbxWriter
 		stream.Position = start;
 		writer.Write( (uint)end );
 		stream.Position = start + 8;
-		writer.Write( (uint)( propertiesEnd - propertiesStart ) );
+		writer.Write( (uint)(propertiesEnd - propertiesStart) );
 		stream.Position = end;
 	}
 }

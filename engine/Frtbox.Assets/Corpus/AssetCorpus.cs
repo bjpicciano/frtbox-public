@@ -302,45 +302,45 @@ public static class AssetCorpus
 		switch ( file.Extension )
 		{
 			case "vmdl":
-			{
-				var model = modelReader.Parse( text, file.ResourcePath );
-				foreach ( var node in model.AllNodes ) CorpusReport.Count( report.NodeClasses, node.Class );
-				CountSkinRemaps( file, model, report );
-				return model;
-			}
+				{
+					var model = modelReader.Parse( text, file.ResourcePath );
+					foreach ( var node in model.AllNodes ) CorpusReport.Count( report.NodeClasses, node.Class );
+					CountSkinRemaps( file, model, report );
+					return model;
+				}
 
 			case "vmdl_prefab":
-			{
-				// Prefabs are counted where models expand them; here they only need to parse.
-				Kv3Reader.TryParse( text, out var document, out var error );
-				var prefab = new ResourceSource { SourcePath = file.ResourcePath, Kv3 = document };
-				if ( error is not null ) prefab.Diagnostics.Add( new AssetDiagnostic( AssetDiagnosticSeverity.Error, "parse-error", error.Message ) );
-				return prefab;
-			}
+				{
+					// Prefabs are counted where models expand them; here they only need to parse.
+					Kv3Reader.TryParse( text, out var document, out var error );
+					var prefab = new ResourceSource { SourcePath = file.ResourcePath, Kv3 = document };
+					if ( error is not null ) prefab.Diagnostics.Add( new AssetDiagnostic( AssetDiagnosticSeverity.Error, "parse-error", error.Message ) );
+					return prefab;
+				}
 
 			case "vmat":
-			{
-				var material = MaterialReader.Parse( text, file.ResourcePath );
-				foreach ( var (parameter, category) in material.Parameters )
 				{
-					CorpusReport.Count( report.MaterialParameters, parameter );
-					report.MaterialParameterCategories.TryAdd( parameter, category );
+					var material = MaterialReader.Parse( text, file.ResourcePath );
+					foreach ( var (parameter, category) in material.Parameters )
+					{
+						CorpusReport.Count( report.MaterialParameters, parameter );
+						report.MaterialParameterCategories.TryAdd( parameter, category );
+					}
+					foreach ( var texture in material.Textures )
+					{
+						CorpusReport.Count( report.TextureRoles, texture.Role );
+						if ( texture.Role == MaterialTextureRole.Unknown ) CorpusReport.Count( report.UnknownTextureParameters, texture.Parameter );
+					}
+					if ( material.ShaderPath.Length > 0 ) CorpusReport.Count( report.Shaders, material.ShaderPath );
+					return material;
 				}
-				foreach ( var texture in material.Textures )
-				{
-					CorpusReport.Count( report.TextureRoles, texture.Role );
-					if ( texture.Role == MaterialTextureRole.Unknown ) CorpusReport.Count( report.UnknownTextureParameters, texture.Parameter );
-				}
-				if ( material.ShaderPath.Length > 0 ) CorpusReport.Count( report.Shaders, material.ShaderPath );
-				return material;
-			}
 
 			case "vtex":
-			{
-				var texture = TextureReader.Parse( text, file.ResourcePath );
-				CorpusReport.Count( report.TextureFormats, texture.Format.ToString() );
-				return texture;
-			}
+				{
+					var texture = TextureReader.Parse( text, file.ResourcePath );
+					CorpusReport.Count( report.TextureFormats, texture.Format.ToString() );
+					return texture;
+				}
 
 			default:
 				return ResourceReader.Parse( text, file.ResourcePath );

@@ -39,7 +39,7 @@ public static class MeshLimits
 		if ( s.Tangents.Length != 0 && s.Tangents.Length != n ) { s.Tangents = []; problems.Add( "tangent count didn't match" ); }
 		if ( s.Colors.Length != 0 && s.Colors.Length != n ) { s.Colors = []; problems.Add( "colour count didn't match" ); }
 		s.UVs.RemoveAll( uv => uv.Length != n );
-		if ( s.BonesPerVertex > 0 && ( s.BoneIndices.Length != n * s.BonesPerVertex || s.BoneWeights.Length != n * s.BonesPerVertex ) )
+		if ( s.BonesPerVertex > 0 && (s.BoneIndices.Length != n * s.BonesPerVertex || s.BoneWeights.Length != n * s.BonesPerVertex) )
 		{
 			s.BonesPerVertex = 0;
 			s.BoneIndices = [];

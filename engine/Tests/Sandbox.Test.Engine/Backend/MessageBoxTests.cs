@@ -21,7 +21,7 @@ public class MessageBoxTests
 	[TestMethod]
 	public void NobodyIsThereForARunOfOursOrAHostWithoutAPerson()
 	{
-		bool There( Func<string, string> environment = null, HostMode mode = HostMode.Client, bool dedicated = false, bool interactive = true )
+		static bool There( Func<string, string> environment = null, HostMode mode = HostMode.Client, bool dedicated = false, bool interactive = true )
 			=> Platform.PersonThere( environment ?? Clean, mode, dedicated, interactive );
 
 		Assert.IsFalse( There( Environment( ("FRTBOX_NO_USER_STATE", "1") ) ) );

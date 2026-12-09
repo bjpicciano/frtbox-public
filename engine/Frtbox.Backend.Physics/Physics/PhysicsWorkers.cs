@@ -13,7 +13,7 @@ internal static unsafe class PhysicsWorkers
 
 	sealed class WorkItem
 	{
-		public delegate* unmanaged[Cdecl]<void*, void> Task;
+		public delegate* unmanaged[Cdecl]< void*, void > Task;
 		public void* Context;
 		public int State; // 0 queued, 1 running, 2 done
 		public int Holders; // the queue entry and the waiter
@@ -33,7 +33,7 @@ internal static unsafe class PhysicsWorkers
 			new Thread( Work ) { IsBackground = true, Name = $"Physics worker {i + 1}" }.Start();
 	}
 
-	public static void* Enqueue( delegate* unmanaged[Cdecl]<void*, void> task, void* taskContext )
+	public static void* Enqueue( delegate* unmanaged[Cdecl]< void*, void > task, void* taskContext )
 	{
 		if ( !spare.TryTake( out var item ) )
 		{

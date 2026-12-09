@@ -246,7 +246,7 @@ public static class ModelBuilder
 		var material = resolve( defaultCandidates );
 		// A surface the mesh file gives no material gets the engine's default one.
 		if ( material is null && sourceMaterial.Length == 0 ) material = resolve( [DefaultMaterial] );
-		if ( material is null ) data.Warnings.Add( $"material {( sourceMaterial.Length > 0 ? sourceMaterial : "(unnamed)" )}: none of {string.Join( ", ", defaultCandidates )} exists; using the error material" );
+		if ( material is null ) data.Warnings.Add( $"material {(sourceMaterial.Length > 0 ? sourceMaterial : "(unnamed)")}: none of {string.Join( ", ", defaultCandidates )} exists; using the error material" );
 		var s = new ModelSurface { Geometry = geometry, SourceMaterial = sourceMaterial, Material = material ?? "" };
 		foreach ( var skin in data.Skins )
 		{
@@ -294,18 +294,18 @@ public static class ModelBuilder
 					data.Collision.Add( new CollisionShape { Kind = CollisionShapeKind.Hull, Name = common.Name, SurfaceProperty = common.SurfaceProperty, CollisionTags = common.Tags, ParentBone = common.ParentBone, Points = [.. shape.HullVertices], MaxHullVertices = shape.MaxHullVertices } );
 					break;
 				case PhysicsShapeKind.HullFromFile or PhysicsShapeKind.MeshFromFile:
-				{
-					var request = fileShape < physicsRequests.Count ? physicsRequests[fileShape] : null;
-					fileShape++;
-					var scene = request is null ? null : mesh( request );
-					if ( scene is null )
 					{
-						data.Warnings.Add( $"{shape.Node.Location}: {shape.FileName} could not be loaded" );
+						var request = fileShape < physicsRequests.Count ? physicsRequests[fileShape] : null;
+						fileShape++;
+						var scene = request is null ? null : mesh( request );
+						if ( scene is null )
+						{
+							data.Warnings.Add( $"{shape.Node.Location}: {shape.FileName} could not be loaded" );
+							break;
+						}
+						AddFromSurfaces( data, shape, common, scene.Parts.Select( p => p.Surfaces ).ToList() );
 						break;
 					}
-					AddFromSurfaces( data, shape, common, scene.Parts.Select( p => p.Surfaces ).ToList() );
-					break;
-				}
 				case PhysicsShapeKind.HullFromRender or PhysicsShapeKind.MeshFromRender:
 					AddFromSurfaces( data, shape, common, [.. data.VisibleMeshes().Select( i => data.Meshes[i].Surfaces.Select( s => s.Geometry ).ToList() )] );
 					break;
@@ -355,12 +355,22 @@ public static class ModelBuilder
 		}
 		var result = new CollisionShape
 		{
-			Kind = s.Kind, Name = s.Name, SurfaceProperty = s.SurfaceProperty, CollisionTags = s.CollisionTags, ParentBone = s.ParentBone,
-			Transform = transform, Size = V( s.Size ), Radius = F( s.Radius ), Point0 = V( s.Point0 ), Point1 = V( s.Point1 ),
-			Points = points, Indices = indices, MaxHullVertices = s.MaxHullVertices,
+			Kind = s.Kind,
+			Name = s.Name,
+			SurfaceProperty = s.SurfaceProperty,
+			CollisionTags = s.CollisionTags,
+			ParentBone = s.ParentBone,
+			Transform = transform,
+			Size = V( s.Size ),
+			Radius = F( s.Radius ),
+			Point0 = V( s.Point0 ),
+			Point1 = V( s.Point1 ),
+			Points = points,
+			Indices = indices,
+			MaxHullVertices = s.MaxHullVertices,
 		};
 		if ( !changed ) return s;
-		warnings.Add( $"collision shape {( s.Name.Length > 0 ? s.Name : s.Kind.ToString() )} had sizes or positions that aren't finite or are beyond {MaxCollisionExtent:0} units; clamped" );
+		warnings.Add( $"collision shape {(s.Name.Length > 0 ? s.Name : s.Kind.ToString())} had sizes or positions that aren't finite or are beyond {MaxCollisionExtent:0} units; clamped" );
 		return result;
 	}
 
@@ -368,8 +378,14 @@ public static class ModelBuilder
 	{
 		CollisionShape Shape( CollisionShapeKind kind, Vector3[] points, int[] indices ) => new()
 		{
-			Kind = kind, Name = common.Name, SurfaceProperty = common.SurfaceProperty, CollisionTags = common.Tags, ParentBone = common.ParentBone,
-			Points = points, Indices = indices, MaxHullVertices = shape.MaxHullVertices,
+			Kind = kind,
+			Name = common.Name,
+			SurfaceProperty = common.SurfaceProperty,
+			CollisionTags = common.Tags,
+			ParentBone = common.ParentBone,
+			Points = points,
+			Indices = indices,
+			MaxHullVertices = shape.MaxHullVertices,
 		};
 		bool mesh = shape.Kind is PhysicsShapeKind.MeshFromFile or PhysicsShapeKind.MeshFromRender;
 		if ( mesh )

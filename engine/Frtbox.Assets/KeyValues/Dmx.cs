@@ -121,16 +121,16 @@ public static class DmxTextReader
 				case "bool":
 					return new KVBool( text.Trim() is "1" or "true" );
 				case "vector2" or "vector3" or "vector4" or "color" or "qangle" or "quaternion" or "matrix":
-				{
-					var parts = text.Split( ' ', StringSplitOptions.RemoveEmptyEntries );
-					var array = new KVArray();
-					foreach ( var part in parts )
 					{
-						if ( !double.TryParse( part, NumberStyles.Float, CultureInfo.InvariantCulture, out var n ) ) return new KVString( text ) { Flags = type };
-						array.Add( new KVDouble( n, part ) );
+						var parts = text.Split( ' ', StringSplitOptions.RemoveEmptyEntries );
+						var array = new KVArray();
+						foreach ( var part in parts )
+						{
+							if ( !double.TryParse( part, NumberStyles.Float, CultureInfo.InvariantCulture, out var n ) ) return new KVString( text ) { Flags = type };
+							array.Add( new KVDouble( n, part ) );
+						}
+						return array;
 					}
-					return array;
-				}
 				default:
 					return new KVString( text ) { Flags = type };
 			}

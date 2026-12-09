@@ -84,7 +84,7 @@ internal static unsafe class DebugDraw
 	static readonly ConcurrentDictionary<ulong, Outline> outlines = new();
 
 	[ThreadStatic] static PhysicsWorld drawing;
-	[ThreadStatic] static delegate* unmanaged[Stdcall]<Args*, void> sink;
+	[ThreadStatic] static delegate* unmanaged[Stdcall]< Args*, void > sink;
 
 	public static void Describe( ref b3WorldDef def )
 	{
@@ -126,7 +126,7 @@ internal static unsafe class DebugDraw
 		{
 			if ( !world.HasWorld ) return;
 			drawing = world;
-			sink = (delegate* unmanaged[Stdcall]<Args*, void>)callback;
+			sink = (delegate* unmanaged[Stdcall]< Args*, void >)callback;
 			B3.b3World_Draw( world.Id, &draw, ulong.MaxValue );
 		}
 		finally
@@ -262,12 +262,12 @@ internal static unsafe class DebugDraw
 	static void Arc( Span<Vector3> points, Span<int> edges, ref int count, Vector3 center, Rotation rotation, Vector3 x, Vector3 y, float radius, int from, int steps )
 	{
 		for ( int i = 0; i < steps; i++ )
-		for ( int k = 0; k < 2; k++ )
-		{
-			var angle = MathF.PI * 2 * (from + i + k) / Segments;
-			edges[count] = count;
-			points[count++] = center + rotation * ((x * MathF.Cos( angle ) + y * MathF.Sin( angle )) * radius);
-		}
+			for ( int k = 0; k < 2; k++ )
+			{
+				var angle = MathF.PI * 2 * (from + i + k) / Segments;
+				edges[count] = count;
+				points[count++] = center + rotation * ((x * MathF.Cos( angle ) + y * MathF.Sin( angle )) * radius);
+			}
 	}
 
 	[UnmanagedCallersOnly( CallConvs = [typeof( CallConvCdecl )] )]

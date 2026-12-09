@@ -244,12 +244,12 @@ partial class PhysicsWorld
 		var capsuleA = a.Capsule;
 		switch ( (a.Type, b.Type) )
 		{
-			case (b3ShapeType.b3_sphereShape, b3ShapeType.b3_sphereShape): B3.b3CollideSpheres( m, ManifoldCapacity, &sphereA, &sphereB, bToA ); break;
-			case (b3ShapeType.b3_capsuleShape, b3ShapeType.b3_sphereShape): B3.b3CollideCapsuleAndSphere( m, ManifoldCapacity, &capsuleA, &sphereB, bToA ); break;
-			case (b3ShapeType.b3_capsuleShape, b3ShapeType.b3_capsuleShape): B3.b3CollideCapsules( m, ManifoldCapacity, &capsuleA, &capsuleB, bToA ); break;
-			case (b3ShapeType.b3_hullShape, b3ShapeType.b3_sphereShape): B3.b3CollideHullAndSphere( m, ManifoldCapacity, a.Hull, &sphereB, bToA, &simplex ); break;
-			case (b3ShapeType.b3_hullShape, b3ShapeType.b3_capsuleShape): B3.b3CollideHullAndCapsule( m, ManifoldCapacity, a.Hull, &capsuleB, bToA, &simplex ); break;
-			case (b3ShapeType.b3_hullShape, b3ShapeType.b3_hullShape): B3.b3CollideHulls( m, ManifoldCapacity, a.Hull, b.Hull, bToA, &sat ); break;
+			case (b3ShapeType.b3_sphereShape, b3ShapeType.b3_sphereShape ): B3.b3CollideSpheres( m, ManifoldCapacity, &sphereA, &sphereB, bToA ); break;
+			case (b3ShapeType.b3_capsuleShape, b3ShapeType.b3_sphereShape ): B3.b3CollideCapsuleAndSphere( m, ManifoldCapacity, &capsuleA, &sphereB, bToA ); break;
+			case (b3ShapeType.b3_capsuleShape, b3ShapeType.b3_capsuleShape ): B3.b3CollideCapsules( m, ManifoldCapacity, &capsuleA, &capsuleB, bToA ); break;
+			case (b3ShapeType.b3_hullShape, b3ShapeType.b3_sphereShape ): B3.b3CollideHullAndSphere( m, ManifoldCapacity, a.Hull, &sphereB, bToA, &simplex ); break;
+			case (b3ShapeType.b3_hullShape, b3ShapeType.b3_capsuleShape ): B3.b3CollideHullAndCapsule( m, ManifoldCapacity, a.Hull, &capsuleB, bToA, &simplex ); break;
+			case (b3ShapeType.b3_hullShape, b3ShapeType.b3_hullShape ): B3.b3CollideHulls( m, ManifoldCapacity, a.Hull, b.Hull, bToA, &sat ); break;
 		}
 	}
 

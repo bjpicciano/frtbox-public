@@ -28,10 +28,25 @@ public static class FbxGlobalSettings
 			double? mode = binary ? ReadBinary( file, "TimeMode" ) : ReadAscii( file, "TimeMode" );
 			double? custom = binary ? ReadBinary( file, "CustomFrameRate" ) : ReadAscii( file, "CustomFrameRate" );
 			// FBX SDK's EMode order.
-			float rate = (int)( mode ?? 0 ) switch
+			float rate = (int)(mode ?? 0) switch
 			{
-				1 => 120, 2 => 100, 3 => 60, 4 => 50, 5 => 48, 6 or 7 => 30, 8 or 9 => 29.97f, 10 => 25, 11 => 24, 12 => 1000,
-				13 => 23.976f, 14 => (float)( custom ?? 30 ), 15 => 96, 16 => 72, 17 => 59.94f, 18 => 119.88f, _ => 30,
+				1 => 120,
+				2 => 100,
+				3 => 60,
+				4 => 50,
+				5 => 48,
+				6 or 7 => 30,
+				8 or 9 => 29.97f,
+				10 => 25,
+				11 => 24,
+				12 => 1000,
+				13 => 23.976f,
+				14 => (float)(custom ?? 30),
+				15 => 96,
+				16 => 72,
+				17 => 59.94f,
+				18 => 119.88f,
+				_ => 30,
 			};
 			return rate > 0 && rate <= 1000 ? rate : 30;
 		}
@@ -89,15 +104,15 @@ public static class FbxGlobalSettings
 		if ( wide )
 		{
 			end = (long)BinaryPrimitives.ReadUInt64LittleEndian( file[o..] );
-			count = (long)BinaryPrimitives.ReadUInt64LittleEndian( file[( o + 8 )..] );
-			length = (long)BinaryPrimitives.ReadUInt64LittleEndian( file[( o + 16 )..] );
+			count = (long)BinaryPrimitives.ReadUInt64LittleEndian( file[(o + 8)..] );
+			length = (long)BinaryPrimitives.ReadUInt64LittleEndian( file[(o + 16)..] );
 			o += 24;
 		}
 		else
 		{
 			end = BinaryPrimitives.ReadUInt32LittleEndian( file[o..] );
-			count = BinaryPrimitives.ReadUInt32LittleEndian( file[( o + 4 )..] );
-			length = BinaryPrimitives.ReadUInt32LittleEndian( file[( o + 8 )..] );
+			count = BinaryPrimitives.ReadUInt32LittleEndian( file[(o + 4)..] );
+			length = BinaryPrimitives.ReadUInt32LittleEndian( file[(o + 8)..] );
 			o += 12;
 		}
 		int nameLength = file[o];

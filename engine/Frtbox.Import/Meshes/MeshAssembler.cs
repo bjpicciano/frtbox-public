@@ -83,7 +83,7 @@ public static class MeshAssembler
 		if ( scene.Bounds() is not { } b ) return Vector3.Zero;
 		static float Axis( MeshOriginAlignment a, float min, float max ) => a switch
 		{
-			MeshOriginAlignment.BoundsCenter => -( min + max ) / 2,
+			MeshOriginAlignment.BoundsCenter => -(min + max) / 2,
 			MeshOriginAlignment.BoundsMin => -min,
 			MeshOriginAlignment.BoundsMax => -max,
 			_ => 0,
@@ -153,7 +153,7 @@ public static class MeshAssembler
 		var unmirrored = parent * Matrix4x4.CreateScale( mirror );
 		float s = MathF.Cbrt( MathF.Abs( unmirrored.GetDeterminant() ) );
 		if ( s < 1e-12f ) return Quaternion.Identity;
-		return Quaternion.Normalize( Quaternion.CreateFromRotationMatrix( unmirrored * ( 1 / s ) ) );
+		return Quaternion.Normalize( Quaternion.CreateFromRotationMatrix( unmirrored * (1 / s) ) );
 	}
 
 	public static MeshSurface TransformSurface( MeshSurface s, Matrix4x4 m )

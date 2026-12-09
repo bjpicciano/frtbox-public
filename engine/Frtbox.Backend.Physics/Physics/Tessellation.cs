@@ -40,13 +40,13 @@ internal static class Tessellation
 
 		int rows = (vertices.Count - start) / Segments;
 		for ( int row = 0; row + 1 < rows; row++ )
-		for ( int seg = 0; seg < Segments; seg++ )
-		{
-			int next = (seg + 1) % Segments;
-			int i0 = start + row * Segments + seg, i1 = start + row * Segments + next;
-			int i2 = start + (row + 1) * Segments + seg, i3 = start + (row + 1) * Segments + next;
-			indices.Add( i0 ); indices.Add( i2 ); indices.Add( i1 );
-			indices.Add( i1 ); indices.Add( i2 ); indices.Add( i3 );
-		}
+			for ( int seg = 0; seg < Segments; seg++ )
+			{
+				int next = (seg + 1) % Segments;
+				int i0 = start + row * Segments + seg, i1 = start + row * Segments + next;
+				int i2 = start + (row + 1) * Segments + seg, i3 = start + (row + 1) * Segments + next;
+				indices.Add( i0 ); indices.Add( i2 ); indices.Add( i1 );
+				indices.Add( i1 ); indices.Add( i2 ); indices.Add( i3 );
+			}
 	}
 }

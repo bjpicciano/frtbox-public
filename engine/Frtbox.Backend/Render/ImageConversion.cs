@@ -180,15 +180,15 @@ internal sealed unsafe class ImageConversion : IImageLoaderStatic
 			case ImageFormat.RGB323232F: { var f = (float*)p; return new( f[0], f[1], f[2], 1 ); }
 			case ImageFormat.RGBA32323232F: { var f = (float*)p; return new( f[0], f[1], f[2], f[3] ); }
 			case ImageFormat.RGBA1010102:
-			{
-				var v = *(uint*)p;
-				return new( (v & 1023) * Unorm10, ((v >> 10) & 1023) * Unorm10, ((v >> 20) & 1023) * Unorm10, (v >> 30) / 3f );
-			}
+				{
+					var v = *(uint*)p;
+					return new( (v & 1023) * Unorm10, ((v >> 10) & 1023) * Unorm10, ((v >> 20) & 1023) * Unorm10, (v >> 30) / 3f );
+				}
 			case ImageFormat.BGRA1010102:
-			{
-				var v = *(uint*)p;
-				return new( ((v >> 20) & 1023) * Unorm10, ((v >> 10) & 1023) * Unorm10, (v & 1023) * Unorm10, (v >> 30) / 3f );
-			}
+				{
+					var v = *(uint*)p;
+					return new( ((v >> 20) & 1023) * Unorm10, ((v >> 10) & 1023) * Unorm10, (v & 1023) * Unorm10, (v >> 30) / 3f );
+				}
 			default: return default;
 		}
 	}

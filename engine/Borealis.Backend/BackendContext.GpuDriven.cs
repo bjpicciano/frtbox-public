@@ -2565,7 +2565,7 @@ internal sealed partial class BackendContext
 			(visibility.DemandFrame[at], visibility.DemandDeviceFrame[at], visibility.DemandKinds[at]) = (frame, device.Gpu.FrameNumber, kinds);
 			r.List.Barrier( PipelineStage.Transfer, MemoryAccess.TransferRead, PipelineStage.Transfer | PipelineStage.ComputeShader, MemoryAccess.TransferWrite | MemoryAccess.ShaderWrite );
 		}
-		device.ZeroNewMask( r.List, visibility.Mask ); // f&rtbox: a new mask can hold another buffer's bits past the used range
+		device.ZeroNewMask( r.List, visibility.Mask ); /* f&rtbox: a new mask can hold another buffer's bits past the used range */
 		// Clear dirty words when the list is complete. Otherwise clear the used range, clamped to the view's actual
 		// mask capacity.
 		if ( !ClearDirtyWords( visibility ) )

@@ -29,7 +29,7 @@ engine/Borealis.Backend/TextureStreamer.cs	29	46
 engine/Borealis.Backend/Upscalers/TemporalUpscaler.cs	5	0
 engine/Borealis.Slang/Cache/CompileCache.cs	12	4
 engine/Borealis.Slang/Cache/ShaderCacheFile.cs	3	2
-engine/Borealis.Slang/Cache/SlangOutput.cs	115	4
+engine/Borealis.Slang/Cache/SlangOutput.cs	115	3
 engine/Borealis.Slang/Compiler/SlangCompiler.Offline.cs	20	8
 engine/Borealis.Slang/Compiler/SlangCompiler.Passes.cs	1	1
 engine/Borealis.Slang/Compiler/SpirvOptimizer.cs	8	1
@@ -305,7 +305,7 @@ engine/Tests/Sandbox.Test.Integration/Addon/BuiltInTests.cs	1	10
 engine/Tests/Sandbox.Test.Integration/Data/MaterialDescriptions/unlit.txt	1	0
 engine/Tests/Sandbox.Test.Integration/Engine/Audio.cs	35	0
 engine/Tests/Sandbox.Test.Integration/Engine/GameShaderConversionTests.cs	2	2
-engine/Tests/Sandbox.Test.Integration/Engine/Material.cs	12	1
+engine/Tests/Sandbox.Test.Integration/Engine/Material.cs	11	0
 engine/Tests/Sandbox.Test.Integration/Engine/RuntimeModelWorlds.cs	1	1
 engine/Tests/Sandbox.Test.Integration/Engine/ShaderActiveIf.cs	7	11
 engine/Tests/Sandbox.Test.Integration/Engine/ShaderCompileRouteTest.cs	6	5

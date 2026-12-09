@@ -621,10 +621,18 @@ internal sealed class StateMachineState : PoseState
 
 		return easing switch
 		{
-			Easing.InQuad => In( t, 2 ), Easing.OutQuad => Out( t, 2 ), Easing.InOutQuad => InOut( t, 2 ),
-			Easing.InCubic => In( t, 3 ), Easing.OutCubic => Out( t, 3 ), Easing.InOutCubic => InOut( t, 3 ),
-			Easing.InQuart => In( t, 4 ), Easing.OutQuart => Out( t, 4 ), Easing.InOutQuart => InOut( t, 4 ),
-			Easing.InQuint => In( t, 5 ), Easing.OutQuint => Out( t, 5 ), Easing.InOutQuint => InOut( t, 5 ),
+			Easing.InQuad => In( t, 2 ),
+			Easing.OutQuad => Out( t, 2 ),
+			Easing.InOutQuad => InOut( t, 2 ),
+			Easing.InCubic => In( t, 3 ),
+			Easing.OutCubic => Out( t, 3 ),
+			Easing.InOutCubic => InOut( t, 3 ),
+			Easing.InQuart => In( t, 4 ),
+			Easing.OutQuart => Out( t, 4 ),
+			Easing.InOutQuart => InOut( t, 4 ),
+			Easing.InQuint => In( t, 5 ),
+			Easing.OutQuint => Out( t, 5 ),
+			Easing.InOutQuint => InOut( t, 5 ),
 			_ => t,
 		};
 	}

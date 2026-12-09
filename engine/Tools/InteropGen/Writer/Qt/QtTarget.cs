@@ -104,7 +104,7 @@ public sealed class QtTarget
 
 	public bool IsStub( Class c ) => StubClasses.Contains( c.NativeNameWithNamespace );
 
-	public bool IsStub( Class c, Function f ) => ( IsStub( c ) && !GlueFunctions.Contains( Key( f ) ) ) || StubFunctions.Contains( Key( f ) );
+	public bool IsStub( Class c, Function f ) => (IsStub( c ) && !GlueFunctions.Contains( Key( f ) )) || StubFunctions.Contains( Key( f ) );
 
 	public string Body( Function f )
 	{

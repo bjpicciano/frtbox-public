@@ -9,16 +9,16 @@ internal static unsafe class AutomationInput
 	// QEvent::Type
 	public const int MouseButtonPress = 2, MouseButtonRelease = 3, MouseButtonDblClick = 4, MouseMove = 5, KeyPress = 6, KeyRelease = 7;
 
-	static delegate* unmanaged<IntPtr, int, double, double, int, int, int, int> mouse;
-	static delegate* unmanaged<IntPtr, double, double, int, int, int> wheel;
-	static delegate* unmanaged<IntPtr, int, int, int, char*, int> key;
+	static delegate* unmanaged< IntPtr, int, double, double, int, int, int, int > mouse;
+	static delegate* unmanaged< IntPtr, double, double, int, int, int > wheel;
+	static delegate* unmanaged< IntPtr, int, int, int, char*, int > key;
 
 	internal static void Install( IntPtr glue )
 	{
 		if ( !ToolFramework.Automation ) return;
-		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_input_mouse", out var m ) ) mouse = (delegate* unmanaged<IntPtr, int, double, double, int, int, int, int>)m;
-		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_input_wheel", out var w ) ) wheel = (delegate* unmanaged<IntPtr, double, double, int, int, int>)w;
-		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_input_key", out var k ) ) key = (delegate* unmanaged<IntPtr, int, int, int, char*, int>)k;
+		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_input_mouse", out var m ) ) mouse = (delegate* unmanaged< IntPtr, int, double, double, int, int, int, int >)m;
+		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_input_wheel", out var w ) ) wheel = (delegate* unmanaged< IntPtr, double, double, int, int, int >)w;
+		if ( NativeLibrary.TryGetExport( glue, "frtbox_qtglue_test_input_key", out var k ) ) key = (delegate* unmanaged< IntPtr, int, int, int, char*, int >)k;
 	}
 
 	// Qt::MouseButton and Qt::KeyboardModifiers values.

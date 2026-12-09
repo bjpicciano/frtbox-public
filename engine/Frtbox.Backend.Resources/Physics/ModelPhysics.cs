@@ -76,17 +76,17 @@ internal static class ModelPhysics
 					break;
 
 				case CollisionShapeKind.Box:
-				{
-					var h = shape.Size / 2;
-					var corners = new List<Vector3>( 8 );
-					for ( int i = 0; i < 8; i++ )
 					{
-						var local = new N.Vector3( (i & 1) == 0 ? -h.X : h.X, (i & 2) == 0 ? -h.Y : h.Y, (i & 4) == 0 ? -h.Z : h.Z );
-						corners.Add( P( N.Vector3.Transform( local, shape.Transform ) ) );
+						var h = shape.Size / 2;
+						var corners = new List<Vector3>( 8 );
+						for ( int i = 0; i < 8; i++ )
+						{
+							var local = new N.Vector3( (i & 1) == 0 ? -h.X : h.X, (i & 2) == 0 ? -h.Y : h.Y, (i & 4) == 0 ? -h.Z : h.Z );
+							corners.Add( P( N.Vector3.Transform( local, shape.Transform ) ) );
+						}
+						part.Shapes.Add( new PhysicsShape { Kind = PhysicsShapeKind.Hull, Points = [.. corners], Surface = surface, Attribute = attribute } );
+						break;
 					}
-					part.Shapes.Add( new PhysicsShape { Kind = PhysicsShapeKind.Hull, Points = [.. corners], Surface = surface, Attribute = attribute } );
-					break;
-				}
 
 				case CollisionShapeKind.Cylinder:
 					part.Shapes.Add( new PhysicsShape { Kind = PhysicsShapeKind.Hull, Points = [.. Cylinder( shape.Point0, shape.Point1, shape.Radius ).Select( P )], Surface = surface, Attribute = attribute } );

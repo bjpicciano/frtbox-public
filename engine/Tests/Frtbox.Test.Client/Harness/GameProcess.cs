@@ -30,7 +30,7 @@ sealed class GameProcess : IDisposable
 	}
 
 	public static GameProcess Server( string project, int localPort, params string[] extra ) =>
-		Start( "server", OperatingSystem.IsWindows() ? "frtbox-server.exe" : "frtbox-server", [ "+game", project, "+net_allow_local", "1", "+net_local_port", localPort.ToString(), .. extra ] );
+		Start( "server", OperatingSystem.IsWindows() ? "frtbox-server.exe" : "frtbox-server", ["+game", project, "+net_allow_local", "1", "+net_local_port", localPort.ToString(), .. extra] );
 
 	public static GameProcess Other( string name, string exe, string workingDirectory, IDictionary<string, string> environment, params string[] args )
 	{
@@ -48,7 +48,7 @@ sealed class GameProcess : IDisposable
 	}
 
 	public static GameProcess Player( string name, string project, int localPort, bool mcp = false, params string[] extra ) =>
-		Start( name, ClientExe, [ "+game", project, "+net_local_port", localPort.ToString(), "-logconsole", .. mcp ? new[] { "-mcp" } : [], .. extra ] );
+		Start( name, ClientExe, ["+game", project, "+net_local_port", localPort.ToString(), "-logconsole", .. mcp ? new[] { "-mcp" } : [], .. extra] );
 
 	static string ClientExe => OperatingSystem.IsWindows() ? "frtbox.exe" : "frtbox";
 

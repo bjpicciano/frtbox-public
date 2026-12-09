@@ -54,7 +54,7 @@ public static class MaterialTranslator
 		if ( StandardShaders.Contains( path ) ) return MaterialShaderKind.Standard;
 		if ( path.Equals( "shaders/sky.shader", StringComparison.OrdinalIgnoreCase ) ) return MaterialShaderKind.Sky;
 		if ( path.Equals( "shaders/error.shader", StringComparison.OrdinalIgnoreCase ) ) return MaterialShaderKind.Error;
-		var leaf = path[( path.LastIndexOf( '/' ) + 1 )..];
+		var leaf = path[(path.LastIndexOf( '/' ) + 1)..];
 		if ( leaf.StartsWith( "tools_", StringComparison.OrdinalIgnoreCase ) || leaf is "unlit.shader" or "line.shader" or "sprite.shader" ) return MaterialShaderKind.Unlit;
 		return MaterialShaderKind.Standard;
 	}
@@ -125,14 +125,14 @@ public static class MaterialTranslator
 		foreach ( var t in m.Textures )
 		{
 			if ( t.Layer is not null ) data.Warnings.Add( $"{t.Parameter}: layered (blend) materials draw layer A only" );
-			else if ( !Slots.Any( s => s.Role == t.Role ) && !( t.Role == MaterialTextureRole.Glossiness && data.Features.HasFlag( MaterialFeatures.GlossinessTexture ) ) ) data.Warnings.Add( $"{t.Parameter} ({t.Role}) is not used by the standard material" );
+			else if ( !Slots.Any( s => s.Role == t.Role ) && !(t.Role == MaterialTextureRole.Glossiness && data.Features.HasFlag( MaterialFeatures.GlossinessTexture )) ) data.Warnings.Add( $"{t.Parameter} ({t.Role}) is not used by the standard material" );
 		}
 	}
 
 	static void Sky( MaterialSource m, MaterialData data )
 	{
 		var sky = m.Textures.FirstOrDefault( t => t.Parameter.Equals( "SkyTexture", StringComparison.OrdinalIgnoreCase ) ) ?? m.Textures.FirstOrDefault();
-		data.Textures.Add( new MaterialTextureBinding( "g_tSky", sky?.Path, sky?.Constant ?? ( sky?.Path is null ? [0.5f, 0.5f, 0.5f, 1] : null ),new TextureImportSettings { Kind = TextureKind.Hdr, Mipmaps = false } ) );
+		data.Textures.Add( new MaterialTextureBinding( "g_tSky", sky?.Path, sky?.Constant ?? (sky?.Path is null ? [0.5f, 0.5f, 0.5f, 1] : null), new TextureImportSettings { Kind = TextureKind.Hdr, Mipmaps = false } ) );
 		// Exposure biases are in stops; the render-only one changes what is drawn, not what the sky lights.
 		data.Floats["g_flBrightnessExposureBias"] = Scalar( m, data, "g_flBrightnessExposureBias", 0 );
 		data.Floats["g_flRenderOnlyExposureBias"] = Scalar( m, data, "g_flRenderOnlyExposureBias", 0 );

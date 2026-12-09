@@ -259,8 +259,8 @@ internal sealed class ConvexHull
 	{
 		var faces = new Dictionary<(int, int), int>();
 		for ( int t = 0; t < Triangles.Length; t += 3 )
-		for ( int k = 0; k < 3; k++ )
-			faces[(Triangles[t + k], Triangles[t + (k + 1) % 3])] = t / 3;
+			for ( int k = 0; k < 3; k++ )
+				faces[(Triangles[t + k], Triangles[t + (k + 1) % 3])] = t / 3;
 
 		var edges = new List<(int, int)>();
 		foreach ( var ((a, b), face) in faces )

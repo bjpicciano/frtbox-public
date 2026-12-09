@@ -29,8 +29,15 @@ internal sealed class PhysicsShape
 
 	public PhysicsShape With( int surface ) => new()
 	{
-		Kind = Kind, Point0 = Point0, Point1 = Point1, Radius = Radius, Points = Points, Indices = Indices, TriangleSurfaces = TriangleSurfaces,
-		Surface = surface, Attribute = Attribute,
+		Kind = Kind,
+		Point0 = Point0,
+		Point1 = Point1,
+		Radius = Radius,
+		Points = Points,
+		Indices = Indices,
+		TriangleSurfaces = TriangleSurfaces,
+		Surface = surface,
+		Attribute = Attribute,
 	};
 
 	public BBox Bounds => Kind switch

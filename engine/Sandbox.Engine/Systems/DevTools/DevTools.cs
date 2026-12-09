@@ -91,7 +91,7 @@ internal static partial class DevTools
 
 	internal static void Open()
 	{
-		if ( !Frtbox.ExportMenu.DeveloperConsole ) return; // f&rtbox: an export has them only when exported with its developer console
+		if ( !Frtbox.ExportMenu.DeveloperConsole ) return; /* f&rtbox: an export has them only when exported with its developer console */
 		// The editor shows them in a dock instead of a window
 		if ( ShowDock is not null )
 		{

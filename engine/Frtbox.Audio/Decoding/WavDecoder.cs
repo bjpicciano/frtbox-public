@@ -59,57 +59,57 @@ public sealed class WavDecoder : IAudioDecoder, IGuardedDecoder
 		switch ( _wav.Encoding )
 		{
 			case SourceEncoding.Pcm8:
-			{
-				var src = data.Slice( (int)(_position * channels), n );
-				for ( var i = 0; i < n; i++ ) dst[i] = (src[i] - 128) * (1f / 128);
-				break;
-			}
-			case SourceEncoding.Pcm16:
-			{
-				var src = data.Slice( (int)(_position * channels * 2), n * 2 );
-				for ( var i = 0; i < n; i++ ) dst[i] = BinaryPrimitives.ReadInt16LittleEndian( src[(i * 2)..] ) * (1f / 32768);
-				break;
-			}
-			case SourceEncoding.Pcm24:
-			{
-				var src = data.Slice( (int)(_position * channels * 3), n * 3 );
-				for ( var i = 0; i < n; i++ )
 				{
-					var v = src[i * 3] | src[i * 3 + 1] << 8 | (sbyte)src[i * 3 + 2] << 16;
-					dst[i] = v * (1f / 8388608);
+					var src = data.Slice( (int)(_position * channels), n );
+					for ( var i = 0; i < n; i++ ) dst[i] = (src[i] - 128) * (1f / 128);
+					break;
 				}
-				break;
-			}
+			case SourceEncoding.Pcm16:
+				{
+					var src = data.Slice( (int)(_position * channels * 2), n * 2 );
+					for ( var i = 0; i < n; i++ ) dst[i] = BinaryPrimitives.ReadInt16LittleEndian( src[(i * 2)..] ) * (1f / 32768);
+					break;
+				}
+			case SourceEncoding.Pcm24:
+				{
+					var src = data.Slice( (int)(_position * channels * 3), n * 3 );
+					for ( var i = 0; i < n; i++ )
+					{
+						var v = src[i * 3] | src[i * 3 + 1] << 8 | (sbyte)src[i * 3 + 2] << 16;
+						dst[i] = v * (1f / 8388608);
+					}
+					break;
+				}
 			case SourceEncoding.Pcm32:
-			{
-				var src = data.Slice( (int)(_position * channels * 4), n * 4 );
-				for ( var i = 0; i < n; i++ ) dst[i] = BinaryPrimitives.ReadInt32LittleEndian( src[(i * 4)..] ) * (1f / 2147483648f);
-				break;
-			}
+				{
+					var src = data.Slice( (int)(_position * channels * 4), n * 4 );
+					for ( var i = 0; i < n; i++ ) dst[i] = BinaryPrimitives.ReadInt32LittleEndian( src[(i * 4)..] ) * (1f / 2147483648f);
+					break;
+				}
 			case SourceEncoding.Float32:
-			{
-				var src = data.Slice( (int)(_position * channels * 4), n * 4 );
-				for ( var i = 0; i < n; i++ ) dst[i] = Finite( BinaryPrimitives.ReadSingleLittleEndian( src[(i * 4)..] ) );
-				break;
-			}
+				{
+					var src = data.Slice( (int)(_position * channels * 4), n * 4 );
+					for ( var i = 0; i < n; i++ ) dst[i] = Finite( BinaryPrimitives.ReadSingleLittleEndian( src[(i * 4)..] ) );
+					break;
+				}
 			case SourceEncoding.Float64:
-			{
-				var src = data.Slice( (int)(_position * channels * 8), n * 8 );
-				for ( var i = 0; i < n; i++ ) dst[i] = Finite( (float)BinaryPrimitives.ReadDoubleLittleEndian( src[(i * 8)..] ) );
-				break;
-			}
+				{
+					var src = data.Slice( (int)(_position * channels * 8), n * 8 );
+					for ( var i = 0; i < n; i++ ) dst[i] = Finite( (float)BinaryPrimitives.ReadDoubleLittleEndian( src[(i * 8)..] ) );
+					break;
+				}
 			case SourceEncoding.MuLaw:
-			{
-				var src = data.Slice( (int)(_position * channels), n );
-				for ( var i = 0; i < n; i++ ) dst[i] = G711.MuLaw( src[i] ) * (1f / 32768);
-				break;
-			}
+				{
+					var src = data.Slice( (int)(_position * channels), n );
+					for ( var i = 0; i < n; i++ ) dst[i] = G711.MuLaw( src[i] ) * (1f / 32768);
+					break;
+				}
 			case SourceEncoding.ALaw:
-			{
-				var src = data.Slice( (int)(_position * channels), n );
-				for ( var i = 0; i < n; i++ ) dst[i] = G711.ALaw( src[i] ) * (1f / 32768);
-				break;
-			}
+				{
+					var src = data.Slice( (int)(_position * channels), n );
+					for ( var i = 0; i < n; i++ ) dst[i] = G711.ALaw( src[i] ) * (1f / 32768);
+					break;
+				}
 			case SourceEncoding.MsAdpcm:
 			case SourceEncoding.ImaAdpcm:
 				ReadAdpcm( dst, frames );

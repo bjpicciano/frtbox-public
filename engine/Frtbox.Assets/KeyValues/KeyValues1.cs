@@ -133,21 +133,21 @@ public static class KeyValues1Reader
 				case '{': pos++; return TokenKind.Open;
 				case '}': pos++; return TokenKind.Close;
 				case '"':
-				{
-					int end = s.IndexOf( '"', pos + 1 );
-					if ( end < 0 ) throw Error( "Unterminated string" );
-					text = s.Substring( pos + 1, end - pos - 1 );
-					pos = end + 1;
-					return TokenKind.String;
-				}
+					{
+						int end = s.IndexOf( '"', pos + 1 );
+						if ( end < 0 ) throw Error( "Unterminated string" );
+						text = s.Substring( pos + 1, end - pos - 1 );
+						pos = end + 1;
+						return TokenKind.String;
+					}
 				case '[' when pos + 1 < s.Length && s[pos + 1] is '$' or '!':
-				{
-					int end = s.IndexOf( ']', pos );
-					if ( end < 0 ) throw Error( "Unterminated conditional" );
-					text = s.Substring( pos + 1, end - pos - 1 );
-					pos = end + 1;
-					return TokenKind.Condition;
-				}
+					{
+						int end = s.IndexOf( ']', pos );
+						if ( end < 0 ) throw Error( "Unterminated conditional" );
+						text = s.Substring( pos + 1, end - pos - 1 );
+						pos = end + 1;
+						return TokenKind.Condition;
+					}
 			}
 
 			while ( pos < s.Length && s[pos] is not (' ' or '\t' or '\r' or '\n' or '{' or '}' or '"') )

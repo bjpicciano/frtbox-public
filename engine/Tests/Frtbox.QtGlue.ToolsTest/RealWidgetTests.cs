@@ -18,7 +18,7 @@ public class RealWidgetTests
 	public void Require() => ToolsHost.RequireLibrary();
 
 	static unsafe int SendMouse( IntPtr widget, int type, double x, double y, int button, int buttons )
-		=> ((delegate* unmanaged<IntPtr, int, double, double, int, int, int, int>)ToolsHost.ExportAddress( "frtbox_qtglue_test_send_mouse" ))( widget, type, x, y, button, buttons, 0 );
+		=> ((delegate* unmanaged< IntPtr, int, double, double, int, int, int, int >)ToolsHost.ExportAddress( "frtbox_qtglue_test_send_mouse" ))( widget, type, x, y, button, buttons, 0 );
 
 	static void Click( Widget w, int button, double x = 20, double y = 20 )
 	{

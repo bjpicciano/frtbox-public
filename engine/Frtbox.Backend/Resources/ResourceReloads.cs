@@ -157,7 +157,7 @@ internal static class ResourceReloads
 	static bool Affects( ResourceEntry r, IReadOnlySet<string> files, ref HashSet<string> appeared )
 	{
 		if ( r.Sources.Any( files.Contains ) ) return true;
-		return r.Missing.Count > 0 && r.Missing.Any( ( appeared ??= Appeared( files ) ).Contains );
+		return r.Missing.Count > 0 && r.Missing.Any( (appeared ??= Appeared( files )).Contains );
 	}
 
 	static HashSet<string> Appeared( IEnumerable<string> files )

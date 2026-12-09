@@ -21,8 +21,12 @@ partial class PhysicsBody
 
 	b3MotionLocks Locks => new()
 	{
-		linearX = LockX, linearY = LockY, linearZ = LockZ,
-		angularX = LockRoll, angularY = LockPitch, angularZ = LockYaw,
+		linearX = LockX,
+		linearY = LockY,
+		linearZ = LockZ,
+		angularX = LockRoll,
+		angularY = LockPitch,
+		angularZ = LockYaw,
 	};
 
 	internal unsafe void Sync( PhysicsWorld world )

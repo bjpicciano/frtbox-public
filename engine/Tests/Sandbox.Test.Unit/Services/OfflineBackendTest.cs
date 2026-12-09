@@ -168,9 +168,9 @@ public class OfflineBackendTest
 		{
 			var (kind, host) = (e.EventSource.Name, e.EventName) switch
 			{
-				("System.Net.NameResolution", "ResolutionStart") => ("resolve", Payload( e, "hostNameOrAddress" )),
-				("System.Net.Sockets", "ConnectStart") => ("connect", HostOf( Payload( e, "address" ) )),
-				("System.Net.Http", "RequestStart") => ("request", Payload( e, "host" )),
+				("System.Net.NameResolution", "ResolutionStart" ) => ("resolve", Payload( e, "hostNameOrAddress" )),
+				("System.Net.Sockets", "ConnectStart" ) => ("connect", HostOf( Payload( e, "address" ) )),
+				("System.Net.Http", "RequestStart" ) => ("request", Payload( e, "host" )),
 				_ => (null, null)
 			};
 

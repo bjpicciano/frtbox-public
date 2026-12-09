@@ -170,7 +170,7 @@ internal sealed partial class RuntimeModel : NativeResource, IIModel, Frtbox.Bac
 
 	static string NativeName( string name )
 	{
-		name = ( name ?? "" ).Replace( '\\', '/' );
+		name = (name ?? "").Replace( '\\', '/' );
 		while ( name.Contains( "//", StringComparison.Ordinal ) ) name = name.Replace( "//", "/", StringComparison.Ordinal );
 		name = name.TrimStart( '/' );
 		if ( name.Length == 0 ) name = "sbox_procedural_model";
@@ -372,5 +372,5 @@ internal sealed partial class RuntimeModel : NativeResource, IIModel, Frtbox.Bac
 	float IIModel.GetLODSwitchDistance( int index ) => index >= 0 && index < lodDistances.Length ? lodDistances[index] : 0;
 	int IIModel.GetNumAnim() => animations.Length;
 	string IIModel.GetAnimationName( int nAnimation ) => nAnimation >= 0 && nAnimation < animations.Length ? animations[nAnimation] : null;
-	IKeyValues3 IIModel.FindModelSubKey( string name ) => string.IsNullOrEmpty( name ) ? null : ( keyValues as KeyValues3Node )?.Member( name, false );
+	IKeyValues3 IIModel.FindModelSubKey( string name ) => string.IsNullOrEmpty( name ) ? null : (keyValues as KeyValues3Node)?.Member( name, false );
 }

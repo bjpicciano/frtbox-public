@@ -287,90 +287,90 @@ public sealed class ModelDocReader( AssetRoots? roots = null )
 					break;
 
 				case "RenderMeshFile":
-				{
-					var markup = Members( node ).FirstOrDefault( x => x.Class == "RenderMeshMarkup" );
-					var mesh = new RenderMeshSource
 					{
-						Node = node,
-						Name = node.Name ?? "",
-						FileName = p.GetString( "filename", "" ),
-						ImportScale = (float)p.GetDouble( "import_scale", 1 ),
-						ImportTranslation = Vec3( p, "import_translation" ),
-						ImportRotation = Vec3( p, "import_rotation" ),
-						Filter = Filter( p ),
-						ParentBone = p.GetString( "parent_bone", "" ),
-						AlignX = Align( p, "align_origin_x_type" ),
-						AlignY = Align( p, "align_origin_y_type" ),
-						AlignZ = Align( p, "align_origin_z_type" ),
-						MaterialSearchPath = markup?.Properties.GetString( "material_search_path", "" ) ?? "",
-					};
-					model.RenderMeshes.Add( mesh );
-					model.Reference( mesh.FileName, AssetReferenceKind.Mesh, $"{where} filename" );
-					break;
-				}
+						var markup = Members( node ).FirstOrDefault( x => x.Class == "RenderMeshMarkup" );
+						var mesh = new RenderMeshSource
+						{
+							Node = node,
+							Name = node.Name ?? "",
+							FileName = p.GetString( "filename", "" ),
+							ImportScale = (float)p.GetDouble( "import_scale", 1 ),
+							ImportTranslation = Vec3( p, "import_translation" ),
+							ImportRotation = Vec3( p, "import_rotation" ),
+							Filter = Filter( p ),
+							ParentBone = p.GetString( "parent_bone", "" ),
+							AlignX = Align( p, "align_origin_x_type" ),
+							AlignY = Align( p, "align_origin_y_type" ),
+							AlignZ = Align( p, "align_origin_z_type" ),
+							MaterialSearchPath = markup?.Properties.GetString( "material_search_path", "" ) ?? "",
+						};
+						model.RenderMeshes.Add( mesh );
+						model.Reference( mesh.FileName, AssetReferenceKind.Mesh, $"{where} filename" );
+						break;
+					}
 
 				case "RenderPrimitiveMesh":
-				{
-					var inline = InlineMesh( p, model, where );
-					var primitive = new RenderPrimitiveSource { Node = node, Kind = RenderPrimitiveKind.Mesh, Name = node.Name ?? "", ParentBone = p.GetString( "parent_bone", "" ), Mesh = inline };
-					model.RenderPrimitives.Add( primitive );
-					foreach ( var group in inline.FaceGroups ) model.Reference( group, AssetReferenceKind.Material, $"{where} face_groups" );
-					break;
-				}
+					{
+						var inline = InlineMesh( p, model, where );
+						var primitive = new RenderPrimitiveSource { Node = node, Kind = RenderPrimitiveKind.Mesh, Name = node.Name ?? "", ParentBone = p.GetString( "parent_bone", "" ), Mesh = inline };
+						model.RenderPrimitives.Add( primitive );
+						foreach ( var group in inline.FaceGroups ) model.Reference( group, AssetReferenceKind.Material, $"{where} face_groups" );
+						break;
+					}
 
 				case "RenderPrimitiveBox" or "RenderPrimitivePlane" or "RenderPrimitiveSphere" or "RenderPrimitiveCylinder":
-				{
-					var primitive = new RenderPrimitiveSource
 					{
-						Node = node,
-						Kind = node.Class switch { "RenderPrimitiveBox" => RenderPrimitiveKind.Box, "RenderPrimitivePlane" => RenderPrimitiveKind.Plane, "RenderPrimitiveSphere" => RenderPrimitiveKind.Sphere, "RenderPrimitiveCylinder" => RenderPrimitiveKind.Cylinder, _ => RenderPrimitiveKind.Other },
-						Name = node.Name ?? "",
-						Material = p.GetString( "material_name", "" ),
-						ParentBone = p.GetString( "parent_bone", "" ),
-						Origin = Pos( p, "origin" ),
-						Angles = Rot( p, "angles" ),
-						Dimensions = Size( p, "dimensions" ),
-						Width = Len( p, "width" ),
-						Height = Len( p, "height" ),
-						Radius = Len( p, "radius" ),
-						SegmentsX = (int)p.GetLong( p.ContainsKey( "segments_u" ) ? "segments_u" : "segments_x", 1 ),
-						SegmentsY = (int)p.GetLong( p.ContainsKey( "segments_v" ) ? "segments_v" : "segments_y", 1 ),
-						SegmentsZ = (int)p.GetLong( "segments_z", 1 ),
-						MaxU = (float)p.GetDouble( "max_u", 1 ),
-						MaxV = (float)p.GetDouble( "max_v", 1 ),
-						Invert = p.GetBool( "invert" ),
-					};
-					model.RenderPrimitives.Add( primitive );
-					model.Reference( primitive.Material, AssetReferenceKind.Material, $"{where} material_name" );
-					break;
-				}
+						var primitive = new RenderPrimitiveSource
+						{
+							Node = node,
+							Kind = node.Class switch { "RenderPrimitiveBox" => RenderPrimitiveKind.Box, "RenderPrimitivePlane" => RenderPrimitiveKind.Plane, "RenderPrimitiveSphere" => RenderPrimitiveKind.Sphere, "RenderPrimitiveCylinder" => RenderPrimitiveKind.Cylinder, _ => RenderPrimitiveKind.Other },
+							Name = node.Name ?? "",
+							Material = p.GetString( "material_name", "" ),
+							ParentBone = p.GetString( "parent_bone", "" ),
+							Origin = Pos( p, "origin" ),
+							Angles = Rot( p, "angles" ),
+							Dimensions = Size( p, "dimensions" ),
+							Width = Len( p, "width" ),
+							Height = Len( p, "height" ),
+							Radius = Len( p, "radius" ),
+							SegmentsX = (int)p.GetLong( p.ContainsKey( "segments_u" ) ? "segments_u" : "segments_x", 1 ),
+							SegmentsY = (int)p.GetLong( p.ContainsKey( "segments_v" ) ? "segments_v" : "segments_y", 1 ),
+							SegmentsZ = (int)p.GetLong( "segments_z", 1 ),
+							MaxU = (float)p.GetDouble( "max_u", 1 ),
+							MaxV = (float)p.GetDouble( "max_v", 1 ),
+							Invert = p.GetBool( "invert" ),
+						};
+						model.RenderPrimitives.Add( primitive );
+						model.Reference( primitive.Material, AssetReferenceKind.Material, $"{where} material_name" );
+						break;
+					}
 
 				case "LODGroup":
 					model.Lods.Add( new LodGroupSource { Node = node, SwitchThreshold = (float)p.GetDouble( "switch_threshold" ), Meshes = Strings( p, "meshes" ) } );
 					break;
 
 				case "DefaultMaterialGroup" or "MaterialGroup":
-				{
-					var group = new MaterialGroupSource
 					{
-						Node = node,
-						IsDefault = node.Class == "DefaultMaterialGroup",
-						Name = node.Name ?? (node.Class == "DefaultMaterialGroup" ? "default" : ""),
-						UseGlobalDefault = p.GetBool( "use_global_default" ),
-						GlobalDefaultMaterial = p.GetString( "global_default_material", "" ),
-					};
+						var group = new MaterialGroupSource
+						{
+							Node = node,
+							IsDefault = node.Class == "DefaultMaterialGroup",
+							Name = node.Name ?? (node.Class == "DefaultMaterialGroup" ? "default" : ""),
+							UseGlobalDefault = p.GetBool( "use_global_default" ),
+							GlobalDefaultMaterial = p.GetString( "global_default_material", "" ),
+						};
 
-					foreach ( var remap in p.GetArray( "remaps" )?.OfType<KVObject>() ?? [] )
-					{
-						var to = remap.GetString( "to", "" );
-						group.Remaps.Add( new MaterialRemap( remap.GetString( "from", "" ), to ) );
-						model.Reference( to, AssetReferenceKind.Material, $"{where} remap {remap.GetString( "from" )}" );
+						foreach ( var remap in p.GetArray( "remaps" )?.OfType<KVObject>() ?? [] )
+						{
+							var to = remap.GetString( "to", "" );
+							group.Remaps.Add( new MaterialRemap( remap.GetString( "from", "" ), to ) );
+							model.Reference( to, AssetReferenceKind.Material, $"{where} remap {remap.GetString( "from" )}" );
+						}
+
+						if ( group.UseGlobalDefault ) model.Reference( group.GlobalDefaultMaterial, AssetReferenceKind.Material, $"{where} global_default_material" );
+						model.MaterialGroups.Add( group );
+						break;
 					}
-
-					if ( group.UseGlobalDefault ) model.Reference( group.GlobalDefaultMaterial, AssetReferenceKind.Material, $"{where} global_default_material" );
-					model.MaterialGroups.Add( group );
-					break;
-				}
 
 				case "BodyGroup":
 					model.BodyGroups.Add( new BodyGroupSource
@@ -443,12 +443,12 @@ public sealed class ModelDocReader( AssetRoots? roots = null )
 					break;
 
 				case "SkeletonFile":
-				{
-					var file = p.GetString( "filename", "" );
-					model.SkeletonFiles.Add( new SkeletonFileSource( node, file, (float)p.GetDouble( "import_scale", 1 ) ) );
-					model.Reference( file, AssetReferenceKind.Skeleton, $"{where} filename" );
-					break;
-				}
+					{
+						var file = p.GetString( "filename", "" );
+						model.SkeletonFiles.Add( new SkeletonFileSource( node, file, (float)p.GetDouble( "import_scale", 1 ) ) );
+						model.Reference( file, AssetReferenceKind.Skeleton, $"{where} filename" );
+						break;
+					}
 
 				case "RenameBone":
 					model.BoneRenames.Add( new BoneRename( node, p.GetString( "original_bone_name", "" ), p.GetString( "new_bone_name", "" ) ) );
@@ -463,34 +463,34 @@ public sealed class ModelDocReader( AssetRoots? roots = null )
 					break;
 
 				case "AnimFile" or "EmptyAnim" or "AnimBindPose" or "1DBlend" or "2DBlend" or "AnimFrame" or "MorphFrame":
-				{
-					var clip = new AnimationClipSource
 					{
-						Node = node,
-						Kind = node.Class,
-						Name = node.Name ?? "",
-						SourceFile = node.Class == "AnimFile" ? p.GetString( "source_filename", "" ) : "",
-						Take = (int)p.GetLong( "take" ),
-						StartFrame = (int)p.GetLong( "start_frame", -1 ),
-						EndFrame = (int)p.GetLong( "end_frame", -1 ),
-						FrameRate = (float)p.GetDouble( p.ContainsKey( "framerate" ) ? "framerate" : "frame_rate", -1 ),
-						Looping = p.GetBool( "looping" ),
-						Delta = p.GetBool( "delta" ),
-						WorldSpace = p.GetBool( "worldSpace" ),
-						Reverse = p.GetBool( "reverse" ),
-						Hidden = p.GetBool( "hidden" ),
-						FadeInTime = (float)p.GetDouble( "fade_in_time" ),
-						FadeOutTime = (float)p.GetDouble( "fade_out_time" ),
-						ActivityName = p.GetString( "activity_name", "" ),
-						ActivityWeight = (int)p.GetLong( "activity_weight", 1 ),
-						WeightList = p.GetString( "weight_list_name", "" ),
-						DisableCompression = p.GetBool( "disable_compression" ),
-						Modifiers = [.. Members( node )],
-					};
-					model.Animations.Add( clip );
-					model.Reference( clip.SourceFile, AssetReferenceKind.Animation, $"{where} source_filename" );
-					break;
-				}
+						var clip = new AnimationClipSource
+						{
+							Node = node,
+							Kind = node.Class,
+							Name = node.Name ?? "",
+							SourceFile = node.Class == "AnimFile" ? p.GetString( "source_filename", "" ) : "",
+							Take = (int)p.GetLong( "take" ),
+							StartFrame = (int)p.GetLong( "start_frame", -1 ),
+							EndFrame = (int)p.GetLong( "end_frame", -1 ),
+							FrameRate = (float)p.GetDouble( p.ContainsKey( "framerate" ) ? "framerate" : "frame_rate", -1 ),
+							Looping = p.GetBool( "looping" ),
+							Delta = p.GetBool( "delta" ),
+							WorldSpace = p.GetBool( "worldSpace" ),
+							Reverse = p.GetBool( "reverse" ),
+							Hidden = p.GetBool( "hidden" ),
+							FadeInTime = (float)p.GetDouble( "fade_in_time" ),
+							FadeOutTime = (float)p.GetDouble( "fade_out_time" ),
+							ActivityName = p.GetString( "activity_name", "" ),
+							ActivityWeight = (int)p.GetLong( "activity_weight", 1 ),
+							WeightList = p.GetString( "weight_list_name", "" ),
+							DisableCompression = p.GetBool( "disable_compression" ),
+							Modifiers = [.. Members( node )],
+						};
+						model.Animations.Add( clip );
+						model.Reference( clip.SourceFile, AssetReferenceKind.Animation, $"{where} source_filename" );
+						break;
+					}
 
 				case "ModelModifier_ScaleAndMirror":
 					model.ScaleAndMirror.Add( new ScaleAndMirrorModifier( node, (float)p.GetDouble( "scale", 1 ), p.GetBool( "mirror_x" ), p.GetBool( "mirror_y" ), p.GetBool( "mirror_z" ), p.GetBool( "swap_left_and_right_bones" ), p.GetBool( "flip_bone_forward" ) ) );
@@ -501,26 +501,26 @@ public sealed class ModelDocReader( AssetRoots? roots = null )
 					break;
 
 				case "BreakPieceExternal" or "BreakPieceEmbedded":
-				{
-					var piece = new BreakPieceSource
 					{
-						Node = node,
-						Kind = node.Class["BreakPiece".Length..],
-						Name = node.Name ?? "",
-						Model = p.GetString( "model", "" ),
-						CollisionTags = p.GetString( "collision_tags", "" ),
-						IsEssentialPiece = p.GetBool( "is_essential_piece" ),
-						Offset = p.ContainsKey( "offset" ) ? Pos( p, "offset" ) : null,
-						FadeTime = FirstKey( p, "fade_time", "fadetime" ) is { } fade ? (float)p.GetDouble( fade ) : null,
-						RandomSpawnChance = p.ContainsKey( "random_spawn_chance" ) ? (float)p.GetDouble( "random_spawn_chance" ) : null,
-						PlacementBone = FirstKey( p, "placement_bone", "placementbone" ) is { } bone ? p.GetString( bone, "" ) : null,
-						PlacementAttachment = FirstKey( p, "placement_attachment", "placementattachment" ) is { } at ? p.GetString( at, "" ) : null,
-						ClientOnly = FirstKey( p, "clientonly", "client_only" ) is { } client ? p.GetBool( client ) : null,
-					};
-					model.BreakPieces.Add( piece );
-					model.Reference( piece.Model, AssetReferenceKind.Model, $"{where} model" );
-					break;
-				}
+						var piece = new BreakPieceSource
+						{
+							Node = node,
+							Kind = node.Class["BreakPiece".Length..],
+							Name = node.Name ?? "",
+							Model = p.GetString( "model", "" ),
+							CollisionTags = p.GetString( "collision_tags", "" ),
+							IsEssentialPiece = p.GetBool( "is_essential_piece" ),
+							Offset = p.ContainsKey( "offset" ) ? Pos( p, "offset" ) : null,
+							FadeTime = FirstKey( p, "fade_time", "fadetime" ) is { } fade ? (float)p.GetDouble( fade ) : null,
+							RandomSpawnChance = p.ContainsKey( "random_spawn_chance" ) ? (float)p.GetDouble( "random_spawn_chance" ) : null,
+							PlacementBone = FirstKey( p, "placement_bone", "placementbone" ) is { } bone ? p.GetString( bone, "" ) : null,
+							PlacementAttachment = FirstKey( p, "placement_attachment", "placementattachment" ) is { } at ? p.GetString( at, "" ) : null,
+							ClientOnly = FirstKey( p, "clientonly", "client_only" ) is { } client ? p.GetBool( client ) : null,
+						};
+						model.BreakPieces.Add( piece );
+						model.Reference( piece.Model, AssetReferenceKind.Model, $"{where} model" );
+						break;
+					}
 
 				case "HitboxCapsule" or "HitboxBox" or "HitboxSphere":
 					model.Hitboxes.Add( new HitboxSource

@@ -66,14 +66,14 @@ internal sealed unsafe class GraphController( GraphInstance instance ) : NativeO
 	public void DispatchTags( IntPtr callback )
 	{
 		if ( callback == IntPtr.Zero ) return;
-		var call = (delegate* unmanaged[Stdcall]<IntPtr, int, void>)callback;
+		var call = (delegate* unmanaged[Stdcall]< IntPtr, int, void >)callback;
 
 		foreach ( var tag in Instance.Tags )
 			if ( dispatched.TryAdd( tag, true ) ) call( Utf8( tag ), 1 );
 
 		List<string> ended = null;
 		foreach ( var tag in dispatched.Keys )
-			if ( !Instance.Tags.Contains( tag ) ) ( ended ??= [] ).Add( tag );
+			if ( !Instance.Tags.Contains( tag ) ) (ended ??= []).Add( tag );
 
 		if ( ended is null ) return;
 		foreach ( var tag in ended )

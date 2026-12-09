@@ -101,7 +101,8 @@ public class FocusTests
 					Thread.Sleep( 20 );
 				}
 				if ( hook != IntPtr.Zero ) UnhookWinEvent( hook );
-			} ) { IsBackground = true, Name = "foreground watch" };
+			} )
+			{ IsBackground = true, Name = "foreground watch" };
 			thread.Start();
 			ready.Wait();
 		}

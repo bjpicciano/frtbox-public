@@ -229,7 +229,7 @@ partial class PhysicsWorld
 		if ( callback == IntPtr.Zero ) return;
 		fixed ( Notification* p = eventBuffer )
 		{
-			((delegate* unmanaged<Notification*, int, void>)callback)( p, count );
+			((delegate* unmanaged< Notification*, int, void >)callback)( p, count );
 		}
 	}
 

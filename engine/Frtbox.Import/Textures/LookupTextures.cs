@@ -112,20 +112,20 @@ public static class LookupTextures
 		for ( int pass = 0; pass < 12; pass++ )
 		{
 			for ( int y = 0; y < size; y++ )
-			for ( int x = 0; x < size; x++ )
-			{
-				double s = 0;
-				for ( int i = -radius; i <= radius; i++ ) s += kernel[i + radius] * values[y * size + (x + i + size) % size];
-				row[y * size + x] = s;
-			}
+				for ( int x = 0; x < size; x++ )
+				{
+					double s = 0;
+					for ( int i = -radius; i <= radius; i++ ) s += kernel[i + radius] * values[y * size + (x + i + size) % size];
+					row[y * size + x] = s;
+				}
 
 			for ( int y = 0; y < size; y++ )
-			for ( int x = 0; x < size; x++ )
-			{
-				double s = 0;
-				for ( int i = -radius; i <= radius; i++ ) s += kernel[i + radius] * row[(y + i + size) % size * size + x];
-				blur[y * size + x] = s;
-			}
+				for ( int x = 0; x < size; x++ )
+				{
+					double s = 0;
+					for ( int i = -radius; i <= radius; i++ ) s += kernel[i + radius] * row[(y + i + size) % size * size + x];
+					blur[y * size + x] = s;
+				}
 
 			for ( int i = 0; i < values.Length; i++ ) values[i] -= blur[i];
 

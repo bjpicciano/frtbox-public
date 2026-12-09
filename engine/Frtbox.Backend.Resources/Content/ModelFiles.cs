@@ -79,7 +79,7 @@ internal static class ModelFiles
 		var masks = new byte[data.Meshes.Count];
 		for ( int l = 0; l < Math.Min( data.Lods.Count, 8 ); l++ )
 			foreach ( var m in data.Lods[l].Meshes )
-				if ( (uint)m < (uint)masks.Length ) masks[m] |= (byte)( 1 << l );
+				if ( (uint)m < (uint)masks.Length ) masks[m] |= (byte)(1 << l);
 		for ( int m = 0; m < masks.Length; m++ )
 			if ( masks[m] == 0 ) masks[m] = 0xFF;
 		return masks;
@@ -150,7 +150,7 @@ internal static class ModelFiles
 		var uv = new int[uvSets];
 		for ( int u = 0; u < uvSets; u++ ) uv[u] = Add( "TEXCOORD", u, ColorFormat.R32G32_FLOAT, 8 );
 		int color = colors ? Add( "COLOR", 0, ColorFormat.R32G32B32A32_FLOAT, 16 ) : -1;
-		int boneIndices = skinned ? ( wideBones ? Add( "BLENDINDICES", 0, ColorFormat.R16G16B16A16_UINT, 8 ) : Add( "BLENDINDICES", 0, ColorFormat.R8G8B8A8_UINT, 4 ) ) : -1;
+		int boneIndices = skinned ? (wideBones ? Add( "BLENDINDICES", 0, ColorFormat.R16G16B16A16_UINT, 8 ) : Add( "BLENDINDICES", 0, ColorFormat.R8G8B8A8_UINT, 4 )) : -1;
 		int boneWeights = skinned ? Add( "BLENDWEIGHT", 0, ColorFormat.R8G8B8A8_UNORM, 4 ) : -1;
 
 		int vertexCount = surfaces.Sum( s => s.Geometry.VertexCount );
@@ -167,7 +167,7 @@ internal static class ModelFiles
 				int n = g.VertexCount;
 				for ( int v = 0; v < n; v++ )
 				{
-					var at = bytes.AsSpan( ( first + v ) * stride );
+					var at = bytes.AsSpan( (first + v) * stride );
 					Write( at[position..], g.Positions[v] );
 					Write( at[normal..], g.Normals.Length == n ? g.Normals[v] : N.Vector3.UnitZ );
 					Write( at[tangent..], g.Tangents.Length == n ? g.Tangents[v] : new N.Vector4( 1, 0, 0, 1 ) );
@@ -311,7 +311,7 @@ internal static class ModelFiles
 		for ( int i = 0; i < 4; i++ )
 		{
 			int bone = i < top.Length ? top[i].Bone : 0;
-			if ( wide ) MemoryMarshal.Write( at[( indexOffset + i * 2 )..], (ushort)bone );
+			if ( wide ) MemoryMarshal.Write( at[(indexOffset + i * 2)..], (ushort)bone );
 			else at[indexOffset + i] = (byte)bone;
 			at[weightOffset + i] = (byte)Math.Clamp( bytes[i], 0, 255 );
 		}

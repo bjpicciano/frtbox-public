@@ -44,5 +44,5 @@ public sealed class MaterialData
 	public List<string> Warnings { get; } = [];
 	public List<string> IgnoredFeatures { get; } = [];
 
-	public bool IsBlended => ( Features & ( MaterialFeatures.Translucent | MaterialFeatures.Additive ) ) != 0;
+	public bool IsBlended => (Features & (MaterialFeatures.Translucent | MaterialFeatures.Additive)) != 0;
 }

@@ -59,7 +59,7 @@ public static class ToolsHost
 			typeof( Sandbox.ThreadSafe ).GetMethod( "MarkMainThread", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic ).Invoke( null, null );
 
 			library = NativeLibrary.Load( LibraryPath );
-			unsafe { ((delegate* unmanaged<LogCallback, void>)NativeLibrary.GetExport( library, "frtbox_qtglue_set_log_callback" ))( logCallback ); }
+			unsafe { ((delegate* unmanaged< LogCallback, void >)NativeLibrary.GetExport( library, "frtbox_qtglue_set_log_callback" ))( logCallback ); }
 
 			// A library built from other defs would abort the process in the exchange; fail the run instead.
 			int nativeHash = Export<int>( "frtbox_tools_hash" );
@@ -86,8 +86,8 @@ public static class ToolsHost
 
 		Invoke( () =>
 		{
-			unsafe { ((delegate* unmanaged<void>)NativeLibrary.GetExport( library, "frtbox_qtglue_shutdown" ))(); }
-			unsafe { ((delegate* unmanaged<LogCallback, void>)NativeLibrary.GetExport( library, "frtbox_qtglue_set_log_callback" ))( null ); }
+			unsafe { ((delegate* unmanaged< void >)NativeLibrary.GetExport( library, "frtbox_qtglue_shutdown" ))(); }
+			unsafe { ((delegate* unmanaged< LogCallback, void >)NativeLibrary.GetExport( library, "frtbox_qtglue_set_log_callback" ))( null ); }
 		}, pump: false );
 
 		work.CompleteAdding();
@@ -107,7 +107,7 @@ public static class ToolsHost
 	public static int ManagedHash => int.Parse( Regex.Match( Bindings, @"nativeInit\( (-?\d+)," ).Groups[1].Value );
 	public static int ManagedSlots => int.Parse( Regex.Match( Bindings, @"var nativeFunctions = new IntPtr\[(\d+)\]" ).Groups[1].Value );
 
-	public static unsafe T Export<T>( string name ) where T : unmanaged => ((delegate* unmanaged<T>)NativeLibrary.GetExport( library, name ))();
+	public static unsafe T Export<T>( string name ) where T : unmanaged => ((delegate* unmanaged< T >)NativeLibrary.GetExport( library, name ))();
 	public static IntPtr ExportAddress( string name ) => NativeLibrary.GetExport( library, name );
 
 	public static T Invoke<T>( Func<T> f, bool pump = true )

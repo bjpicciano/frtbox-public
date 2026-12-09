@@ -31,16 +31,16 @@ internal sealed class HeightFieldData
 		SizeScale = sizeScale;
 		HeightScale = heightScale;
 		for ( int row = Math.Max( 0, y ); row < Math.Min( SizeY, y + h ); row++ )
-		for ( int col = Math.Max( 0, x ); col < Math.Min( SizeX, x + w ); col++ )
-		{
-			var index = row * SizeX + col;
-			if ( heights is not null ) Heights[index] = heights[index];
-			if ( materials is not null )
+			for ( int col = Math.Max( 0, x ); col < Math.Min( SizeX, x + w ); col++ )
 			{
-				Materials ??= new byte[SizeX * SizeY];
-				Materials[index] = materials[(col - x) + (row - y) * w];
+				var index = row * SizeX + col;
+				if ( heights is not null ) Heights[index] = heights[index];
+				if ( materials is not null )
+				{
+					Materials ??= new byte[SizeX * SizeY];
+					Materials[index] = materials[(col - x) + (row - y) * w];
+				}
 			}
-		}
 	}
 
 	public float HeightAt( int slow, int fast ) => Heights[slow * SizeX + fast] * HeightScale;
@@ -80,40 +80,40 @@ internal sealed class HeightFieldData
 		{
 			int first = vertices.Count;
 			for ( int s = 0; s < SizeY; s++ )
-			for ( int f = 0; f < SizeX; f++ )
-				vertices.Add( local.PointToWorld( Point( s, f ) ) );
+				for ( int f = 0; f < SizeX; f++ )
+					vertices.Add( local.PointToWorld( Point( s, f ) ) );
 
 			for ( int s = 0; s + 1 < SizeY; s++ )
-			for ( int f = 0; f + 1 < SizeX; f++ )
-			{
-				if ( IsHole( s, f ) ) continue;
-				int a = first + s * SizeX + f, b = a + 1, d = a + SizeX, c = d + 1;
-				indices.Add( a ); indices.Add( b ); indices.Add( c );
-				indices.Add( a ); indices.Add( c ); indices.Add( d );
-			}
+				for ( int f = 0; f + 1 < SizeX; f++ )
+				{
+					if ( IsHole( s, f ) ) continue;
+					int a = first + s * SizeX + f, b = a + 1, d = a + SizeX, c = d + 1;
+					indices.Add( a ); indices.Add( b ); indices.Add( c );
+					indices.Add( a ); indices.Add( c ); indices.Add( d );
+				}
 
 			return;
 		}
 
 		for ( int s = 0; s + 1 < SizeY; s++ )
-		for ( int f = 0; f + 1 < SizeX; f++ )
-		{
-			if ( IsHole( s, f ) ) continue;
-			CellTriangles( s, f, out var a, out var b, out var c, out var d );
-			if ( filter is { } bounds )
+			for ( int f = 0; f + 1 < SizeX; f++ )
 			{
-				var cell = new BBox( Vector3.Min( a, c ), Vector3.Max( a, c ) ).AddPoint( b ).AddPoint( d );
-				if ( !cell.Overlaps( bounds ) ) continue;
-			}
+				if ( IsHole( s, f ) ) continue;
+				CellTriangles( s, f, out var a, out var b, out var c, out var d );
+				if ( filter is { } bounds )
+				{
+					var cell = new BBox( Vector3.Min( a, c ), Vector3.Max( a, c ) ).AddPoint( b ).AddPoint( d );
+					if ( !cell.Overlaps( bounds ) ) continue;
+				}
 
-			int i = vertices.Count;
-			vertices.Add( local.PointToWorld( a ) );
-			vertices.Add( local.PointToWorld( b ) );
-			vertices.Add( local.PointToWorld( c ) );
-			vertices.Add( local.PointToWorld( d ) );
-			indices.Add( i ); indices.Add( i + 1 ); indices.Add( i + 2 );
-			indices.Add( i ); indices.Add( i + 2 ); indices.Add( i + 3 );
-		}
+				int i = vertices.Count;
+				vertices.Add( local.PointToWorld( a ) );
+				vertices.Add( local.PointToWorld( b ) );
+				vertices.Add( local.PointToWorld( c ) );
+				vertices.Add( local.PointToWorld( d ) );
+				indices.Add( i ); indices.Add( i + 1 ); indices.Add( i + 2 );
+				indices.Add( i ); indices.Add( i + 2 ); indices.Add( i + 3 );
+			}
 	}
 
 	public bool CellAt( Vector3 localPoint, out int slow, out int fast )
@@ -141,15 +141,15 @@ internal sealed class HeightFieldData
 		if ( columns < 2 || rows < 2 ) return null;
 		var heights = new float[columns * rows];
 		for ( int row = 0; row < rows; row++ )
-		for ( int column = 0; column < columns; column++ )
-			heights[row * columns + column] = Heights[column * SizeX + row];
+			for ( int column = 0; column < columns; column++ )
+				heights[row * columns + column] = Heights[column * SizeX + row];
 
 		var cells = new byte[(columns - 1) * (rows - 1)];
 		if ( Materials is not null )
 		{
 			for ( int row = 0; row + 1 < rows; row++ )
-			for ( int column = 0; column + 1 < columns; column++ )
-				cells[row * (columns - 1) + column] = CellMaterial( column, row );
+				for ( int column = 0; column + 1 < columns; column++ )
+					cells[row * (columns - 1) + column] = CellMaterial( column, row );
 		}
 
 		fixed ( float* h = heights )
@@ -198,13 +198,13 @@ internal sealed class HeightFieldData
 		s1 = Math.Min( s1, SizeY - 2 ); f1 = Math.Min( f1, SizeX - 2 );
 
 		for ( int s = s0; s <= s1; s++ )
-		for ( int f = f0; f <= f1; f++ )
-		{
-			if ( IsHole( s, f ) ) continue;
-			CellTriangles( s, f, out var a, out var b, out var c, out var d );
-			if ( RayTriangle( start, delta, a, b, c, out var t, out var n ) && t < fraction ) { fraction = t; normal = n; slowCell = s; fastCell = f; hit = true; }
-			if ( RayTriangle( start, delta, a, c, d, out t, out n ) && t < fraction ) { fraction = t; normal = n; slowCell = s; fastCell = f; hit = true; }
-		}
+			for ( int f = f0; f <= f1; f++ )
+			{
+				if ( IsHole( s, f ) ) continue;
+				CellTriangles( s, f, out var a, out var b, out var c, out var d );
+				if ( RayTriangle( start, delta, a, b, c, out var t, out var n ) && t < fraction ) { fraction = t; normal = n; slowCell = s; fastCell = f; hit = true; }
+				if ( RayTriangle( start, delta, a, c, d, out t, out n ) && t < fraction ) { fraction = t; normal = n; slowCell = s; fastCell = f; hit = true; }
+			}
 
 		return hit;
 	}

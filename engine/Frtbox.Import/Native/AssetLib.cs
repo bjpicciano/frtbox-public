@@ -47,7 +47,7 @@ public static class AssetLib
 			var loaded = NativeLibrary.Load( path );
 			// A library staged by an older build lacks exports this one calls: refused here with what to do, rather than an
 			// EntryPointNotFoundException from the middle of an import
-			int abi = NativeLibrary.TryGetExport( loaded, "frt_assetlib_abi", out var export ) ? ((delegate* unmanaged[Cdecl]<int>)export)() : 0;
+			int abi = NativeLibrary.TryGetExport( loaded, "frt_assetlib_abi", out var export ) ? ((delegate* unmanaged[Cdecl]< int >)export)() : 0;
 			if ( abi < RequiredAbi )
 			{
 				NativeLibrary.Free( loaded );

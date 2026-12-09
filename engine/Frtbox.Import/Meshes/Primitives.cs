@@ -57,12 +57,12 @@ public static class Primitives
 			for ( int i = 0; i <= su; i++ )
 			{
 				float fu = (float)i / su, fv = (float)j / sv;
-				b.Add( centre + u * ( fu - 0.5f ) + v * ( fv - 0.5f ), normal, new Vector2( fu * maxU, ( 1 - fv ) * maxV ) );
+				b.Add( centre + u * (fu - 0.5f) + v * (fv - 0.5f), normal, new Vector2( fu * maxU, (1 - fv) * maxV ) );
 			}
 		for ( int j = 0; j < sv; j++ )
 			for ( int i = 0; i < su; i++ )
 			{
-				int a = first + j * ( su + 1 ) + i, c = a + su + 1;
+				int a = first + j * (su + 1) + i, c = a + su + 1;
 				b.Indices.AddRange( [a, a + 1, c + 1, a, c + 1, c] );
 			}
 	}
@@ -94,7 +94,7 @@ public static class Primitives
 		for ( int r = 0; r < rings; r++ )
 			for ( int s = 0; s < segments; s++ )
 			{
-				int a = r * ( segments + 1 ) + s, c = a + segments + 1;
+				int a = r * (segments + 1) + s, c = a + segments + 1;
 				// Counter-clockwise seen from outside: down the ring (c), then around (a + 1).
 				if ( r > 0 ) b.Indices.AddRange( [a, c, a + 1] );
 				if ( r < rings - 1 ) b.Indices.AddRange( [a + 1, c, c + 1] );
@@ -123,7 +123,7 @@ public static class Primitives
 			for ( int s = 0; s <= segments; s++ )
 			{
 				float phi = 2 * MathF.PI * s / segments;
-				b.Add( new Vector3( MathF.Cos( phi ) * radius, MathF.Sin( phi ) * radius, z ), new Vector3( 0, 0, sign ), new Vector2( ( 0.5f + 0.5f * MathF.Cos( phi ) ) * maxU, ( 0.5f - 0.5f * MathF.Sin( phi ) * sign ) * maxV ) );
+				b.Add( new Vector3( MathF.Cos( phi ) * radius, MathF.Sin( phi ) * radius, z ), new Vector3( 0, 0, sign ), new Vector2( (0.5f + 0.5f * MathF.Cos( phi )) * maxU, (0.5f - 0.5f * MathF.Sin( phi ) * sign) * maxV ) );
 			}
 			for ( int s = 0; s < segments; s++ )
 				b.Indices.AddRange( sign > 0 ? [centre, first + s, first + s + 1] : [centre, first + s + 1, first + s] );

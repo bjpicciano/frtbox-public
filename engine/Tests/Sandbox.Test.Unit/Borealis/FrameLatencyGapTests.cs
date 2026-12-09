@@ -20,7 +20,7 @@ public class FrameLatencyGapTests
 	[TestMethod]
 	public void GapsTheSleepLeftDontLengthenTheNext()
 	{
-		double Planned( double interval )
+		static double Planned( double interval )
 		{
 			BorealisVulkanFrameLatency.ResetForTests();
 			for ( ulong f = 1; f <= 22; f++ )

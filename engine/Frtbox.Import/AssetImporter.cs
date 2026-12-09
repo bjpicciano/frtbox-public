@@ -112,7 +112,7 @@ public sealed class AssetImporter : IDisposable
 		return (r.FullPath, "");
 	}
 
-	internal async Task<MeshScene> SceneAsync( string fullPath ) => ( await scenes.Get( Path.GetFullPath( fullPath ), async () => await LoadScene( fullPath ).ConfigureAwait( false ) ).ConfigureAwait( false ) )!;
+	internal async Task<MeshScene> SceneAsync( string fullPath ) => (await scenes.Get( Path.GetFullPath( fullPath ), async () => await LoadScene( fullPath ).ConfigureAwait( false ) ).ConfigureAwait( false ))!;
 
 	async Task<MeshScene> LoadScene( string fullPath )
 	{
@@ -189,7 +189,7 @@ public sealed class AssetImporter : IDisposable
 	static string Describe( Exception e ) => e is AggregateException { InnerException: { } inner } ? Describe( inner ) : $"{e.GetType().Name}: {e.Message}";
 
 	public Task<ModelData> ModelAsync( string resourcePath, ModelParts parts = ModelParts.All ) => Run( async () =>
-		( await models.Get( $"{AssetPath.Key( resourcePath )}|{parts}", async () =>
+		(await models.Get( $"{AssetPath.Key( resourcePath )}|{parts}", async () =>
 		{
 			try { return await LoadModel( resourcePath, parts, resourcePath ).ConfigureAwait( false ); }
 			catch ( Exception e ) when ( e is not OperationCanceledException )
@@ -197,7 +197,7 @@ public sealed class AssetImporter : IDisposable
 				Interlocked.Increment( ref Stats.Failures );
 				return await ErrorModel( resourcePath, parts, $"{resourcePath} could not be loaded ({Describe( e )}); showing the error model" ).ConfigureAwait( false );
 			}
-		} ).ConfigureAwait( false ) )! );
+		} ).ConfigureAwait( false ))! );
 
 	async Task<ModelData> ErrorModel( string requested, ModelParts parts, string reason, string? failed = null )
 	{
@@ -341,7 +341,7 @@ public sealed class AssetImporter : IDisposable
 	}
 
 	public Task<TextureData> TextureAsync( string resourcePath, TextureImportSettings settings ) => Run( async () =>
-		( await textures.Get( $"{AssetPath.Key( resourcePath )}|{settings.Key}", async () =>
+		(await textures.Get( $"{AssetPath.Key( resourcePath )}|{settings.Key}", async () =>
 		{
 			try { return await LoadTexture( resourcePath, settings ).ConfigureAwait( false ); }
 			catch ( Exception e ) when ( e is not OperationCanceledException )
@@ -349,7 +349,7 @@ public sealed class AssetImporter : IDisposable
 				Interlocked.Increment( ref Stats.Failures );
 				return TextureImporter.ErrorTexture( settings, $"{resourcePath}: {Describe( e )}" );
 			}
-		} ).ConfigureAwait( false ) )! );
+		} ).ConfigureAwait( false ))! );
 
 	async Task<TextureData> LoadTexture( string resourcePath, TextureImportSettings settings )
 	{

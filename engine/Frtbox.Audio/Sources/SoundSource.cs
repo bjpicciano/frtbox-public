@@ -216,45 +216,45 @@ public sealed class SoundSource
 		switch ( format )
 		{
 			case EngineSoundFormat.Pcm16:
-			{
-				var n = Math.Min( frames, data.Length / (2 * channels) );
-				var pcm = PcmData.FromInt16Bytes( data, channels, n );
-				if ( channels > MixFormat.MaxChannels ) source.PublishDecoded( Array.ConvertAll( pcm.ToInt16(), v => v / 32768f ), channels, rate, 16, SourceEncoding.Pcm16, -1, 0, options );
-				else source.Publish( pcm, rate, SourceEncoding.Pcm16, -1, 0, options );
-				break;
-			}
+				{
+					var n = Math.Min( frames, data.Length / (2 * channels) );
+					var pcm = PcmData.FromInt16Bytes( data, channels, n );
+					if ( channels > MixFormat.MaxChannels ) source.PublishDecoded( Array.ConvertAll( pcm.ToInt16(), v => v / 32768f ), channels, rate, 16, SourceEncoding.Pcm16, -1, 0, options );
+					else source.Publish( pcm, rate, SourceEncoding.Pcm16, -1, 0, options );
+					break;
+				}
 			case EngineSoundFormat.Pcm8:
-			{
-				var n = (int)Math.Min( frames, data.Length / channels );
-				var bytes = data[..(n * channels)].ToArray();
-				if ( channels > MixFormat.MaxChannels ) source.PublishDecoded( Array.ConvertAll( bytes, v => (v - 128) / 128f ), channels, rate, 16, SourceEncoding.Pcm8, -1, 0, options );
-				else source.Publish( PcmData.FromUInt8( bytes, channels ), rate, SourceEncoding.Pcm8, -1, 0, options );
-				break;
-			}
+				{
+					var n = (int)Math.Min( frames, data.Length / channels );
+					var bytes = data[..(n * channels)].ToArray();
+					if ( channels > MixFormat.MaxChannels ) source.PublishDecoded( Array.ConvertAll( bytes, v => (v - 128) / 128f ), channels, rate, 16, SourceEncoding.Pcm8, -1, 0, options );
+					else source.Publish( PcmData.FromUInt8( bytes, channels ), rate, SourceEncoding.Pcm8, -1, 0, options );
+					break;
+				}
 			case EngineSoundFormat.Adpcm:
 				source.PublishUndecodable( channels, rate, frames, format, "ADPCM data without its wave header, which native refused" );
 				break;
 			case EngineSoundFormat.Mp3:
 			case EngineSoundFormat.Vorbis:
 			case EngineSoundFormat.Opus:
-			{
-				try
 				{
-					using var decoder = AudioDecoders.Open( data.ToArray() );
-					if ( decoder.Channels != channels || decoder.SampleRate != rate )
-						throw new AudioFormatException( $"{format} data is {decoder.Channels}ch {decoder.SampleRate} Hz, not the declared {channels}ch {rate} Hz" );
-					var samples = AudioDecoders.ReadToEnd( decoder );
-					if ( frames > 0 && samples.Length / channels != frames )
-						throw new AudioFormatException( $"{format} data has {samples.Length / channels} frames, not the declared {frames}" );
-					source.Publish( PcmData.FromDecoded( samples, channels, 16 ), rate, decoder.Encoding, -1, 0, options );
+					try
+					{
+						using var decoder = AudioDecoders.Open( data.ToArray() );
+						if ( decoder.Channels != channels || decoder.SampleRate != rate )
+							throw new AudioFormatException( $"{format} data is {decoder.Channels}ch {decoder.SampleRate} Hz, not the declared {channels}ch {rate} Hz" );
+						var samples = AudioDecoders.ReadToEnd( decoder );
+						if ( frames > 0 && samples.Length / channels != frames )
+							throw new AudioFormatException( $"{format} data has {samples.Length / channels} frames, not the declared {frames}" );
+						source.Publish( PcmData.FromDecoded( samples, channels, 16 ), rate, decoder.Encoding, -1, 0, options );
+					}
+					catch ( Exception e )
+					{
+						// As in the native engine: the sound exists, its voices never become ready and finish at once.
+						source.PublishUndecodable( channels, rate, frames, format, e.Message );
+					}
+					break;
 				}
-				catch ( Exception e )
-				{
-					// As in the native engine: the sound exists, its voices never become ready and finish at once.
-					source.PublishUndecodable( channels, rate, frames, format, e.Message );
-				}
-				break;
-			}
 			default:
 				source.Fail( $"Unsupported engine sound format {format}" );
 				break;

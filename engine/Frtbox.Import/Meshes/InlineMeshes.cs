@@ -18,7 +18,7 @@ public static class InlineMeshes
 		if ( normals is { Components: < 3 } ) normals = null;
 		if ( texcoords is { Components: < 2 } ) texcoords = null;
 
-		bool mirrored = ( transform.MirrorX ? 1 : 0 ) + ( transform.MirrorY ? 1 : 0 ) + ( transform.MirrorZ ? 1 : 0 ) is 1 or 3;
+		bool mirrored = (transform.MirrorX ? 1 : 0) + (transform.MirrorY ? 1 : 0) + (transform.MirrorZ ? 1 : 0) is 1 or 3;
 		var mirror = new Vector3( transform.MirrorX ? -1 : 1, transform.MirrorY ? -1 : 1, transform.MirrorZ ? -1 : 1 );
 		var builders = new Dictionary<int, Builder>();
 		int corner = 0;

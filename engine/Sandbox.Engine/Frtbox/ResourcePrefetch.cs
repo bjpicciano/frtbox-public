@@ -51,7 +51,9 @@ internal sealed class ResourcePrefetch : IDisposable
 		for ( int i = 0; i < this.files.Length; i++ ) index.TryAdd( this.files[i], i );
 		batches = new Task<(byte[], JsonObject)[]>[(this.files.Length + Batch - 1) / Batch];
 
+#pragma warning disable CA2000 // The early reads hold it past this load, and waiting asynchronously never makes the wait handle that disposing would free
 		var atOnce = new SemaphoreSlim( EarlyAtOnce );
+#pragma warning restore CA2000
 		foreach ( var file in index.Keys.Where( f => f.EndsWith( Early, StringComparison.OrdinalIgnoreCase ) ) )
 		{
 			early.Add( file );

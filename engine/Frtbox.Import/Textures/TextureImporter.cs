@@ -39,7 +39,7 @@ public sealed record TextureImportSettings
 		_ => new() { Kind = TextureKind.Linear },
 	};
 
-	public bool IsFloat => Kind == TextureKind.Hdr || ( Cube && Kind != TextureKind.Color );
+	public bool IsFloat => Kind == TextureKind.Hdr || (Cube && Kind != TextureKind.Color);
 
 	public TextureFormat TargetFormat => IsFloat ? TextureFormat.Rgba16Float : Compress && BlockCompression.Available ? TextureFormat.Bc7 : TextureFormat.Rgba8;
 
@@ -89,7 +89,7 @@ public sealed class TextureData
 		TextureFormat.Rgba8 => width * height * 4,
 		TextureFormat.Rgba16Float => width * height * 8,
 		TextureFormat.Rgba32Float => width * height * 16,
-		_ => Math.Max( 1, ( width + 3 ) / 4 ) * Math.Max( 1, ( height + 3 ) / 4 ) * 16,
+		_ => Math.Max( 1, (width + 3) / 4 ) * Math.Max( 1, (height + 3) / 4 ) * 16,
 	};
 }
 
@@ -179,9 +179,9 @@ public static class TextureImporter
 					TextureKind.Normal => [128, 128, 255, 255],
 					TextureKind.Linear => [255, 255, 255, 255],
 					TextureKind.Hdr => [255, 0, 255, 255],
-					_ => ( x + y ) % 2 == 0 ? [255, 0, 255, 255] : [0, 0, 0, 255],
+					_ => (x + y) % 2 == 0 ? [255, 0, 255, 255] : [0, 0, 0, 255],
 				};
-				c.CopyTo( data, ( y * n + x ) * 4 );
+				c.CopyTo( data, (y * n + x) * 4 );
 			}
 		return new TextureData
 		{
@@ -227,7 +227,7 @@ public static class TextureImporter
 		if ( image.Width > maxSide || image.Height > maxSide )
 		{
 			float f = (float)maxSide / Math.Max( image.Width, image.Height );
-			int w = Math.Max( 4, (int)( image.Width * f ) / 4 * 4 ), h = Math.Max( 4, (int)( image.Height * f ) / 4 * 4 );
+			int w = Math.Max( 4, (int)(image.Width * f) / 4 * 4 ), h = Math.Max( 4, (int)(image.Height * f) / 4 * 4 );
 			warnings.Add( $"{image.Width}x{image.Height} is larger than {maxSide} on a side; downscaled to {w}x{h}" );
 			image = Resize( image, w, h );
 		}
@@ -311,7 +311,7 @@ public static class TextureImporter
 	static readonly float[] SrgbToLinear = Enumerable.Range( 0, 256 ).Select( i =>
 	{
 		float c = i / 255f;
-		return c <= 0.04045f ? c / 12.92f : MathF.Pow( ( c + 0.055f ) / 1.055f, 2.4f );
+		return c <= 0.04045f ? c / 12.92f : MathF.Pow( (c + 0.055f) / 1.055f, 2.4f );
 	} ).ToArray();
 
 	const int LinearSteps = 4096;
@@ -334,21 +334,21 @@ public static class TextureImporter
 			for ( int x = 0; x < w; x++ )
 			{
 				int x0 = Math.Min( x * 2, width - 1 ), x1 = Math.Min( x * 2 + 1, width - 1 );
-				int a = ( y0 * width + x0 ) * 4, b = ( y0 * width + x1 ) * 4, c = ( y1 * width + x0 ) * 4, d = ( y1 * width + x1 ) * 4;
-				int o = ( y * w + x ) * 4;
+				int a = (y0 * width + x0) * 4, b = (y0 * width + x1) * 4, c = (y1 * width + x0) * 4, d = (y1 * width + x1) * 4;
+				int o = (y * w + x) * 4;
 				if ( kind == TextureKind.Color )
 				{
 					for ( int ch = 0; ch < 3; ch++ )
 					{
-						float l = ( SrgbToLinear[src[a + ch]] + SrgbToLinear[src[b + ch]] + SrgbToLinear[src[c + ch]] + SrgbToLinear[src[d + ch]] ) * 0.25f;
+						float l = (SrgbToLinear[src[a + ch]] + SrgbToLinear[src[b + ch]] + SrgbToLinear[src[c + ch]] + SrgbToLinear[src[d + ch]]) * 0.25f;
 						dst[o + ch] = LinearToSrgb[(int)MathF.Round( Math.Clamp( l, 0, 1 ) * LinearSteps )];
 					}
 				}
 				else
 				{
-					for ( int ch = 0; ch < 3; ch++ ) dst[o + ch] = (byte)( ( src[a + ch] + src[b + ch] + src[c + ch] + src[d + ch] + 2 ) >> 2 );
+					for ( int ch = 0; ch < 3; ch++ ) dst[o + ch] = (byte)((src[a + ch] + src[b + ch] + src[c + ch] + src[d + ch] + 2) >> 2);
 				}
-				dst[o + 3] = (byte)( ( src[a + 3] + src[b + 3] + src[c + 3] + src[d + 3] + 2 ) >> 2 );
+				dst[o + 3] = (byte)((src[a + 3] + src[b + 3] + src[c + 3] + src[d + 3] + 2) >> 2);
 				if ( kind == TextureKind.Normal )
 				{
 					var n = new Vector3( dst[o], dst[o + 1], dst[o + 2] ) / 127.5f - Vector3.One;
@@ -373,9 +373,9 @@ public static class TextureImporter
 			for ( int x = 0; x < w; x++ )
 			{
 				int x0 = Math.Min( x * 2, width - 1 ), x1 = Math.Min( x * 2 + 1, width - 1 );
-				int a = ( y0 * width + x0 ) * 4, b = ( y0 * width + x1 ) * 4, c = ( y1 * width + x0 ) * 4, d = ( y1 * width + x1 ) * 4;
-				int o = ( y * w + x ) * 4;
-				for ( int ch = 0; ch < 4; ch++ ) dst[o + ch] = ( src[a + ch] + src[b + ch] + src[c + ch] + src[d + ch] ) * 0.25f;
+				int a = (y0 * width + x0) * 4, b = (y0 * width + x1) * 4, c = (y1 * width + x0) * 4, d = (y1 * width + x1) * 4;
+				int o = (y * w + x) * 4;
+				for ( int ch = 0; ch < 4; ch++ ) dst[o + ch] = (src[a + ch] + src[b + ch] + src[c + ch] + src[d + ch]) * 0.25f;
 			}
 		}
 		return dst;
@@ -401,11 +401,11 @@ public static class TextureImporter
 					for ( int i = 0; i < xs[x].Length; i++ )
 					{
 						float wgt = yw[y][j] * xw[x][i];
-						int s = ( ys[y][j] * sw + xs[x][i] ) * 4;
-						for ( int ch = 0; ch < 4; ch++ ) sum[ch] += wgt * ( floats is not null ? floats[s + ch] : bytes![s + ch] );
+						int s = (ys[y][j] * sw + xs[x][i]) * 4;
+						for ( int ch = 0; ch < 4; ch++ ) sum[ch] += wgt * (floats is not null ? floats[s + ch] : bytes![s + ch]);
 						total += wgt;
 					}
-				int o = ( y * width + x ) * 4;
+				int o = (y * width + x) * 4;
 				for ( int ch = 0; ch < 4; ch++ )
 				{
 					float v = sum[ch] / total;
@@ -424,7 +424,7 @@ public static class TextureImporter
 		double scale = (double)from / to;
 		for ( int i = 0; i < to; i++ )
 		{
-			double start = i * scale, end = Math.Min( from, ( i + 1 ) * scale );
+			double start = i * scale, end = Math.Min( from, (i + 1) * scale );
 			int first = (int)Math.Floor( start ), last = Math.Max( first, (int)Math.Ceiling( end ) - 1 );
 			index[i] = new int[last - first + 1];
 			weight[i] = new float[last - first + 1];
@@ -452,7 +452,7 @@ public static class TextureImporter
 		var src = panorama.ToFloats();
 		int w = panorama.Width, h = panorama.Height;
 		if ( size <= 0 ) size = Math.Clamp( h / 2, 4, 1024 );
-		size = ( size + 3 ) / 4 * 4;
+		size = (size + 3) / 4 * 4;
 		var faces = new ImagePixels[6];
 		for ( int f = 0; f < 6; f++ )
 		{
@@ -462,10 +462,10 @@ public static class TextureImporter
 			{
 				for ( int x = 0; x < size; x++ )
 				{
-					float s = ( x + 0.5f ) / size * 2 - 1, t = ( y + 0.5f ) / size * 2 - 1;
+					float s = (x + 0.5f) / size * 2 - 1, t = (y + 0.5f) / size * 2 - 1;
 					var uv = PanoramaUv( FaceDirection( faceIndex, s, t ) );
 					var c = Bilinear( src, w, h, uv );
-					int o = ( y * size + x ) * 4;
+					int o = (y * size + x) * 4;
 					face[o] = c.X;
 					face[o + 1] = c.Y;
 					face[o + 2] = c.Z;
@@ -491,7 +491,7 @@ public static class TextureImporter
 	public static Vector2 PanoramaUv( Vector3 sboxDirection )
 	{
 		var d = Vector3.Normalize( sboxDirection );
-		float u = 0.5f - MathF.Atan2( d.Y, d.X ) / ( 2 * MathF.PI );
+		float u = 0.5f - MathF.Atan2( d.Y, d.X ) / (2 * MathF.PI);
 		float v = 0.5f - MathF.Asin( Math.Clamp( d.Z, -1, 1 ) ) / MathF.PI;
 		return new Vector2( u, v );
 	}
@@ -501,11 +501,11 @@ public static class TextureImporter
 		float x = uv.X * w - 0.5f, y = Math.Clamp( uv.Y * h - 0.5f, 0, h - 1 );
 		int x0 = (int)MathF.Floor( x ), y0 = (int)MathF.Floor( y );
 		float fx = x - x0, fy = y - y0;
-		int Wrap( int i ) => ( ( i % w ) + w ) % w;
+		int Wrap( int i ) => ((i % w) + w) % w;
 		int y1 = Math.Min( y0 + 1, h - 1 );
 		Vector4 At( int xx, int yy )
 		{
-			int o = ( yy * w + Wrap( xx ) ) * 4;
+			int o = (yy * w + Wrap( xx )) * 4;
 			return new Vector4( src[o], src[o + 1], src[o + 2], src[o + 3] );
 		}
 		return Vector4.Lerp( Vector4.Lerp( At( x0, y0 ), At( x0 + 1, y0 ), fx ), Vector4.Lerp( At( x0, y1 ), At( x0 + 1, y1 ), fx ), fy );
