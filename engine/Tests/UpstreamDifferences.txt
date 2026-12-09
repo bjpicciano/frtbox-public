@@ -21,7 +21,7 @@ engine/Borealis.Backend/ConvertedMaterial.cs	3	3
 engine/Borealis.Backend/GraphicsContext.cs	48	0
 engine/Borealis.Backend/OfflineShaders.cs	6	4
 engine/Borealis.Backend/PassModules.Prewarm.cs	1	0
-engine/Borealis.Backend/PassModules.cs	18	41
+engine/Borealis.Backend/PassModules.cs	18	42
 engine/Borealis.Backend/ShaderDeclarations.cs	1	31
 engine/Borealis.Backend/SurfaceMaterial.cs	4	0
 engine/Borealis.Backend/SurfaceShaders.cs	9	9
@@ -40,7 +40,7 @@ engine/Borealis.Slang/Native/SlangApi.cs	2	0
 engine/Borealis.Slang/Surfaces/SurfaceDeclarations.cs	6	2
 engine/Borealis.Source2/ContentFiles.cs	5	126
 engine/Borealis.Source2/Materials/MaterialFile.cs	3	118
-engine/Borealis.Source2/Materials/TextureFile.cs	8	469
+engine/Borealis.Source2/Materials/TextureFile.cs	8	447
 engine/Borealis.Source2/Materials/TextureSheet.cs	1	104
 engine/Borealis.Source2/Models/MeshletCooker.cs	1	100
 engine/Borealis.Source2/Models/ModelFile.cs	3	321
@@ -130,6 +130,7 @@ engine/Sandbox.Engine/Platform/Standalone/Standalone.cs	1	0
 engine/Sandbox.Engine/Platform/Standalone/StandaloneLoadingScreen.cs	11	4
 engine/Sandbox.Engine/Platform/Steam/Callbacks/Callbacks.cs	4	4
 engine/Sandbox.Engine/Platform/Stream/EngineStreamer.cs	1	1
+engine/Sandbox.Engine/Platform/VR/VRSystem.cs	1	1
 engine/Sandbox.Engine/Properties/launchSettings.json	4	4
 engine/Sandbox.Engine/Resources/GameResource.cs	3	1
 engine/Sandbox.Engine/Resources/Material/Material.Parameters.cs	1	1
@@ -284,13 +285,13 @@ engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.Files.cs	42	13
 engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.cs	17	2
 engine/Sandbox.Tools/Utility/Utility.Projects.cs	2	2
 engine/Sandbox.Tools/Utility/Utility.cs	2	1
-engine/Tests/Borealis.Vulkan.Test/Data/legacy_interface.txt	12	0
+engine/Tests/Borealis.Vulkan.Test/Data/legacy_interface.txt	13	0
 engine/Tests/Borealis.Vulkan.Test/Fixtures.cs	3	12
 engine/Tests/Borealis.Vulkan.Test/ShaderFormatTests.cs	2	1
 engine/Tests/Borealis.Vulkan.Test/ShadowCacheCopyTests.cs	2	2
 engine/Tests/Directory.Packages.props	0	1
 engine/Tests/Sandbox.Test.Engine/ContentBuild/ContentBuildScenarios.cs	0	34
-engine/Tests/Sandbox.Test.Engine/ContentBuild/ManagedCompilerTests.cs	0	41
+engine/Tests/Sandbox.Test.Engine/ContentBuild/ManagedCompilerTests.cs	1	47
 engine/Tests/Sandbox.Test.Engine/Diagnostics/ProfilerTests.cs	2	1
 engine/Tests/Sandbox.Test.Engine/Input/ControllerTests.cs	9	10
 engine/Tests/Sandbox.Test.Engine/Input/SdlGamepadsTests.cs	4	5
@@ -406,8 +407,6 @@ game/core/materials/dev/default_sky.vmat	1	1
 game/core/shaders/line.shader	1	1
 game/core/shaders/passes/frame/ffx/ffx_a.h	36	61
 game/core/shaders/passes/frame/ffx/ffx_fsr1.h	149	158
-game/core/shaders/sbox/shadows/directional_light_shadow.slangh	1	1
-game/core/shaders/sbox/shadows/shadow_filtering.slangh	3	5
 game/core/shaders/sprite.shader	1	1
 game/editor/ActionGraph/.sbproj	8	1
 game/editor/AnimGraph/Code/Window/Window.ExternalChanges.cs	1	1
@@ -419,7 +418,7 @@ game/templates/addon.minimal/$ident.sbproj	1	3
 game/templates/game.minimal/$ident.sbproj	2	4
 game/templates/game.playercontroller/$ident.sbproj	1	3
 game/templates/sandbox.map/Assets/scenes/example.scene	1	3
-game/thirdpartylegalnotices/dependency_index.json	596	602
+game/thirdpartylegalnotices/dependency_index.json	599	617
 game/thirdpartylegalnotices/licenses/box3d	1	1
 game/thirdpartylegalnotices/licenses/sdl3	1	1
 game/thirdpartylegalnotices/licenses/slang	2051	123
