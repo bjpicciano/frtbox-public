@@ -104,7 +104,7 @@ static class StartupLoadProject
 		Assert.IsNull( Project.Current );
 
 		CurrentStep = 0;
-		TotalSteps = 15;
+		TotalSteps = 14; // f&rtbox: no cloud assets step
 
 		// Content is built once, below; loading a resource before then must not compile it
 		IAssetSystem.SuspendOnDemandCompiles( true );
