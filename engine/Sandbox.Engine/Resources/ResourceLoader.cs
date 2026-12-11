@@ -439,6 +439,7 @@ internal static class ResourceLoader
 				if ( read.Error is not null )
 					return Game.Resources.LoadGameResource( entry.Type, entry.File, entry.FileSystem, true, _sourcePackage, knownToExist: true );
 
+				using var served = ResourcePrefetch.Serve( read.Compiled.Data ); // f&rtbox: this load alone takes what was parsed ahead of these bytes
 				return Game.Resources.LoadGameResourceFromData( entry.Type, entry.File, read.Compiled, true, _sourcePackage );
 			}
 			catch ( Exception ex )
@@ -489,7 +490,7 @@ internal static class ResourceLoader
 		{
 			try
 			{
-				return new FileRead( entry, ResourceSystem.ReadCompiled( entry.FileSystem, entry.File ), null );
+				return new FileRead( entry, ResourcePrefetch.ParseAhead( entry.File, ResourceSystem.ReadCompiled( entry.FileSystem, entry.File ) ), null ); // f&rtbox: parsed on other threads while the main thread loads what's before it
 			}
 			catch ( Exception ex )
 			{
