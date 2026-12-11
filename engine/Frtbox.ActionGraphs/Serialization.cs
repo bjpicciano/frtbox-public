@@ -6,8 +6,6 @@ namespace Facepunch.ActionGraphs;
 
 public enum DeserializeMode
 {
-	Default,
-
 	Enabled,
 
 	DisabledThrow,
@@ -66,7 +64,7 @@ public sealed record SerializationOptions(
 	bool ForceUpdateCached = false,
 	ISourceLocation? SourceLocation = null,
 	InputDefinition? ImpliedTarget = null,
-	DeserializeMode DeserializeMode = DeserializeMode.Default )
+	DeserializeMode DeserializeMode = DeserializeMode.Enabled )
 {
 	public IReadOnlyDictionary<Guid, Guid>? GuidMap { get; init; }
 }
@@ -186,19 +184,10 @@ partial class ActionGraph
 		}
 	}
 
-	internal static void WriteSource( Utf8JsonWriter writer, JsonNode? source, JsonSerializerOptions options )
+	internal static void WriteSource( Utf8JsonWriter writer, JsonNode source, JsonSerializerOptions options )
 	{
 		RecordInCache( source );
-
-		if ( source is not null )
-		{
-			source.WriteTo( writer, options );
-			return;
-		}
-
-		// Graphs made in code have no source: write an empty graph.
-		writer.WriteStartObject();
-		writer.WriteEndObject();
+		source.WriteTo( writer, options );
 	}
 }
 
@@ -221,17 +210,34 @@ internal sealed class ActionGraphConverter( Func<NodeLibrary> getNodeLibrary ) :
 	}
 
 	public override void Write( Utf8JsonWriter writer, ActionGraph value, JsonSerializerOptions options ) =>
-		ActionGraph.WriteSource( writer, value.Source, options );
+		ActionGraph.WriteSource( writer, value.SavedSource, options );
 }
 
 internal sealed class DelegateConverterFactory( Func<NodeLibrary> getNodeLibrary ) : JsonConverterFactory
 {
 	public override bool CanConvert( Type typeToConvert ) =>
-		typeof( Delegate ).IsAssignableFrom( typeToConvert ) && !typeToConvert.IsAbstract
+		IsGraphDelegate( typeToConvert ) || typeof( Delegate ).IsAssignableFrom( typeToConvert ) && !typeToConvert.IsAbstract
 		&& typeToConvert != typeof( Delegate ) && typeToConvert != typeof( MulticastDelegate );
 
-	public override JsonConverter CreateConverter( Type typeToConvert, JsonSerializerOptions options ) =>
-		(JsonConverter)Activator.CreateInstance( typeof( DelegateConverter<> ).MakeGenericType( typeToConvert ), getNodeLibrary )!;
+	public override JsonConverter CreateConverter( Type typeToConvert, JsonSerializerOptions options ) => IsGraphDelegate( typeToConvert )
+		? (JsonConverter)Activator.CreateInstance( typeof( GraphDelegateConverter<> ).MakeGenericType( typeToConvert.GetGenericArguments() ), getNodeLibrary )!
+		: (JsonConverter)Activator.CreateInstance( typeof( DelegateConverter<> ).MakeGenericType( typeToConvert ), getNodeLibrary )!;
+
+	private static bool IsGraphDelegate( Type type ) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof( ActionGraphDelegate<> );
+}
+
+internal sealed class GraphDelegateConverter<T>( Func<NodeLibrary> getNodeLibrary ) : JsonConverter<ActionGraphDelegate<T>>
+	where T : Delegate
+{
+	public override ActionGraphDelegate<T>? Read( ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options )
+	{
+		var source = ActionGraph.ReadSource( ref reader );
+		if ( source is null && ActionGraph.SerializationOptions.DeserializeMode == DeserializeMode.DisabledReturnNull ) return null;
+		return new ActionGraph( getNodeLibrary(), source, ActionGraph.SerializationOptions.SourceLocation ).CreateDelegate<T>();
+	}
+
+	public override void Write( Utf8JsonWriter writer, ActionGraphDelegate<T> value, JsonSerializerOptions options ) =>
+		ActionGraph.WriteSource( writer, value.Graph.SavedSource, options );
 }
 
 internal sealed class DelegateConverter<T>( Func<NodeLibrary> getNodeLibrary ) : JsonConverter<T>
@@ -274,7 +280,7 @@ internal sealed class DelegateConverter<T>( Func<NodeLibrary> getNodeLibrary ) :
 
 		if ( graphs is [{ IsArrayElement: false } single] )
 		{
-			ActionGraph.WriteSource( writer, single.Source, options );
+			ActionGraph.WriteSource( writer, single.SavedSource, options );
 			return;
 		}
 
@@ -293,7 +299,7 @@ internal sealed class DelegateConverter<T>( Func<NodeLibrary> getNodeLibrary ) :
 			}
 			else
 			{
-				ActionGraph.WriteSource( writer, graph.Source, options );
+				ActionGraph.WriteSource( writer, graph.SavedSource, options );
 			}
 		}
 

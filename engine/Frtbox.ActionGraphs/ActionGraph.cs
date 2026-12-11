@@ -27,13 +27,25 @@ public sealed partial class ActionGraph
 
 	// Metadata is read from the source JSON but edits are not written back: saving must reproduce the source exactly.
 
-	public string? Title { get; set; }
+	// Kept in UserData, where the format keeps it
+	public string? Title
+	{
+		get => UserData["Title"] is JsonValue value && value.TryGetValue<string>( out var title ) ? title : null;
+		set
+		{
+			if ( value is null ) UserData.Remove( "Title" );
+			else UserData["Title"] = value;
+		}
+	}
 	public string? Description { get; set; }
 	public string? Category { get; set; }
 	public string? Icon { get; set; }
 	public string[]? Tags { get; set; }
 
 	public JsonObject UserData { get; }
+
+	// A graph made in code has no source: it saves its id and user data, so it is read back as the same graph
+	internal JsonNode SavedSource => Source ?? new JsonObject { ["__guid"] = Guid.ToString(), ["UserData"] = UserData.DeepClone() };
 
 	public IReadOnlyDictionary<string, InputDefinition> Inputs => _inputs;
 	public IReadOnlyDictionary<string, OutputDefinition> Outputs => _outputs;
@@ -71,7 +83,6 @@ public sealed partial class ActionGraph
 		var obj = source as JsonObject;
 
 		Guid = ReadGuid( source ) ?? Guid.NewGuid();
-		Title = ReadString( obj, "Title" );
 		Description = ReadString( obj, "Description" );
 		Category = ReadString( obj, "Category" );
 		Icon = ReadString( obj, "Icon" );
