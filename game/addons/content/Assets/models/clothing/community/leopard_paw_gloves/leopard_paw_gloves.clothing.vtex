@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/leopard_paw_gloves/leopard_paw_gloves.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

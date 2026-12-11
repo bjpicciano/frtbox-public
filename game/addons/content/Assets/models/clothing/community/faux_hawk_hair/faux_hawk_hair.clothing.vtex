@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/faux_hawk_hair/faux_hawk_hair.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

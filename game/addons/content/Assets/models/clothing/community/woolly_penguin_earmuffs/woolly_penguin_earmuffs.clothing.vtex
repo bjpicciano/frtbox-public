@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/woolly_penguin_earmuffs/woolly_penguin_earmuffs.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

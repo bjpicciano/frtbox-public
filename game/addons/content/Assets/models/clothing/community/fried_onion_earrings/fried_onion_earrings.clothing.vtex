@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/fried_onion_earrings/fried_onion_earrings.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

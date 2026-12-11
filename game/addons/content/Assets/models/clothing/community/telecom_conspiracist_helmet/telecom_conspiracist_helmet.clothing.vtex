@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/telecom_conspiracist_helmet/telecom_conspiracist_helmet.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

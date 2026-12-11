@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/cardboard_tuxedo_costume/cardboard_tuxedo_costume.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

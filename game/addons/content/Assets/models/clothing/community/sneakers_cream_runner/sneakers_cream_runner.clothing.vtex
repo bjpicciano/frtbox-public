@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/sneakers_cream_runner/sneakers_cream_runner.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

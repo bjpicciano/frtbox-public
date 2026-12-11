@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/travel_pillow/travel_pillow.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

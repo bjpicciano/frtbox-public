@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/cardboard_robot_costume/cardboard_robot_costume.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/hyena_facemask/hyena_facemask.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

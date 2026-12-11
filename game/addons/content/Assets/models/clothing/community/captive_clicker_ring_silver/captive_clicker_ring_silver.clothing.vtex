@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/captive_clicker_ring_silver/captive_clicker_ring_silver.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

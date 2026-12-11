@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/balloon_hat/balloon_hat.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

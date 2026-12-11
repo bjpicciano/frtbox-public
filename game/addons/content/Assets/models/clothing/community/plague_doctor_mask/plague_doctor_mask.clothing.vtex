@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/plague_doctor_mask/plague_doctor_mask.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

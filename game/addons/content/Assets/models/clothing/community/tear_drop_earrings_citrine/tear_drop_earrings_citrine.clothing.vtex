@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/tear_drop_earrings_citrine/tear_drop_earrings_citrine.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}
