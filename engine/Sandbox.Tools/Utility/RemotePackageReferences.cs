@@ -71,7 +71,7 @@ internal static class RemotePackageReferences
 	// Not CloudAsset.GetAssetReferenceSources, which reads every resource file again, warns about each it can't parse and rewrites the project's reference cache
 	static List<(string Package, Asset Asset)> Collect()
 	{
-		var roots = Project.All.Where( x => x.Active && x.HasAssetsPath() ).Select( x => x.GetAssetsPath() ).Prepend( Project.Current.GetAssetsPath() )
+		var roots = new[] { Project.Current.GetAssetsPath() }
 			.Where( x => !string.IsNullOrEmpty( x ) ).Select( x => x.Replace( '\\', '/' ) ).ToArray();
 		bool InProject( Asset asset ) => asset?.AbsolutePath is { } path && roots.Any( root => path.StartsWith( root, StringComparison.OrdinalIgnoreCase ) );
 
