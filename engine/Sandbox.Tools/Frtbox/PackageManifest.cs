@@ -43,7 +43,7 @@ public partial class ProjectPublisher
 		{
 			var normalized = sourceAbsolute.Replace( '\\', '/' );
 			var relativeSource = sourceRelative.Replace( '\\', '/' ).TrimStart( '/' );
-			if ( !normalized.EndsWith( relativeSource, StringComparison.OrdinalIgnoreCase ) || new FileInfo( sourceAbsolute ).Length > 256 << 20 ) yield break;
+			if ( !normalized.EndsWith( relativeSource, StringComparison.OrdinalIgnoreCase ) || !File.Exists( sourceAbsolute ) || new FileInfo( sourceAbsolute ).Length > 256 << 20 ) yield break;
 			var root = normalized[..^relativeSource.Length];
 			string text;
 			try { text = File.ReadAllText( sourceAbsolute ); }
