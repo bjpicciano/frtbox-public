@@ -56,8 +56,13 @@ internal sealed class SceneCompileOutputs( string source )
 	{
 		if ( selected is null )
 		{
-			if ( Directory.Exists( root.FullName ) )
+			// f&rtbox: but what the saved scene still references, a bake no job clears, such as an s&box terrain collision bake this engine can't make again
+			var referenced = ReferencedOutputs( source, assetPath );
+			if ( Directory.Exists( root.FullName ) && referenced.Count == 0 )
 				root.Delete( recursive: true );
+			else if ( Directory.Exists( root.FullName ) )
+				foreach ( var file in root.EnumerateFiles( "*", SearchOption.AllDirectories ) )
+					if ( !referenced.Contains( Path.GetRelativePath( root.FullName, file.FullName ).Replace( '\\', '/' ) ) ) file.Delete();
 
 			groups.Clear();
 		}

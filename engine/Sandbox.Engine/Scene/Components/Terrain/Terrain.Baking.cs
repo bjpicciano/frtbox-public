@@ -21,12 +21,15 @@ public partial class Terrain : ISceneCompile, IHasPhysicsDescription
 
 	SceneCompileWork ISceneCompile.GetWork()
 	{
-		// f&rtbox: nothing to run, as the bake is a compiled physics file (VPhysWriter): a terrain collides from its heightmap, as it does unbaked
-		return new( "Terrain collision", $"Bake collision for {GameObject.Name}", null )
-		{
-			Outputs = [CollisionFilename],
-			Clear = _ => SetBakedPhysics( null )
-		};
+		// f&rtbox: no bake, which is a compiled physics file (VPhysWriter), and no outputs or clear, so a bake made in s&box, which this engine can't make again, is kept
+		return new( "Terrain collision", $"Bake collision for {GameObject.Name}",
+			Active && EnableCollision && Storage is not null ? NotBaked : null );
+	}
+
+	Task NotBaked( ICompileContext context ) // f&rtbox
+	{
+		context.Log( $"{GameObject.Name}: collision isn't baked here, as the bake is a compiled physics file; the terrain collides from its heightmap" );
+		return Task.CompletedTask;
 	}
 
 	Task BakeCollision( ICompileContext context )
