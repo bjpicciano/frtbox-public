@@ -139,8 +139,8 @@ engine/Sandbox.Engine/Resources/Model/Model.Save.cs	7	14
 engine/Sandbox.Engine/Resources/Model/Model.TraceGeometry.cs	1	12
 engine/Sandbox.Engine/Resources/Resource.Json.cs	3	1
 engine/Sandbox.Engine/Resources/ResourceLibrary.cs	48	6
-engine/Sandbox.Engine/Resources/ResourceLoader.cs	46	6
-engine/Sandbox.Engine/Resources/Scene/SceneFile.cs	1	1
+engine/Sandbox.Engine/Resources/ResourceLoader.cs	50	6
+engine/Sandbox.Engine/Resources/Scene/SceneFile.cs	2	2
 engine/Sandbox.Engine/Resources/Shader/Shader.Editor.cs	3	5
 engine/Sandbox.Engine/Resources/Textures/Bitmap/Bitmap.Loading.Font.cs	6	4
 engine/Sandbox.Engine/Resources/Textures/Generators/ImageFileTextureGenerator.cs	1	0
@@ -158,6 +158,7 @@ engine/Sandbox.Engine/Scene/Components/Map/HammerMesh.cs	0	1
 engine/Sandbox.Engine/Scene/Components/Map/MapInstance.cs	5	3
 engine/Sandbox.Engine/Scene/Components/Render/Decal.cs	0	1
 engine/Sandbox.Engine/Scene/Components/Render/DecalRenderer.cs	1	1
+engine/Sandbox.Engine/Scene/Components/Terrain/Terrain.Baking.cs	2	2
 engine/Sandbox.Engine/Scene/GameObject/GameObject.Serialize.cs	3	0
 engine/Sandbox.Engine/Scene/Networking/Rpc.cs	1	1
 engine/Sandbox.Engine/Scene/Scene/Scene.LoadSave.cs	4	0
@@ -171,7 +172,7 @@ engine/Sandbox.Engine/Services/Packages/Package.cs	2	2
 engine/Sandbox.Engine/Systems/Console/ConsoleConfig.cs	2	0
 engine/Sandbox.Engine/Systems/DevTools/DevTools.cs	1	0
 engine/Sandbox.Engine/Systems/DevTools/UI/DevToolsWindow.cs	1	1
-engine/Sandbox.Engine/Systems/Filesystem/EngineFileSystem.cs	8	0
+engine/Sandbox.Engine/Systems/Filesystem/EngineFileSystem.cs	11	0
 engine/Sandbox.Engine/Systems/Input/QtSdlBridge.cs	3	1
 engine/Sandbox.Engine/Systems/Mcp/McpProtocol.cs	6	5
 engine/Sandbox.Engine/Systems/Mcp/McpSession.cs	1	1
@@ -190,7 +191,7 @@ engine/Sandbox.Engine/Systems/Project/ProjectConfig.cs	11	1
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.Buffers.cs	1	0
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.FrameThread.cs	1	0
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.TextureData.cs	1	0
-engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.TextureReadback.cs	59	7
+engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.TextureReadback.cs	58	8
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanRenderBackend.cs	107	105
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanStartup.cs	1	1
 engine/Sandbox.Engine/Systems/Render/Gpu/BorealisVulkanWindow.cs	3	0
@@ -264,10 +265,10 @@ engine/Sandbox.Tools/PlayWidgetInput.cs	1	0
 engine/Sandbox.Tools/Qt/PanelSurfaceWidget.cs	2	2
 engine/Sandbox.Tools/Qt/SceneRenderingWidget.cs	2	2
 engine/Sandbox.Tools/Scene/Compilation/SceneCompiler.cs	3	0
-engine/Sandbox.Tools/Scene/EditorScene.cs	7	8
+engine/Sandbox.Tools/Scene/EditorScene.cs	6	0
 engine/Sandbox.Tools/Scene/SceneSource.cs	2	1
 engine/Sandbox.Tools/Scene/Session/SceneEditorSession.cs	1	0
-engine/Sandbox.Tools/StartupLoadProject.cs	4	49
+engine/Sandbox.Tools/StartupLoadProject.cs	3	48
 engine/Sandbox.Tools/TaskbarJumpList.cs	3	3
 engine/Sandbox.Tools/ToolsDll.cs	8	5
 engine/Sandbox.Tools/Utility/ExportConfig.cs	3	2
@@ -281,7 +282,7 @@ engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.Executable.cs	4	4
 engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.Files.cs	42	13
 engine/Sandbox.Tools/Utility/Standalone/StandaloneExporter.cs	17	2
 engine/Sandbox.Tools/Utility/Utility.cs	2	1
-engine/Tests/Borealis.Vulkan.Test/Data/legacy_interface.txt	13	0
+engine/Tests/Borealis.Vulkan.Test/Data/legacy_interface.txt	9	0
 engine/Tests/Borealis.Vulkan.Test/Fixtures.cs	3	12
 engine/Tests/Borealis.Vulkan.Test/ShaderFormatTests.cs	2	1
 engine/Tests/Borealis.Vulkan.Test/ShadowCacheCopyTests.cs	2	2
@@ -332,6 +333,8 @@ engine/Tests/Sandbox.Test.Integration/Texture/TextureTest.cs	2	1
 engine/Tests/Sandbox.Test.NetSim/Sandbox.Test.NetSim.csproj	1	1
 engine/Tests/Sandbox.Test.Unit/Borealis/WorldLightingSyncTests.cs	0	1
 engine/Tests/Sandbox.Test.Unit/Hotload/NonSwapped.cs	1	0
+engine/Tests/Sandbox.Test.Unit/Publishing/PublishSourceFileTests.cs	2	1
+engine/Tests/Sandbox.Test.Unit/Tools/SolutionGeneratorTests.cs	1	1
 engine/Tools/InteropGen/Definition/Class.cs	2	0
 engine/Tools/InteropGen/Definition/Definition.cs	2	0
 engine/Tools/InteropGen/Definition/Function.cs	2	0
