@@ -102,7 +102,7 @@ internal static class ResourcePrefetch
 	static JsonObject ParseJson( ReadOnlySpan<byte> data )
 	{
 		if ( !System.Text.Unicode.Utf8.IsValid( data ) ) return null;
-		if ( data.StartsWith( "﻿"u8 ) ) data = data[3..];
+		if ( data.StartsWith( "\uFEFF"u8 ) ) data = data[3..];
 		return JsonNode.Parse( data, NodeOptions, DocumentOptions ) as JsonObject;
 	}
 }
