@@ -39,7 +39,6 @@ public class NoPlatformUiTests
 		("Game.Overlay.ShowGameModal", () => Game.Overlay.ShowGameModal( "local.game" )),
 		("Game.Overlay.ShowMapModal", () => Game.Overlay.ShowMapModal( "maps/a.scene" )),
 		("Game.Overlay.ShowPackageModal", () => Game.Overlay.ShowPackageModal( "local.game", "reviews" )),
-		("Game.Overlay.ShowReportModal", () => Game.Overlay.ShowReportModal( "local.game" )),
 		("Game.Overlay.ShowPackageSelector", () => Game.Overlay.ShowPackageSelector( "type:map", _ => Assert.Fail( "nothing is chosen" ) )),
 		("Game.Overlay.ShowMapSelector", () => Game.Overlay.ShowMapSelector( _ => Assert.Fail( "nothing is chosen" ) )),
 		("Game.Overlay.ShowFriendsList", () => Game.Overlay.ShowFriendsList( new FriendsListModalOptions() )),

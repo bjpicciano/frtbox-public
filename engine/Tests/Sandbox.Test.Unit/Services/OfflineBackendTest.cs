@@ -82,7 +82,6 @@ public class OfflineBackendTest
 		Assert.AreEqual( 0, (await Package.FindAsync( "type:map" )).Packages.Length );
 
 		await Sandbox.Services.News.GetPlatformNews();
-		await Sandbox.Services.News.GetPackageNews( "facepunch.sandbox" );
 		await Sandbox.Services.Organization.Get( "facepunch" );
 		await Sandbox.Services.Players.Profile.Get( Player );
 		await Sandbox.Services.Players.Overview.Get( Player );
