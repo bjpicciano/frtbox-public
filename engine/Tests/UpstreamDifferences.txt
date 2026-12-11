@@ -158,7 +158,7 @@ engine/Sandbox.Engine/Scene/Components/Map/HammerMesh.cs	0	1
 engine/Sandbox.Engine/Scene/Components/Map/MapInstance.cs	5	3
 engine/Sandbox.Engine/Scene/Components/Render/Decal.cs	0	1
 engine/Sandbox.Engine/Scene/Components/Render/DecalRenderer.cs	1	1
-engine/Sandbox.Engine/Scene/Components/Terrain/Terrain.Baking.cs	2	2
+engine/Sandbox.Engine/Scene/Components/Terrain/Terrain.Baking.cs	8	5
 engine/Sandbox.Engine/Scene/GameObject/GameObject.Serialize.cs	3	0
 engine/Sandbox.Engine/Scene/Networking/Rpc.cs	1	1
 engine/Sandbox.Engine/Scene/Scene/Scene.LoadSave.cs	4	0
@@ -264,11 +264,13 @@ engine/Sandbox.Tools/Mcp/README.md	20	21
 engine/Sandbox.Tools/PlayWidgetInput.cs	1	0
 engine/Sandbox.Tools/Qt/PanelSurfaceWidget.cs	2	2
 engine/Sandbox.Tools/Qt/SceneRenderingWidget.cs	2	2
+engine/Sandbox.Tools/Scene/Compilation/SceneCompileSession.Outputs.cs	7	2
+engine/Sandbox.Tools/Scene/Compilation/SceneCompileSession.Work.cs	1	1
 engine/Sandbox.Tools/Scene/Compilation/SceneCompiler.cs	3	0
 engine/Sandbox.Tools/Scene/EditorScene.cs	6	0
 engine/Sandbox.Tools/Scene/SceneSource.cs	2	1
 engine/Sandbox.Tools/Scene/Session/SceneEditorSession.cs	1	0
-engine/Sandbox.Tools/StartupLoadProject.cs	3	48
+engine/Sandbox.Tools/StartupLoadProject.cs	4	49
 engine/Sandbox.Tools/TaskbarJumpList.cs	3	3
 engine/Sandbox.Tools/ToolsDll.cs	8	5
 engine/Sandbox.Tools/Utility/ExportConfig.cs	3	2
@@ -308,7 +310,7 @@ engine/Tests/Sandbox.Test.Integration/Engine/RuntimeModelWorlds.cs	1	1
 engine/Tests/Sandbox.Test.Integration/Engine/ShaderActiveIf.cs	7	11
 engine/Tests/Sandbox.Test.Integration/Engine/ShaderCompileRouteTest.cs	6	5
 engine/Tests/Sandbox.Test.Integration/Package/PackageLoader.cs	0	1
-engine/Tests/Sandbox.Test.Integration/Project/LocalGameResolution.cs	15	14
+engine/Tests/Sandbox.Test.Integration/Project/LocalGameResolution.cs	16	15
 engine/Tests/Sandbox.Test.Integration/Project/Project.cs	15	7
 engine/Tests/Sandbox.Test.Integration/Resources/AnimationGraphEditorTests.Import.cs	1	7
 engine/Tests/Sandbox.Test.Integration/Resources/GuidTests.cs	10	153
