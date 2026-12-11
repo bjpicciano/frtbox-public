@@ -1016,18 +1016,6 @@ float3 CalcParallaxReflectionCubemapLocal(float3 vPositionWs,float3 vNormalWs,ui
 static const int FOG_OVERLAY_MOD2X=3;
 static const int FOG_OVERLAY_MULTIPLY=5;
 static const int FOG_OVERLAY_MOD_THEN_ADD=6;
-CreateTextureCubeWithoutSampler(g_fogCubemapTexture)<Attribute("CubemapFogTexture");
-SrgbRead(true);
->;
-float3 g_fogCubemapTint<Attribute("CubemapFogColor");
-Default3(1.0f,1.0f,1.0f);
->;
-float3 FogSunColor<Attribute("FogSunColor");
-Default3(0,0,0);
->;
-float3 FogSunDirection<Attribute("FogSunDirection");
-Default3(0,0,0);
->;
 #include "sbox/view_environment.slangh"
 struct Fog{
   static float CalculateCubemapAmount(float3 worldPosition,float3 ray){...}
@@ -4510,7 +4498,8 @@ float3 ReprojectFromLastFrameSs(float3 vPositionWs,bool angleOnly=false){...}
 cbuffer ViewEnvironment EXTERNAL_DESC_SET(b,g_viewSet,0){
   bool4 g_bFogTypeEnabled;
   bool4 g_bOtherFxEnabled;
-  float4 g_vAoProxyDownres;
+  float3 g_vCubeFogTint;
+  int g_nCubeFogTextureIndex;
   float4 g_vXenAnimation;
   float4 g_vWindDirection;
   float4 g_vWindStrengthFreqMulHighStrength;

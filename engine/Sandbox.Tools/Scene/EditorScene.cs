@@ -267,18 +267,8 @@ public static class EditorScene
 		playableSession ??= FindPlayableSession();
 		if ( playableSession is null ) return;
 
-		var current = playMode ? null : SceneSource.LoadForPlay( playableSession );
-		if ( !playMode && current is null )
-			return;
-
 		OnPlayStore();
 		ExceptionThrottle.Clear();
-
-		if ( Project.Current?.Package?.FullIdent is { } playing )
-		{
-			Api.Activity.LoadBegin( playing, false );
-			Api.Activity.LoadStage( "scene" );
-		}
 
 		Game.IsPlaying = true;
 
@@ -304,7 +294,7 @@ public static class EditorScene
 		else
 		{
 			LoadingScreen.IsVisible = true;
-			LoadingScreen.Title = "Loading Scene..";
+			LoadingScreen.Title = "Loading Scene";
 
 			if ( Game.ActiveScene is not null && !Game.ActiveScene.IsEditor )
 			{
@@ -312,42 +302,32 @@ public static class EditorScene
 				Game.ActiveScene = null;
 			}
 
-			var name = playableSession.Scene.Name;
-
-			Game.ActiveScene = new Scene();
-			Game.ActiveScene.Name = name;
-			Game.ActiveScene.StartLoading();
-
-			var options = new SceneLoadOptions();
-			options.SetScene( current );
-
-			Game.ActiveScene.RunEvent<ISceneStartup>( x => x.OnHostPreInitialize( options.GetSceneFile() ) );
-
-			if ( !Game.ActiveScene.Load( options ) )
+			var scene = new Scene()
 			{
-				Game.ActiveScene.Destroy();
-				Game.ActiveScene = null;
-				Game.IsPlaying = false;
-				LoadingScreen.IsVisible = false;
-				OnPlayRestore();
-				return;
-			}
+				Name = playableSession.Scene.Name,
+			};
+			Game.ActiveScene = scene;
 
+			GameObject pieSpawn = null;
 			if ( _playFromHere is { } spawn )
 			{
 				using var scope = Game.ActiveScene.Push();
 
-				var go = new GameObject();
-				go.Name = "Play From Here";
-				go.Flags |= GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked;
-				go.WorldTransform = spawn.WithScale( 1 );
+				pieSpawn = new GameObject( "Play From Here" );
+				pieSpawn.Flags |= GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked | GameObjectFlags.DontDestroyOnLoad;
+				pieSpawn.WorldTransform = spawn.WithScale( 1 );
 
-				var spawnPoint = go.Components.Create<SpawnPoint>();
+				var spawnPoint = pieSpawn.Components.Create<SpawnPoint>();
 				spawnPoint.Priority = int.MaxValue;
 			}
 
-			Game.ActiveScene.RunEvent<ISceneStartup>( x => x.OnHostInitialize() );
-			Game.ActiveScene.RunEvent<ISceneStartup>( x => x.OnClientInitialize() );
+			// Play straight away - the load brings the loading screen up and runs the ISceneStartup events
+			var session = SceneEditorSession.Active;
+			session.SetPlaying( scene );
+			EditorEvent.Run( "scene.play" );
+
+			PlaySceneAsync( session, playableSession, scene, pieSpawn );
+			return;
 		}
 
 		if ( Game.ActiveScene is null )
@@ -358,6 +338,57 @@ public static class EditorScene
 
 		SceneEditorSession.Active.SetPlaying( Game.ActiveScene );
 		EditorEvent.Run( "scene.play" );
+	}
+
+	/// <summary>
+	/// Load the scene being played. Stops playing if it can't be loaded.
+	/// </summary>
+	static async void PlaySceneAsync( SceneEditorSession session, SceneEditorSession playableSession, Scene scene, GameObject pieSpawn )
+	{
+		// Let the play session and loading screen show before anything slow
+		await scene.Task.Frame();
+
+		// Stopped already
+		if ( Game.ActiveScene != scene )
+			return;
+
+		bool loaded;
+		try
+		{
+			// The editor scene as it is now, or its compiled file - this can serialize or compile the scene
+			var current = SceneSource.LoadForPlay( playableSession );
+
+			var options = new SceneLoadOptions();
+			loaded = current is not null && options.SetScene( current ) && await scene.LoadAsync( options );
+		}
+		catch ( OperationCanceledException )
+		{
+			// stopped, or another load took over
+			loaded = false;
+		}
+		catch ( Exception e )
+		{
+			Log.Error( e );
+			loaded = false;
+		}
+
+		// Stopped while it loaded
+		if ( Game.ActiveScene != scene )
+			return;
+
+		if ( !loaded )
+		{
+			LoadingScreen.IsVisible = false;
+			Stop();
+			return;
+		}
+
+		// The spawn point only had to last the load - it goes with the next scene like anything else
+		if ( pieSpawn.IsValid() )
+			pieSpawn.Flags &= ~GameObjectFlags.DontDestroyOnLoad;
+
+		// The objects are there now, so carry the selection over to them
+		session.GameSession?.DeserializeSelection( session.SerializeSelection() );
 	}
 
 	public static void Stop()
@@ -371,6 +402,8 @@ public static class EditorScene
 
 		Game.IsPlaying = false;
 		Game.IsPaused = false;
+
+		Sandbox.Application.Map = null;
 
 		// Immediately stop active recordings so we don't get any black frames
 		ScreenRecorder.StopRecording();
@@ -500,7 +533,7 @@ public static class EditorScene
 	[Shortcut( "editor.cut", "CTRL+X" )]
 	public static void Cut()
 	{
-		var selection = EditorScene.Selection.OfType<GameObject>().ToArray();
+		var selection = CopyableSelection();
 		if ( selection.Count() < 1 ) return;
 
 		var session = SceneEditorSession.Resolve( selection.FirstOrDefault() );
@@ -540,7 +573,7 @@ public static class EditorScene
 	{
 		var options = new GameObject.SerializeOptions();
 
-		var selection = EditorScene.Selection.OfType<GameObject>().ToArray();
+		var selection = CopyableSelection();
 		if ( !selection.Any() ) return;
 
 		var serialized = selection.Select( x =>
@@ -558,6 +591,20 @@ public static class EditorScene
 		} );
 
 		EditorUtility.Clipboard.Copy( SceneInstanceClipboard.Write( SceneEditorSession.Active.Scene, selection, serialized ) );
+	}
+
+	/// <summary>
+	/// The selected GameObjects that can go on the clipboard. NotSaved ones don't serialize.
+	/// </summary>
+	static GameObject[] CopyableSelection()
+	{
+		var selection = Selection.OfType<GameObject>().ToArray();
+		var copyable = selection.Where( x => !x.Flags.Contains( GameObjectFlags.NotSaved ) ).ToArray();
+
+		if ( copyable.Length < selection.Length )
+			Log.Warning( "GameObjects marked NotSaved can't be copied" );
+
+		return copyable;
 	}
 
 	[Shortcut( "editor.paste", "CTRL+V" )]
@@ -701,6 +748,4 @@ public static class EditorScene
 			o.WorldPosition += offset;
 		}
 	}
-
-	// f&rtbox: the engine's screenshot_highres (Game.TakeHighResScreenshot) takes the editor's scene; a second command of the name never registered
 }

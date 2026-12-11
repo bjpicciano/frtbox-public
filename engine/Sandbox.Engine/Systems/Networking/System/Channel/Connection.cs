@@ -414,6 +414,11 @@ public abstract partial class Connection : BytePack.ISerializer
 			System?.SendMulticast( [Id], Decode( encoded.Span ), flags, counted: true );
 			return;
 		}
+
+		// Each connection's copy, by what it carries
+		if ( encoded.WireName is not null )
+			NetworkDebugSystem.TrackWire( encoded.WireName, encoded.Length, outbound: true, decoded: encoded.DecodedLength );
+
 		if ( HasPendingSends )
 		{
 			// Keep the complete message so it can be sent through either route when drained.

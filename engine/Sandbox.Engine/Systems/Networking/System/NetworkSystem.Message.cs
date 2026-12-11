@@ -5,6 +5,11 @@ using System.IO;
 namespace Sandbox.Network;
 
 /// <summary>
+/// Thrown from a message handler when we can't carry on in this session. We disconnect, with this as the reason.
+/// </summary>
+internal sealed class DisconnectException( string reason ) : Exception( reason );
+
+/// <summary>
 /// A network system is a bunch of connections that people can send messages 
 /// over. Right now it can be a dedicated server, a listen server, a pure client,
 /// or a p2p system.
@@ -99,6 +104,11 @@ internal partial class NetworkSystem
 		try
 		{
 			await method();
+		}
+		catch ( DisconnectException e )
+		{
+			IGameInstanceDll.Current?.Disconnect( e.Message );
+			Networking.Disconnect();
 		}
 		catch ( Exception e )
 		{
@@ -550,7 +560,10 @@ internal partial class NetworkSystem
 			try
 			{
 				using var read = CpuReadMessage.Start();
-				obj = TypeLibrary.FromBytes<object>( ref msg.Data );
+
+				// The sender names the type, so it's only a declared type when we handle exactly that one
+				var named = TypeLibrary.PeekBytesType( ref msg.Data );
+				obj = TypeLibrary.FromBytes( ref msg.Data, named is not null && typeMessageHandlers.ContainsKey( named ) ? named : null );
 			}
 			catch ( Exception e )
 			{

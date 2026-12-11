@@ -217,11 +217,7 @@ public class BaseFileSystem
 		if ( path.Contains( ":" ) )
 			return path;
 
-		if ( system is Zio.FileSystems.SubFileSystem sfs )
-		{
-			return sfs.ConvertPathToInternal( FixPath( path ) );
-		}
-
+		// AggregateFileSystem derives from ReadOnlyFileSystem, so it has to be checked first
 		if ( system is Zio.FileSystems.AggregateFileSystem afs )
 		{
 			// This probably isn't optimal
@@ -229,6 +225,11 @@ public class BaseFileSystem
 			if ( entry == null ) return null;
 
 			return entry?.FileSystem.ConvertPathToInternal( entry.Path );
+		}
+
+		if ( system is Zio.FileSystems.SubFileSystem or Zio.FileSystems.ReadOnlyFileSystem )
+		{
+			return system.ConvertPathToInternal( FixPath( path ) );
 		}
 
 		return null;
@@ -391,7 +392,12 @@ public class BaseFileSystem
 	/// <summary>
 	/// Read the contents of path and return it as a string
 	/// </summary>
-	public Span<byte> ReadAllBytes( string path )
+	public Span<byte> ReadAllBytes( string path ) => ReadAllBytesArray( path );
+
+	/// <summary>
+	/// Read the contents of path and return it as a byte array
+	/// </summary>
+	internal byte[] ReadAllBytesArray( string path )
 	{
 		using ( var f = OpenRead( path ) )
 		{
@@ -617,7 +623,7 @@ public class BaseFileSystem
 		if ( !WatchEnabled )
 			return;
 
-		path = path.ToLower();
+		path = path.ToLowerInvariant();
 
 		// Ignore common visual studio spam
 		if ( path.EndsWith( ".tmp" ) || path.EndsWith( "~" ) )
@@ -887,8 +893,5 @@ public class BaseFileSystem
 	/// <summary>
 	/// Lowercase the filename and replace \ with /
 	/// </summary>
-	internal static string NormalizeFilename( string filepath )
-	{
-		return filepath.ToLower().Replace( "\\", "/" ); // we can probably do more here
-	}
+	internal static string NormalizeFilename( string filepath ) => filepath.NormalizeFilename( false );
 }

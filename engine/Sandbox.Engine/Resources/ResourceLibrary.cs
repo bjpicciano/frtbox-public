@@ -117,8 +117,7 @@ public partial class ResourceSystem
 		removed |= RemoveIndexed( GuidIndex, resource.Guid, resource );
 		removed |= RemoveIndexedWeak( WeakGuidIndex, resource.Guid, resource );
 
-		// f&rtbox: not while Clear takes every resource down: a listener would work from others already destroyed
-		if ( removed && !clearing && resource is GameResource gameResource && !gameResource.IsPromise )
+		if ( removed && resource is GameResource gameResource && !gameResource.IsPromise )
 		{
 			IToolsDll.Current?.RunEvent<IEventListener>( i => i.OnUnregister( gameResource ) );
 		}
@@ -267,17 +266,9 @@ public partial class ResourceSystem
 
 		var toDispose = ResourceIndex.Values.ToArray();
 
-		clearing = true;
-		try
+		foreach ( var resource in toDispose.OfType<GameResource>() )
 		{
-			foreach ( var resource in toDispose.OfType<GameResource>() )
-			{
-				resource.DestroyInternal();
-			}
-		}
-		finally
-		{
-			clearing = false;
+			resource.DestroyInternal();
 		}
 
 		foreach ( var resource in toDispose )
@@ -557,10 +548,6 @@ public partial class ResourceSystem
 	/// </summary>
 	internal string ReadCompiledResourceJson( ReadOnlySpan<byte> data )
 	{
-		// f&rtbox: a checkout without its LFS objects has a small text pointer where the resource should be
-		if ( data.StartsWith( "version https://git-lfs.github.com/spec/"u8 ) )
-			throw new InvalidDataException( GitLfsPointer );
-
 		return EngineGlue.ReadCompiledResourceFileJson( data )
 			?? throw new InvalidDataException( "Compiled resource has invalid JSON data or an invalid container." );
 	}
@@ -590,7 +577,7 @@ public partial class ResourceSystem
 		}
 	}
 
-	private System.Collections.Concurrent.ConcurrentDictionary<string, AssetTypeAttribute> TypeCache { get; } = new( StringComparer.OrdinalIgnoreCase ); // f&rtbox: concurrent, as a resource read on another thread asks for its type (BaseFileSystem.ReadPath)
+	private Dictionary<string, AssetTypeAttribute> TypeCache { get; } = new( StringComparer.OrdinalIgnoreCase );
 
 	/// <summary>
 	/// Get the <see cref="AssetTypeAttribute"/> for a given extension.
@@ -669,7 +656,12 @@ public partial class ResourceSystem
 		return LoadGameResource( attr, file, fs, deferPostload, sourcePackage ) as T;
 	}
 
+	static readonly ProfileScope CpuLoadGameResource = new( "GameResource.Load" );
 	static readonly ProfileScope CpuReadCompiledResourceBytes = new( "GameResource.ReadCompiledBytes" );
+	static readonly ProfileScope CpuResolveGameResourceGuid = new( "GameResource.ResolveGuid" );
+	static readonly ProfileScope CpuDeserializeGameResource = new( "GameResource.Deserialize" );
+	static readonly ProfileScope CpuReadGameResourceSource = new( "GameResource.ReadSource" );
+	static readonly ProfileScope CpuRegisterGameResource = new( "GameResource.Register" );
 
 	/// <summary>
 	/// Loads a Gameresource from disk. Doesn't look at cache. Registers the resource if successful.
@@ -680,47 +672,73 @@ public partial class ResourceSystem
 		Assert.NotNull( type );
 		Assert.NotNull( file );
 
-		var source = file.EndsWith( "_c" ) ? null : file;
 		if ( !file.EndsWith( "_c" ) ) file += "_c";
 
-		// f&rtbox: a project with no compiled resource beside its source loads the source JSON itself
-		if ( source is not null && !knownToExist && !fs.FileExists( file ) && fs.FileExists( source ) ) // f&rtbox: a listed source keeps its compiled name, as asking whether that exists would have kept it (it reads the source, BaseFileSystem.ReadPath): the editor finds the source by that name
-		{
-			file = source;
-			knownToExist = true;
-		}
-
-		// f&rtbox: a compiled file is never read here, so one whose source is gone is nothing to load
-		if ( !ReadsListedSource( file, source, knownToExist ) && fs.FileExists( file ) && !fs.FileExists( BaseFileSystem.ReadPath( file ) ) ) // f&rtbox: a listed source that is what it reads is there
-		{
-			lock ( lfsPointersReported )
-			{
-				if ( lfsPointersReported.Add( file ) ) Log.Info( $"{file} has no source file beside it, and compiled files aren't read: it isn't loaded" );
-			}
-			return null;
-		}
-
-		Span<byte> data = null;
+		CompiledFile compiled = default;
 
 		try
 		{
 			if ( knownToExist || fs.FileExists( file ) )
-			{
-				using var read = CpuReadCompiledResourceBytes.Start();
-				data = ResourcePrefetch.Take( fs, source ?? file ) ?? fs.ReadAllBytes( file ); // f&rtbox: read ahead on another thread when it was
-			}
+				compiled = ReadCompiled( fs, file );
+		}
+		catch ( System.Exception ex )
+		{
+			Log.Warning( ex, $"		Error when reading {file} ({ex.Message})" );
+			return null;
+		}
 
-			if ( data.Length <= 3 )
+		return LoadGameResourceFromData( type, file, compiled, deferPostload, sourcePackage );
+	}
+
+	/// <summary>
+	/// What's read from a compiled resource before it's loaded: its bytes, its GUID (null when the path has none) and, in
+	/// the editor, its source file's hash, which spots changes made outside.
+	/// </summary>
+	internal readonly record struct CompiledFile( byte[] Data, Guid? Guid, int? SourceHash );
+
+	/// <summary>
+	/// Reads a compiled resource and resolves its GUID. Safe on any thread.
+	/// </summary>
+	internal static CompiledFile ReadCompiled( BaseFileSystem fs, string file )
+	{
+		byte[] data;
+		using ( CpuReadCompiledResourceBytes.Start() )
+		{
+			data = fs.ReadAllBytesArray( file );
+		}
+
+		Guid? guid = null;
+		using ( CpuResolveGameResourceGuid.Start() )
+		{
+			if ( g_pResourceSystem.ResolvePathToGuid( file, out var resolvedGuid ) )
+				guid = resolvedGuid;
+		}
+
+		if ( !Application.IsEditor )
+			return new CompiledFile( data, guid, null );
+
+		using var scope = CpuReadGameResourceSource.Start();
+		var sourceFile = file[..^2];
+		return new CompiledFile( data, guid, fs.FileExists( sourceFile ) ? fs.ReadAllText( sourceFile ).FastHash() : null );
+	}
+
+	/// <summary>
+	/// Loads a GameResource from what <see cref="ReadCompiled"/> read from <paramref name="file"/>. Registers the
+	/// resource if successful.
+	/// </summary>
+	internal GameResource LoadGameResourceFromData( AssetTypeAttribute type, string file, CompiledFile compiled, bool deferPostload = false, Package sourcePackage = null )
+	{
+		using var load = CpuLoadGameResource.Start( type.Extension );
+
+		try
+		{
+			if ( compiled.Data is not { Length: > 3 } )
 			{
 				Log.Warning( $"		Skipping {file} (is null)" );
 				return null;
 			}
 
-			ResourceId resourceId = file;
-			if ( g_pResourceSystem.ResolvePathToGuid( file, out Guid resolvedGuid ) )
-			{
-				resourceId.Guid = resolvedGuid;
-			}
+			var resourceId = new ResourceId { Path = file, Guid = compiled.Guid };
 
 			var se = GameResource.GetPromise( type.TargetType, resourceId );
 			if ( se is null ) return null;
@@ -731,17 +749,13 @@ public partial class ResourceSystem
 			if ( sourcePackage is not null )
 				se.Package = sourcePackage;
 
-			se.TryLoadFromData( data );
-
-			if ( Application.IsEditor )
+			using ( CpuDeserializeGameResource.Start() )
 			{
-				var sourceFilePath = file.Substring( 0, file.Length - 2 );
-				if ( !SourceHashKnown( se, file ) && fs.FileExists( sourceFilePath ) ) // f&rtbox: without reading the source again when that's what was loaded
-				{
-					var jsonBlob = fs.ReadAllText( sourceFilePath );
-					se.LastSavedSourceHash = jsonBlob.FastHash();
-				}
+				se.TryLoadFromData( compiled.Data );
 			}
+
+			if ( compiled.SourceHash is { } hash )
+				se.LastSavedSourceHash = hash;
 
 			if ( Application.GamePackage is LocalPackage { Project.IsServerProject: true } )
 			{
@@ -750,36 +764,28 @@ public partial class ResourceSystem
 				InstallReferences( se );
 			}
 
-			if ( resourceId.Guid is Guid guid && guid != default )
+			using ( CpuRegisterGameResource.Start() )
 			{
-				AssignGuid( se, guid );
-			}
+				if ( resourceId.Guid is Guid guid && guid != default )
+				{
+					AssignGuid( se, guid );
+				}
 
-			if ( se.ResourcePath != file )
-			{
-				// if the resource was loaded from a different path than it's now on, move it to the new path
-				MoveResource( se, file );
-			}
-			else
-			{
-				Register( se );
+				if ( se.ResourcePath != file )
+				{
+					// if the resource was loaded from a different path than it's now on, move it to the new path
+					MoveResource( se, file );
+				}
+				else
+				{
+					Register( se );
+				}
 			}
 
 			if ( !deferPostload )
 				se.PostLoadInternal();
 
 			return se;
-		}
-		catch ( InvalidDataException ex ) when ( ex.Message == GitLfsPointer )
-		{
-			// f&rtbox: one line naming the file, not a deserialize error with its stack each time the resource is asked for
-			var pointer = file.EndsWith( "_c" ) ? file[..^2] : file;
-			lock ( lfsPointersReported )
-			{
-				if ( lfsPointersReported.Add( pointer ) )
-					Log.Warning( $"{pointer} is a Git LFS pointer, not the resource: fetch it with git lfs pull" );
-			}
-			return null;
 		}
 		catch ( System.Exception ex )
 		{

@@ -13,7 +13,9 @@ public partial class Texture
 	/// so the saved texture can be sampled normally.
 	/// </remarks>
 	/// <param name="formatOverride">Optional format override. If null, the format is automatically determined based on texture properties.</param>
-	public byte[] SaveToVtex( ImageFormat? formatOverride = null )
+	public byte[] SaveToVtex( ImageFormat? formatOverride = null ) => SaveToVtex( formatOverride, false ).GetAwaiter().GetResult();
+
+	async Task<byte[]> SaveToVtex( ImageFormat? formatOverride, bool offThread )
 	{
 		if ( SaveToDds( formatOverride ) is { } dds ) return dds; // f&rtbox: saved as a source texture, a DDS that x.vtex_c writes as x.dds beside x.vtex (BakedTextures)
 		var desc = Desc;
@@ -106,7 +108,7 @@ public partial class Texture
 		else
 			writer.CalculateFormat();
 
-		var streamingData = writer.GetStreamingData();
+		var streamingData = offThread ? await Task.Run( writer.GetStreamingData ).ConfigureAwait( false ) : writer.GetStreamingData();
 		var vtexData = writer.GetData();
 
 		// Write Source 2 resource container format
@@ -160,6 +162,6 @@ public partial class Texture
 	public Task<byte[]> SaveToVtexAsync( ImageFormat? format = null )
 	{
 		// The device reads its textures back through its own recording context, on the calling (main) thread
-		return Task.FromResult( SaveToVtex( format ) );
+		return SaveToVtex( format, true );
 	}
 }

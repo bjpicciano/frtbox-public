@@ -761,7 +761,7 @@ public sealed class ShaderPipelineState
 				SourceAlpha = Factor( t.SourceAlpha ),
 				DestinationAlpha = Factor( t.DestinationAlpha ),
 				AlphaOp = (BlendOp)Math.Min( (int)t.OpAlpha, 4 ),
-				WriteMask = t.WriteMask,
+				WriteMask = t.WriteMask == 0 ? BlendState.NoChannels : t.WriteMask,
 			};
 		}
 
