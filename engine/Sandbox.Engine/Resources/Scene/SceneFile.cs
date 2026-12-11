@@ -35,7 +35,7 @@ public partial class SceneFile : GameResource
 			return null;
 
 		var existing = ResourceLibrary.Get<SceneFile>( path );
-		if ( existing is not null )
+		if ( existing is not null && !existing.IsPromise ) // f&rtbox: as Load
 			return existing;
 
 		if ( await Mounting.Directory.TryLoadAsync( path ) is SceneFile sceneFile )
