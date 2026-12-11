@@ -52,12 +52,12 @@ internal sealed class SceneCompileOutputs( string source )
 		public void DeleteOutput( string relativePath ) => outputs.Observe( group, [relativePath] );
 	}
 
-	internal void Clear( IReadOnlySet<string> selected, string assetPath )
+	internal void Clear( IReadOnlySet<string> selected, string assetPath, bool keepReferenced = false )
 	{
 		if ( selected is null )
 		{
-			// f&rtbox: but what the saved scene still references, a bake no job clears, such as an s&box terrain collision bake this engine can't make again
-			var referenced = ReferencedOutputs( source, assetPath );
+			// f&rtbox: keepReferenced keeps what the saved scene still references, a bake no job clears
+			var referenced = keepReferenced ? ReferencedOutputs( source, assetPath ) : [];
 			if ( Directory.Exists( root.FullName ) && referenced.Count == 0 )
 				root.Delete( recursive: true );
 			else if ( Directory.Exists( root.FullName ) )

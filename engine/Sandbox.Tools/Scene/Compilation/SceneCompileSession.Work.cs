@@ -113,7 +113,7 @@ public sealed partial class SceneCompileSession
 			CheckScene();
 			CheckSource();
 			await SaveBakeReferences();
-			_outputs.Clear( selected, asset.Path );
+			_outputs.Clear( selected, asset.Path, keepReferenced: true ); // f&rtbox: such as an s&box terrain collision bake, which this engine can't make again
 			IsCompiled = HasCurrentBake( asset );
 
 			if ( action == CompileAction.Clear )
