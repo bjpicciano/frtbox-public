@@ -21,8 +21,8 @@ public partial class Terrain : ISceneCompile, IHasPhysicsDescription
 
 	SceneCompileWork ISceneCompile.GetWork()
 	{
-		return new( "Terrain collision", $"Bake collision for {GameObject.Name}",
-			Active && EnableCollision && Storage is not null ? BakeCollision : null )
+		// f&rtbox: nothing to run, as the bake is a compiled physics file (VPhysWriter): a terrain collides from its heightmap, as it does unbaked
+		return new( "Terrain collision", $"Bake collision for {GameObject.Name}", null )
 		{
 			Outputs = [CollisionFilename],
 			Clear = _ => SetBakedPhysics( null )
