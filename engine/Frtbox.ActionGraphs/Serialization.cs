@@ -8,12 +8,23 @@ public enum DeserializeMode
 {
 	Default,
 
-	DisabledThrow
+	Enabled,
+
+	DisabledThrow,
+
+	DisabledReturnNull
 }
 
-public sealed class ActionGraphCache
+public interface IActionGraphCache
+{
+	bool TryGetValue( Guid guid, [System.Diagnostics.CodeAnalysis.NotNullWhen( true )] out ActionGraph? graph );
+}
+
+// The graphs read while it was the serialization options' cache, by their id, for a graph that names one to be read back as it (the engine's TrustedGraphConverterFactory)
+public sealed class ActionGraphCache : IActionGraphCache
 {
 	private readonly HashSet<Guid> _guids = new();
+	private readonly Dictionary<Guid, ActionGraph> _graphs = new();
 	private readonly Lock _lock = new();
 
 	public IReadOnlyCollection<Guid> Guids
@@ -29,9 +40,23 @@ public sealed class ActionGraphCache
 		lock ( _lock ) _guids.Add( guid );
 	}
 
+	internal void Add( ActionGraph graph )
+	{
+		lock ( _lock ) _graphs[graph.Guid] = graph;
+	}
+
+	public bool TryGetValue( Guid guid, [System.Diagnostics.CodeAnalysis.NotNullWhen( true )] out ActionGraph? graph )
+	{
+		lock ( _lock ) return _graphs.TryGetValue( guid, out graph );
+	}
+
 	public void Clear()
 	{
-		lock ( _lock ) _guids.Clear();
+		lock ( _lock )
+		{
+			_guids.Clear();
+			_graphs.Clear();
+		}
 	}
 }
 
@@ -118,6 +143,12 @@ partial class ActionGraph
 			throw new Exception( "Action graph deserialization is disabled in this context." );
 		}
 
+		if ( options.DeserializeMode == DeserializeMode.DisabledReturnNull )
+		{
+			reader.Skip();
+			return null;
+		}
+
 		var node = JsonNode.Parse( ref reader );
 
 		if ( MakeGuidsUnique ) GiveFreshGuids( node );
@@ -182,8 +213,12 @@ public static class ActionGraphJsonExtensions
 
 internal sealed class ActionGraphConverter( Func<NodeLibrary> getNodeLibrary ) : JsonConverter<ActionGraph>
 {
-	public override ActionGraph? Read( ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options ) =>
-		new( getNodeLibrary(), ActionGraph.ReadSource( ref reader ), ActionGraph.SerializationOptions.SourceLocation );
+	public override ActionGraph? Read( ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options )
+	{
+		var source = ActionGraph.ReadSource( ref reader );
+		if ( source is null && ActionGraph.SerializationOptions.DeserializeMode == DeserializeMode.DisabledReturnNull ) return null;
+		return new( getNodeLibrary(), source, ActionGraph.SerializationOptions.SourceLocation );
+	}
 
 	public override void Write( Utf8JsonWriter writer, ActionGraph value, JsonSerializerOptions options ) =>
 		ActionGraph.WriteSource( writer, value.Source, options );
@@ -205,6 +240,7 @@ internal sealed class DelegateConverter<T>( Func<NodeLibrary> getNodeLibrary ) :
 	public override T? Read( ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options )
 	{
 		var source = ActionGraph.ReadSource( ref reader );
+		if ( source is null && ActionGraph.SerializationOptions.DeserializeMode == DeserializeMode.DisabledReturnNull ) return null;
 		var location = ActionGraph.SerializationOptions.SourceLocation;
 
 		// An array of graphs is a combined delegate: one part per graph, as a multicast delegate would be. Anything

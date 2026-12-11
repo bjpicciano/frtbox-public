@@ -77,6 +77,8 @@ public sealed partial class ActionGraph
 		Icon = ReadString( obj, "Icon" );
 		Tags = obj?["Tags"] is JsonArray tags ? tags.Select( x => x?.ToString() ).OfType<string>().ToArray() : null;
 		UserData = obj?["UserData"] is JsonObject userData ? (JsonObject)userData.DeepClone() : new JsonObject();
+
+		if ( ReadGuid( source ) is not null && SerializationOptions.Cache is { } cache ) cache.Add( this );
 	}
 
 	internal static Guid? ReadGuid( JsonNode? node ) =>
