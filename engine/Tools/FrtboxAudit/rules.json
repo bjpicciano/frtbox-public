@@ -305,8 +305,9 @@
 			"regex": [ "(?<![\\w.\\-])(?!docs\\.facepunch\\.com)(?:[a-z0-9\\-]+\\.)*(?:sbox\\.game|asset\\.party|facepunch\\.com|facepunchstudios\\.com|facepunchuploads\\.blob\\.core\\.windows\\.net)\\b(?!/dev(?:/doc\\b|/?(?=[\"'\\s)<]|$)))" ],
 			"exclude": [ "game/thirdpartylegalnotices/**", "engine/Tests/**", "engine/Sandbox.Compiling.Test/**", "engine/Tools/FrtboxAudit/Tests/**", "game/unittest/**", "game/editor/*/UnitTests/**",
 				// Inbound strings compared with the hosts, nothing sent: a launch's web referrer is dropped when it is Facepunch's own site (Api.Activity.NormalizeWebReferrer),
-				// and a pasted package page URL is cut down to its org/package ident (Package.TryParseIdentParts), which no package site answers here
-				"engine/Sandbox.Engine/Services/Api/Api.Activity.Loading.cs", "engine/Sandbox.Engine/Services/Packages/Package.Static.cs" ]
+				// and a pasted package page URL is cut down to its org/package ident (Package.TryParseIdentParts), which no package site answers here;
+				// a web surface refuses to open the host (WebSurface's blocked hosts)
+				"engine/Sandbox.Engine/Services/Api/Api.Activity.Loading.cs", "engine/Sandbox.Engine/Services/Packages/Package.Static.cs", "engine/Sandbox.Engine/Utility/WebSurface.cs" ]
 		},
 		{
 			"id": "service.secret",
@@ -405,10 +406,10 @@
 			],
 			"exclude": [ "game/editor/*/UnitTests/**",
 				// Properties no control sheet shows: the asset system's and file system's own state, a drag's payload, the asset
-				// picker's options and its unused cloud and Workshop browsers, the library manager's bookkeeping,
+				// picker's options and its unused cloud and Workshop browsers,
 				// and the publishing plumbing an export keeps for its file manifest (ProjectPublisher)
 				"engine/Sandbox.Tools/Assets/Asset.cs", "engine/Sandbox.Tools/Assets/Asset.Publishing.cs", "engine/Sandbox.Tools/FileSystem.cs",
-				"engine/Sandbox.Tools/GameData/GameData.cs", "engine/Sandbox.Tools/Qt/Drag.Assets.cs", "engine/Sandbox.Tools/Editor/LibrarySystem/LibrarySystem.cs",
+				"engine/Sandbox.Tools/GameData/GameData.cs", "engine/Sandbox.Tools/Qt/Drag.Assets.cs",
 				"engine/Sandbox.Tools/Utility/ProjectPublisher/PackageManifest.cs",
 				"engine/Sandbox.Tools/Utility/ProjectPublisher/ProjectPublisher.Workshop.cs", "game/addons/tools/Code/Editor/AssetPicker/AssetPicker.cs",
 				"game/addons/tools/Code/Editor/AssetPicker/GenericPicker.cs", "game/addons/tools/Code/Editor/CloudBrowser/CloudLocations.cs",
