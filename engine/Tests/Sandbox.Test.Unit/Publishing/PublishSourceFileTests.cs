@@ -187,9 +187,10 @@ public class PublishSourceFileTests
 			Assert.AreEqual( 0, publisher.Manifest.Errors.Count );
 			CollectionAssert.AreEquivalent( new[] { "test.scene_c", "custom.vmat_c" }, publisher.Files.Select( x => x.Name ).ToArray() );
 
+			foreach ( var asset in new[] { scene, shipped, custom } ) File.WriteAllText( asset.GetSourceFile( true ), "source" ); // f&rtbox: a standalone export ships sources
 			var exporter = Sandbox.Tasks.AsyncPump.RunSynchronously( () => StandaloneExporter.FromConfig( new ExportConfig { Project = project } ) );
 			Assert.AreEqual( 0, exporter.PackageManifest.Errors.Count );
-			CollectionAssert.AreEquivalent( new[] { "test.scene_c", "custom.vmat_c", "shipped.vmdl_c" },
+			CollectionAssert.AreEquivalent( new[] { "test.scene_c", "custom.vmat_c", "shipped.vmdl_c", "test.scene", "custom.vmat", "shipped.vmdl" }, // f&rtbox: and their sources
 				exporter.PackageManifest.Assets.Select( x => x.Name ).ToArray() );
 		}
 		finally
