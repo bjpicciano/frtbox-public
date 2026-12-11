@@ -585,7 +585,7 @@ public class LocalGameResolutionTest
 		const ulong itemId = 65432;
 
 		game.WriteMap( primaryAsset, itemId );
-		game.CopyAsset( "map", primaryAsset + "_c", "unittest/addons/glass_test/Assets/scenes/glass_test.scene_c" );
+		game.CopyAsset( "map", primaryAsset ); // f&rtbox: the source scene, where upstream copied a compiled one; nothing compiled is read
 		Project.AddAddonPath( game.Root );
 
 		var previousScene = Game.ActiveScene;
