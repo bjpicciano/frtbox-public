@@ -33,7 +33,7 @@ public class SolutionGeneratorTests
 			var profile = json.RootElement.GetProperty( "profiles" ).GetProperty( "Editor" );
 			var exe = Path.GetFullPath( Path.Combine( code, profile.GetProperty( "executablePath" ).GetString() ) );
 
-			Assert.AreEqual( Path.Combine( game, OperatingSystem.IsWindows() ? "sbox-dev.exe" : "sbox-dev" ), exe );
+			Assert.AreEqual( Path.Combine( game, OperatingSystem.IsWindows() ? "frtbox-dev.exe" : "frtbox-dev" ), exe ); // f&rtbox: the editor's executable
 			Assert.AreEqual( "$(MSBuildProjectDirectory)", profile.GetProperty( "workingDirectory" ).GetString() );
 		}
 		finally
