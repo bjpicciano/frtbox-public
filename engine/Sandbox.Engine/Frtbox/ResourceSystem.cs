@@ -17,13 +17,11 @@ public partial class ResourceSystem
 
 	const string GitLfsPointer = "this file is a Git LFS pointer, fetch it with git lfs pull";
 
-	// A compiled name reads its source (BaseFileSystem.ReadPath), so what was just loaded is the source: its hash is the one loading took
-	static bool SourceHashKnown( GameResource resource, string file )
-	{
-		if ( !file.EndsWith( "_c" ) || BaseFileSystem.ReadPath( file ).EndsWith( "_c", StringComparison.OrdinalIgnoreCase ) ) return false;
-		resource.LastSavedSourceHash = resource.LoadedJsonHash;
-		return true;
-	}
+	// A compiled name reads its source (BaseFileSystem.ReadPath)
+	static bool ReadsSource( string file ) => file.EndsWith( "_c" ) && !BaseFileSystem.ReadPath( file ).EndsWith( "_c", StringComparison.OrdinalIgnoreCase );
+
+	// In the editor, a resource whose source is what was just loaded has the hash loading took
+	static int? LoadedSourceHash( GameResource resource, string file ) => Application.IsEditor && ReadsSource( file ) ? resource.LoadedJsonHash : null;
 
 	// A source a listing found under its compiled name, which reads itself (BaseFileSystem.ReadPath), is there: it needn't be looked for again
 	static bool ReadsListedSource( string file, string source, bool knownToExist ) => knownToExist && source is not null && BaseFileSystem.ReadPath( file ) == BaseFileSystem.ReadPath( source );

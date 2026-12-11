@@ -7,7 +7,7 @@ public partial class ProjectPublisher
 {
 	public partial class PackageManifest
 	{
-		public static PackageManifest ForStandaloneExport() => new() { IncludeSourceFiles = true };
+		public static PackageManifest ForStandaloneExport() => new() { IncludeSourceFiles = true, IncludeShippedContent = true };
 
 		public List<string> ShaderFailures { get; } = [];
 

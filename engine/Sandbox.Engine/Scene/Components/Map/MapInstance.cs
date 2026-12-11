@@ -262,7 +262,8 @@ public partial class MapInstance : Component, Component.ExecuteInEditor
 			using var scope = Scene.Push();
 			if ( opened.Asset.EndsWith( ".scene", StringComparison.OrdinalIgnoreCase ) )
 			{
-				if ( !LoadMapSceneGameObjects( mapName, opened.Asset + "_c" ) )
+				// The scene as the map names it: the resource system reads its compiled file where there is one, else its source
+				if ( !LoadMapSceneGameObjects( mapName, opened.Asset ) )
 				{
 					Log.Warning( $"Failed to load scenemap: {opened.Asset}" );
 					return false;
@@ -377,7 +378,7 @@ public partial class MapInstance : Component, Component.ExecuteInEditor
 	{
 		using var cpu = CpuMapScene.Start();
 		SceneFile sceneFile;
-		using ( CpuReadMapScene.Start() ) sceneFile = SceneFile.Load( path ) ?? Game.Resources.LoadRawGameResource( path ) as SceneFile;
+		using ( CpuReadMapScene.Start() ) sceneFile = SceneFile.Load( path ) ?? Game.Resources.LoadGameResource<SceneFile>( path, FileSystem.Mounted ) ?? Game.Resources.LoadRawGameResource( path ) as SceneFile;
 		if ( sceneFile is null ) return false;
 
 		using var trusted = Json.AllowScriptDeserialization();
@@ -391,7 +392,8 @@ public partial class MapInstance : Component, Component.ExecuteInEditor
 		if ( !Scene.IsEditor && Scene.Lightmap is null )
 			_mapLightmap = BakedLightmap.Deserialize( Scene, sceneFile.SceneProperties?["Lightmap"] as JsonObject );
 
-		foreach ( var json in sceneFile.GameObjects )
+		// A scene saved with no objects has none (null) to place
+		foreach ( var json in sceneFile.GameObjects ?? [] )
 		{
 			// Should we ignore this GameObject?
 			if ( ShouldIgnoreGameObject( json ) )

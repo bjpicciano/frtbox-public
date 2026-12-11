@@ -47,7 +47,10 @@ internal sealed partial class BorealisVulkanRenderBackend
 		mip -= missing;
 		var volume = info.Dimension == TextureDimension.Texture3D;
 		var slices = volume ? Math.Max( info.Depth >> mip, 1 ) : ArrayLayersOf( info );
-		if ( mip >= info.Mips || slice < 0 || slice >= slices || info.Samples > 1 ) return false;
+		// A multisampled render target reads as its resolve, the image its samples average to
+		var resolve = info.Samples > 1;
+		if ( mip >= info.Mips || slice < 0 || slice >= slices ) return false;
+		if ( resolve && (info.Dimension != TextureDimension.Texture2D || info.Format.IsDepth() || slices > 1) ) return false;
 		if ( ReadFormatOf( info.Format ) is not { } read ) return false;
 
 		int width = Math.Max( info.Width >> mip, 1 ), height = Math.Max( info.Height >> mip, 1 );
@@ -60,7 +63,7 @@ internal sealed partial class BorealisVulkanRenderBackend
 		var readback = AcquirePixelReadback( size, out var kept );
 		try
 		{
-			var bytes = ReadTextureToBuffer( handle, readback, mip, volume ? 0 : slice, viewLayout )
+			var bytes = ReadTextureToBuffer( handle, readback, mip, volume ? 0 : slice, viewLayout, resolve )
 				.Slice( (int)(volume ? sliceBytes * slice : 0), (int)sliceBytes );
 			return CopyPixels( bytes, read.Format, info.Format.IsCompressed(), width, height, source, destination, data, format, pixel, stride );
 		}
@@ -214,17 +217,64 @@ internal sealed partial class BorealisVulkanRenderBackend
 	/// Copies a mip and layer of <paramref name="handle"/> into <paramref name="readback"/> and waits for it. A texture a view
 	/// drew (<paramref name="viewLayout"/>) is left in that view's layout, where Borealis's frames expect it.
 	/// </summary>
-	Span<byte> ReadTextureToBuffer( TextureHandle handle, BufferHandle readback, int mip = 0, int layer = 0, ImageLayout? viewLayout = null )
+	Span<byte> ReadTextureToBuffer( TextureHandle handle, BufferHandle readback, int mip = 0, int layer = 0, ImageLayout? viewLayout = null, bool resolve = false )
 	{
 		SubmitUploads();
 		var copy = gpu.BeginCommandList( QueueType.Graphics, "Readback" );
+		var untracked = !context.Tracks( handle );
 		context.Begin( copy );
-		if ( viewLayout is { } layout ) context.Track( handle, layout );
-		context.CopyToBuffer( handle, readback, mip, layer );
-		if ( viewLayout is { } restore ) context.PrepareNative( handle, restore, false );
-		context.Finish();
-		using ( Sandbox.Rendering.RenderSync.Readback( "Texture.GetPixels" ) ) gpu.Wait( gpu.Submit( copy ) );
+		try
+		{
+			if ( viewLayout is { } layout ) context.Track( handle, layout );
+			var read = resolve ? ResolveForReadback( handle ) : handle;
+			context.CopyToBuffer( read, readback, mip, layer );
+			if ( viewLayout is { } restore ) context.PrepareNative( handle, restore, false );
+
+			// f&rtbox: an image this context didn't track (a view's capture, which its renderer owns and frees) goes back to the layout
+			// its owner leaves it in and isn't kept: a later block's end would move it after it was freed
+			if ( untracked )
+			{
+				if ( viewLayout is null ) context.PrepareNative( handle, ImageLayout.ShaderRead, false );
+				context.Forget( handle );
+			}
+
+			context.Finish();
+			using ( Sandbox.Rendering.RenderSync.Readback( "Texture.GetPixels" ) ) gpu.Wait( gpu.Submit( copy ) );
+		}
+		catch
+		{
+			// The kept target's tracked layout is the unsubmitted list's, not the image's
+			if ( resolve ) DestroyReadbackResolve();
+			throw;
+		}
 		return gpu.Map( readback );
+	}
+
+	// One resolve target kept by size and format: Movie Maker's export reads a multisampled frame every frame
+	TextureHandle readbackResolve;
+
+	TextureHandle ResolveForReadback( TextureHandle multisampled )
+	{
+		var info = gpu.InfoOf( multisampled );
+		if ( readbackResolve.IsValid && gpu.InfoOf( readbackResolve ) is var kept && (kept.Width != info.Width || kept.Height != info.Height || kept.Format != info.Format) )
+			DestroyReadbackResolve();
+
+		if ( !readbackResolve.IsValid )
+		{
+			readbackResolve = gpu.CreateTexture( TextureInfo.RenderTarget( info.Width, info.Height, info.Format, name: "Readback resolve" ) );
+			context.Track( readbackResolve, ImageLayout.Undefined );
+		}
+
+		context.ResolveTexture( multisampled, readbackResolve );
+		return readbackResolve;
+	}
+
+	void DestroyReadbackResolve()
+	{
+		if ( !readbackResolve.IsValid ) return;
+		context?.Forget( readbackResolve );
+		gpu.Destroy( readbackResolve );
+		readbackResolve = default;
 	}
 
 	/// <summary>

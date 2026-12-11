@@ -20,16 +20,6 @@ public partial class Model
 	internal Model TraceSource { get; set; }
 
 	/// <summary>
-	/// Compiled files for traces on Source 2's device: the game folder's content, then the process's mounted files.
-	/// </summary>
-	static readonly Lazy<ContentFiles> mountedContent = new( () =>
-	{
-		var files = ContentFiles.FindGame();
-		files.Resolve = BorealisVulkanRenderBackend.MountedFile;
-		return files;
-	} );
-
-	/// <summary>
 	/// Keep a model made in code's trace mesh for its first trace. Native isn't given it: it would build and keep a ray trace
 	/// object of its own for every model made in code.
 	/// </summary>
@@ -129,8 +119,7 @@ public partial class Model
 	static ModelFile ReadTraceFile( string path )
 	{
 		if ( RenderBackend.Default is BorealisVulkanRenderBackend gpu ) return gpu.Services.ReadModel( path ).GetAwaiter().GetResult();
-		var content = mountedContent.Value;
-		return content.TryRead( path ) is { } data ? ModelFile.Read( data, content.TryRead ) : null;
+		return ContentFiles.DefaultSource?.LoadModel( path );
 	}
 
 	/// <summary>

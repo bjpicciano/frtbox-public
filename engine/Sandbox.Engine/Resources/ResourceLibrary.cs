@@ -117,7 +117,8 @@ public partial class ResourceSystem
 		removed |= RemoveIndexed( GuidIndex, resource.Guid, resource );
 		removed |= RemoveIndexedWeak( WeakGuidIndex, resource.Guid, resource );
 
-		if ( removed && resource is GameResource gameResource && !gameResource.IsPromise )
+		// f&rtbox: not while Clear takes every resource down: a listener would work from others already destroyed
+		if ( removed && !clearing && resource is GameResource gameResource && !gameResource.IsPromise )
 		{
 			IToolsDll.Current?.RunEvent<IEventListener>( i => i.OnUnregister( gameResource ) );
 		}
@@ -266,9 +267,17 @@ public partial class ResourceSystem
 
 		var toDispose = ResourceIndex.Values.ToArray();
 
-		foreach ( var resource in toDispose.OfType<GameResource>() )
+		clearing = true;
+		try
 		{
-			resource.DestroyInternal();
+			foreach ( var resource in toDispose.OfType<GameResource>() )
+			{
+				resource.DestroyInternal();
+			}
+		}
+		finally
+		{
+			clearing = false;
 		}
 
 		foreach ( var resource in toDispose )
@@ -548,6 +557,10 @@ public partial class ResourceSystem
 	/// </summary>
 	internal string ReadCompiledResourceJson( ReadOnlySpan<byte> data )
 	{
+		// f&rtbox: a checkout without its LFS objects has a small text pointer where the resource should be
+		if ( data.StartsWith( "version https://git-lfs.github.com/spec/"u8 ) )
+			throw new InvalidDataException( GitLfsPointer );
+
 		return EngineGlue.ReadCompiledResourceFileJson( data )
 			?? throw new InvalidDataException( "Compiled resource has invalid JSON data or an invalid container." );
 	}
@@ -577,7 +590,7 @@ public partial class ResourceSystem
 		}
 	}
 
-	private Dictionary<string, AssetTypeAttribute> TypeCache { get; } = new( StringComparer.OrdinalIgnoreCase );
+	private System.Collections.Concurrent.ConcurrentDictionary<string, AssetTypeAttribute> TypeCache { get; } = new( StringComparer.OrdinalIgnoreCase ); // f&rtbox: concurrent, as a resource read on another thread asks for its type (BaseFileSystem.ReadPath)
 
 	/// <summary>
 	/// Get the <see cref="AssetTypeAttribute"/> for a given extension.
@@ -672,7 +685,25 @@ public partial class ResourceSystem
 		Assert.NotNull( type );
 		Assert.NotNull( file );
 
+		var source = file.EndsWith( "_c" ) ? null : file;
 		if ( !file.EndsWith( "_c" ) ) file += "_c";
+
+		// f&rtbox: a project with no compiled resource beside its source loads the source JSON itself
+		if ( source is not null && !knownToExist && !fs.FileExists( file ) && fs.FileExists( source ) ) // f&rtbox: a listed source keeps its compiled name, as asking whether that exists would have kept it (it reads the source, BaseFileSystem.ReadPath): the editor finds the source by that name
+		{
+			file = source;
+			knownToExist = true;
+		}
+
+		// f&rtbox: a compiled file is never read here, so one whose source is gone is nothing to load
+		if ( !ReadsListedSource( file, source, knownToExist ) && fs.FileExists( file ) && !fs.FileExists( BaseFileSystem.ReadPath( file ) ) ) // f&rtbox: a listed source that is what it reads is there
+		{
+			lock ( lfsPointersReported )
+			{
+				if ( lfsPointersReported.Add( file ) ) Log.Info( $"{file} has no source file beside it, and compiled files aren't read: it isn't loaded" );
+			}
+			return null;
+		}
 
 		CompiledFile compiled = default;
 
@@ -714,7 +745,7 @@ public partial class ResourceSystem
 				guid = resolvedGuid;
 		}
 
-		if ( !Application.IsEditor )
+		if ( !Application.IsEditor || ReadsSource( file ) ) // f&rtbox: the source is what was read, and loading it takes its hash (LoadedSourceHash)
 			return new CompiledFile( data, guid, null );
 
 		using var scope = CpuReadGameResourceSource.Start();
@@ -754,7 +785,7 @@ public partial class ResourceSystem
 				se.TryLoadFromData( compiled.Data );
 			}
 
-			if ( compiled.SourceHash is { } hash )
+			if ( (compiled.SourceHash ?? LoadedSourceHash( se, file )) is { } hash ) // f&rtbox: without reading the source again when that's what was loaded
 				se.LastSavedSourceHash = hash;
 
 			if ( Application.GamePackage is LocalPackage { Project.IsServerProject: true } )
@@ -786,6 +817,17 @@ public partial class ResourceSystem
 				se.PostLoadInternal();
 
 			return se;
+		}
+		catch ( InvalidDataException ex ) when ( ex.Message == GitLfsPointer )
+		{
+			// f&rtbox: one line naming the file, not a deserialize error with its stack each time the resource is asked for
+			var pointer = file.EndsWith( "_c" ) ? file[..^2] : file;
+			lock ( lfsPointersReported )
+			{
+				if ( lfsPointersReported.Add( pointer ) )
+					Log.Warning( $"{pointer} is a Git LFS pointer, not the resource: fetch it with git lfs pull" );
+			}
+			return null;
 		}
 		catch ( System.Exception ex )
 		{

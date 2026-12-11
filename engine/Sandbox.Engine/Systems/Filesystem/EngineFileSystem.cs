@@ -59,6 +59,17 @@ internal static class EngineFileSystem
 		Assets = new AggregateFileSystem();
 		CoreContent = new AggregateFileSystem();
 
+		if ( !Application.IsStandalone )
+		{
+			// Facepunch's citizen and content addons aren't shipped. Their roots stay, empty unless someone adds that content.
+			Root.CreateDirectory( "/addons/citizen/Assets/" );
+			Root.CreateDirectory( "/addons/content/Assets/" );
+
+			// The menu addon has no assets, so the asset root the menu host mounts (Sandbox.Menu/MenuDll.cs) is empty.
+			Root.CreateDirectory( "/addons/menu/Assets/" );
+			Root.CreateDirectory( "/addons/menu/localization/" );
+		}
+
 		foreach ( var path in BaseContentPaths )
 		{
 			CoreContent.CreateAndMount( Root, path );
