@@ -81,8 +81,7 @@ public static class ModelDocCompiler
 				if ( !artifact.Success )
 					throw new InvalidDataException( "Could not compile the preview." );
 
-				var create = VmdlImporter.Prepare( "", artifact.CompiledData, path => content?.TryRead( path ), path => Material.Load( path ) );
-				result.SetResult( create );
+				throw new NotSupportedException( "f&rtbox reads no compiled model, so a ModelDoc preview isn't made from one" );
 			}
 			catch ( OperationCanceledException ) when ( cancellation.IsCancellationRequested )
 			{

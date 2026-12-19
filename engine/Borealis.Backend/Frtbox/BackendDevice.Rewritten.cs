@@ -37,7 +37,7 @@ public sealed partial class BackendDevice
 			Gpu.Destroy( image );
 
 #pragma warning disable CA2000 // The path's from here on, or disposed below
-			var made = Make( path, false, file, default, default );
+			var made = Make( path, null, file, default, default );
 #pragma warning restore CA2000
 			if ( made is null ) return false;
 			made.LoadedPath = path;

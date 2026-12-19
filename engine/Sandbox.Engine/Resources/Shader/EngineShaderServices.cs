@@ -12,7 +12,7 @@ internal static class EngineShaderServices
 		// A Slang compile describes its material inputs in its module (MaterialInputs), not here: an empty schema, as before
 		if ( shader.ReadCompiled() is not { } data || CompiledShaderFormat.IsSlang( data ) ) return schema;
 
-		var features = Borealis.Source2.Shaders.Source2ShaderReader.Read( data, shader.ResourcePath ).Features;
+		ShaderProgram features = null; // f&rtbox: a compiled shader of upstream's format isn't read
 		if ( features is null ) return schema;
 
 		for ( int i = 0; i < features.StaticCombos.Length; i++ )

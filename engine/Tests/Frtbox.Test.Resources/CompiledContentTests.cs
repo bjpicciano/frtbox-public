@@ -1,11 +1,12 @@
 using System.Diagnostics;
 using System.Reflection;
 using Borealis.Backend.Upscalers;
+using Borealis.Content;
+using Borealis.Shaders;
 using Borealis.Slang;
 using Borealis.Source2;
 using Borealis.Source2.Materials;
 using Borealis.Source2.Models;
-using Borealis.Source2.Shaders;
 using Frtbox.Assets.Paths;
 
 namespace Frtbox.Test.Resources;
@@ -77,11 +78,13 @@ public class CompiledContentTests
 	[TestMethod]
 	public void HoldsNoReaderOfCompiledFiles()
 	{
-		var assembly = typeof( ContentFiles ).Assembly;
-		string[] readers = ["Kv3", "ResourceFile", "VpkFile", "ZstdDictionary", "Zstd", "Lz4", "TextureHeader", "EntityLump", "SoundResource", "ByteReader", "Meshopt"];
-		var names = assembly.GetTypes().Select( t => t.Name ).ToHashSet();
-		foreach ( var reader in readers ) Assert.IsFalse( names.Contains( reader ), $"{reader} is in {assembly.GetName().Name}" );
-		Assert.AreEqual( 0, assembly.GetManifestResourceNames().Length );
+		string[] readers = ["Kv3", "ResourceFile", "VpkFile", "ZstdDictionary", "Zstd", "Lz4", "TextureHeader", "EntityLump", "SoundResource", "ByteReader", "Meshopt", "Source2ShaderReader", "TextureSheetReader"];
+		foreach ( var assembly in new[] { typeof( ContentFiles ).Assembly, typeof( TextureFile ).Assembly, typeof( ShaderFile ).Assembly } )
+		{
+			var names = assembly.GetTypes().Select( t => t.Name ).ToHashSet();
+			foreach ( var reader in readers ) Assert.IsFalse( names.Contains( reader ), $"{reader} is in {assembly.GetName().Name}" );
+			Assert.AreEqual( 0, assembly.GetManifestResourceNames().Length, assembly.GetName().Name );
+		}
 
 		foreach ( var type in new[] { typeof( ShaderFile ), typeof( MaterialFile ), typeof( TextureFile ), typeof( ModelFile ), typeof( MorphSet ), typeof( Borealis.Source2.World.WorldFile ) } )
 		{
@@ -120,7 +123,7 @@ public class CompiledContentTests
 
 			var log = new List<string>();
 			var compiler = new SlangCompiler( native, [shaders, Path.Combine( core, "shaders" )] ) { CacheFolder = Path.Combine( root, "cache" ), UseOffline = false };
-			Assert.AreEqual( OfflineResult.Compiled, compiler.CompileOfflineAsync( path, log: log.Add ).GetAwaiter().GetResult(), string.Join( "\n", log ) );
+			Assert.AreEqual( OfflineResult.Compiled, compiler.CompileCacheAsync( path, compiled, log: log.Add ).GetAwaiter().GetResult(), string.Join( "\n", log ) );
 			Assert.IsTrue( ShaderFormat.IsSlangCompiledFile( compiled ), "compiled into the folder" );
 
 			CollectionAssert.AreEqual( foreign, File.ReadAllBytes( beside ), "the compiled file's bytes are unchanged" );

@@ -39,7 +39,7 @@ public static partial class OfflineShaders
 		{
 			if ( store is not null && !compiler.OfflineCurrent( s.Source, outputs[i] ) && SharedShaderStore.Seed( store, outputs[i], () => compiler.OfflineCurrent( s.Source, outputs[i] ) ) )
 				Interlocked.Increment( ref seeded );
-			var result = await compiler.CompileOfflineAsync( s.Source, outputs[i], log ).ConfigureAwait( false );
+			var result = await compiler.CompileCacheAsync( s.Source, outputs[i], log ).ConfigureAwait( false );
 			if ( result is OfflineResult.Compiled or OfflineResult.Failed ) log?.Invoke( $"{Path.GetFileName( s.Source )}: {result}" );
 			return result;
 		} ) ) ).GetAwaiter().GetResult();

@@ -1,3 +1,4 @@
+using Borealis.Content;
 using Borealis.Vulkan;
 
 namespace Borealis.Source2.Materials;
@@ -38,6 +39,40 @@ public sealed partial class TextureFile
 			texture.mipHashes[mip] = Hash( texture.Mip( mip ) );
 		}
 
+		return texture;
+	}
+
+	/// <summary>
+	/// Mips <paramref name="top"/> to <paramref name="end"/> of a runtime source, packed in <paramref name="data"/> as upstream's
+	/// reader lays out a compiled texture's mips: smallest first, from <paramref name="rental"/>'s offset when it's a rented
+	/// piece, which is returned once its mips are copied out.
+	/// </summary>
+	internal static TextureFile FromMips( int width, int height, int mips, Format format, int tail, int top, int end, byte[] data, ContentBuffer rental = default )
+	{
+		var texture = new TextureFile
+		{
+			Width = width,
+			Height = height,
+			Depth = 1,
+			Slices = 1,
+			Mips = mips,
+			Dimension = TextureDimension.Texture2D,
+			Format = format,
+			TopMip = top,
+			TailTop = tail,
+			MipData = new byte[mips][],
+		};
+
+		var offset = rental.IsNull ? 0 : rental.Offset;
+		for ( int mip = end - 1; mip >= top; mip-- )
+		{
+			var size = texture.MipBytes( mip );
+			texture.MipData[mip] = data.AsSpan( offset, size ).ToArray();
+			offset = checked(offset + size);
+		}
+
+		if ( offset - (rental.IsNull ? 0 : rental.Offset) != (rental.IsNull ? data.Length : rental.Length) ) throw new System.IO.InvalidDataException( "Unexpected mip data size." );
+		if ( !rental.IsNull ) ContentBuffers.Return( rental );
 		return texture;
 	}
 

@@ -119,7 +119,7 @@ public partial class Model
 	static ModelFile ReadTraceFile( string path )
 	{
 		if ( RenderBackend.Default is BorealisVulkanRenderBackend gpu ) return gpu.Services.ReadModel( path ).GetAwaiter().GetResult();
-		return ContentFiles.DefaultSource?.LoadModel( path );
+		return Borealis.ContentSource.Default?.LoadModel( path );
 	}
 
 	/// <summary>

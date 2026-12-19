@@ -8,23 +8,23 @@ using System.Threading;
 namespace Sandbox;
 
 // A bake is saved as a DDS beside a source .vtex naming it: DDS keeps float formats, cube faces, volume slices and the bake's own mips as they are, which no image the texture importer otherwise reads does
-public partial class Texture
+internal static class TextureBakes
 {
 	static readonly int[] SavedFaceOf = [1, 0, 3, 2, 5, 4];
 
 	// Cube faces are turned as SaveToVtex documents: rendered for sampling with an inverted scale, saved for sampling as they are.
 	// A 2D texture asked for as BC7 is saved as BC7; asked for any other format, as its own, 8 bits or half floats
-	internal byte[] SaveToDds( ImageFormat? requested = null )
+	internal static byte[] SaveToDds( this Texture texture, ImageFormat? requested = null )
 	{
-		var desc = Desc;
+		var desc = texture.Desc;
 		if ( desc.IsArray ) throw new NotSupportedException( "A texture array can't be saved as a bake" );
 
 		var volume = desc.m_nFlags.HasFlag( NativeEngine.RuntimeTextureSpecificationFlags.TSPEC_VOLUME_TEXTURE );
-		var hdr = ImageFormat is ImageFormat.RGBA16161616F or ImageFormat.RGBA32323232F or ImageFormat.RGB323232F or ImageFormat.R32F or ImageFormat.RG1616F or ImageFormat.RG3232F or ImageFormat.R16F or ImageFormat.I16F or ImageFormat.R11G11B10F or ImageFormat.BC6H;
+		var hdr = texture.ImageFormat is ImageFormat.RGBA16161616F or ImageFormat.RGBA32323232F or ImageFormat.RGB323232F or ImageFormat.R32F or ImageFormat.RG1616F or ImageFormat.RG3232F or ImageFormat.R16F or ImageFormat.I16F or ImageFormat.R11G11B10F or ImageFormat.BC6H;
 		var format = hdr ? ImageFormat.RGBA16161616F : ImageFormat.RGBA8888;
-		int width = desc.m_nWidth, height = desc.m_nHeight, depth = volume ? Math.Max( 1, (int)desc.m_nDepth ) : 1, mips = Math.Max( 1, Mips );
+		int width = desc.m_nWidth, height = desc.m_nHeight, depth = volume ? Math.Max( 1, (int)desc.m_nDepth ) : 1, mips = Math.Max( 1, texture.Mips );
 
-		if ( requested == ImageFormat.BC7 && !desc.IsCube && !volume && SaveToBc7( width, height, mips ) is { } compressed ) return compressed;
+		if ( requested == ImageFormat.BC7 && !desc.IsCube && !volume && SaveToBc7( texture, width, height, mips ) is { } compressed ) return compressed;
 
 		using var data = new MemoryStream();
 		data.Write( Dds.Header( width, height, depth, mips, desc.IsCube, format ) );
@@ -34,11 +34,11 @@ public partial class Texture
 			for ( int mip = 0; mip < mips; mip++ )
 			{
 				int w = Math.Max( 1, width >> mip ), h = Math.Max( 1, height >> mip );
-				var slice = new byte[GetImageFormatSize( format, w, h )];
+				var slice = new byte[TextureDataSize.GetBytes( w, h, 1, 1, format )];
 				if ( desc.IsCube )
 				{
 					var source = SavedFaceOf[face];
-					GetPixels( (0, 0, w, h), source, mip, slice.AsSpan(), format );
+					texture.GetPixels( (0, 0, w, h), source, mip, slice.AsSpan(), format );
 					Flip( slice, w, h, hdr ? 8 : 4, vertical: source is not (2 or 3) );
 					data.Write( slice );
 					continue;
@@ -46,7 +46,7 @@ public partial class Texture
 
 				for ( int z = 0; z < Math.Max( 1, depth >> mip ); z++ )
 				{
-					GetPixels( (0, 0, w, h), z, mip, slice.AsSpan(), format );
+					texture.GetPixels( (0, 0, w, h), z, mip, slice.AsSpan(), format );
 					data.Write( slice );
 				}
 			}
@@ -58,17 +58,17 @@ public partial class Texture
 	}
 
 	// Null without an encoder
-	byte[] SaveToBc7( int width, int height, int mips )
+	static byte[] SaveToBc7( Texture texture, int width, int height, int mips )
 	{
 		using var data = new MemoryStream();
 		data.Write( Dds.Header( width, height, 1, mips, false, ImageFormat.BC7 ) );
 		for ( int mip = 0; mip < mips; mip++ )
 		{
 			int w = Math.Max( 1, width >> mip ), h = Math.Max( 1, height >> mip );
-			var pixels = new byte[GetImageFormatSize( ImageFormat.RGBA8888, w, h )];
-			GetPixels( (0, 0, w, h), 0, mip, pixels.AsSpan(), ImageFormat.RGBA8888 );
+			var pixels = new byte[TextureDataSize.GetBytes( w, h, 1, 1, ImageFormat.RGBA8888 )];
+			texture.GetPixels( (0, 0, w, h), 0, mip, pixels.AsSpan(), ImageFormat.RGBA8888 );
 			using var bitmap = new Bitmap( w, h );
-			bitmap.SetPixelData( pixels, Flags.HasFlag( TextureFlags.PremultipliedAlpha ) );
+			bitmap.SetPixelData( pixels, texture.Flags.HasFlag( TextureFlags.PremultipliedAlpha ) );
 			if ( bitmap.ToFormat( ImageFormat.BC7 ) is not { } blocks ) return null;
 			data.Write( blocks );
 		}

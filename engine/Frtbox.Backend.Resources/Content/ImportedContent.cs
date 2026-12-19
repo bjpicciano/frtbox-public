@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Borealis.Content;
 using Borealis.Gpu;
 using Borealis.Vulkan;
 using Borealis.Source2;

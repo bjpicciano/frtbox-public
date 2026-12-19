@@ -29,8 +29,7 @@ internal sealed class FileGeometrySource
 		if ( snapshot.TryGetTarget( out var known ) ) return known;
 		try
 		{
-			if ( content.TryRead( path ) is not { } data ) return null;
-			var file = ModelFile.Read( data, content.TryRead );
+			var file = Borealis.ContentSource.Default?.LoadModel( path );
 			snapshot.SetTarget( file );
 			return file;
 		}

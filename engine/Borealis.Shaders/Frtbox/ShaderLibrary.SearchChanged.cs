@@ -1,4 +1,4 @@
-namespace Borealis.Source2.Shaders;
+namespace Borealis.Shaders;
 
 public sealed partial class ShaderLibrary
 {

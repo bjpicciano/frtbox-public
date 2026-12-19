@@ -180,10 +180,10 @@ public sealed partial class BackendDevice
 						name => name switch { "ShadowFilterQuality" => shadowFilterQuality, "DDGI_Enabled" => ddgi, _ => null } );
 			}
 
-			foreach ( var path in standInShaders )
+			Parallel.ForEach( standInShaders, AFewAtOnce, path => // f&rtbox: a few at once (AFewAtOnce)
 			{
-				if ( uiOnly && !path.StartsWith( "shaders/ui/", StringComparison.Ordinal ) ) continue;
-				if ( stopLoadPipelines || library.Load( path ) is not { } shader ) continue;
+				if ( uiOnly && !path.StartsWith( "shaders/ui/", StringComparison.Ordinal ) ) return; // f&rtbox: Parallel.ForEach
+				if ( stopLoadPipelines || library.Load( path ) is not { } shader ) return; // f&rtbox: Parallel.ForEach
 				try
 				{
 					var keyed = passes.UseOffline ? KeyedCombos( shader, passes.GenericRuntimeCombos( shader ) ) : KeyedCombos( passes.ModuleOf( shader ) );
@@ -222,7 +222,7 @@ public sealed partial class BackendDevice
 				{
 					// Its draws make theirs where they're drawn, which reports what's wrong
 				}
-			}
+			} ); // f&rtbox: Parallel.ForEach
 		} );
 	}
 

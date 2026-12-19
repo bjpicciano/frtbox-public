@@ -6,6 +6,7 @@ internal static class EngineTextureWriter
 {
 	internal static async Task<byte[]> SaveToVtex( Texture texture, ImageFormat? formatOverride, bool offThread )
 	{
+		if ( texture.SaveToDds( formatOverride ) is { } dds ) return dds; // f&rtbox: saved as a source texture, a DDS that x.vtex_c writes as x.dds beside x.vtex (BakedTextures)
 		var desc = texture.Desc;
 
 		if ( desc.m_nFlags.HasFlag( NativeEngine.RuntimeTextureSpecificationFlags.TSPEC_TEXTURE_ARRAY ) )

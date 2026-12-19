@@ -6,7 +6,7 @@ internal static partial class EngineMaterialServices
 {
 	internal static void Initialize()
 	{
-		MaterialServices.ReadShaderName = static data => Borealis.Source2.Materials.MaterialFile.Read( data ).Shader;
+		Material.SourceShaderName = static path => Borealis.ContentSource.Default?.LoadMaterial( path )?.Shader; // f&rtbox: in place of reading a compiled file's (ReadShaderName)
 		MaterialServices.ManagedOnly = static () => Application.IsManagedOnly;
 		MaterialServices.LegacyTextureNames = static () => Application.GamePackage?.ApiVersion < 22;
 		MaterialServices.DisposeAtFrameEnd = EngineLoop.DisposeAtFrameEnd;
@@ -36,7 +36,7 @@ internal static partial class EngineMaterialServices
 		Borealis.Source2.Materials.MaterialFile file = null;
 		try
 		{
-			if ( data is not null ) file = Borealis.Source2.Materials.MaterialFile.ReadData( data );
+			_ = data; // f&rtbox: an in-memory compile is a compiled material, which isn't read, so a material draws as last saved
 		}
 		catch ( System.IO.InvalidDataException )
 		{

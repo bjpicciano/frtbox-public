@@ -27,12 +27,6 @@ internal sealed class BackendTexture : GpuTexture
 	/// </summary>
 	internal string LoadedPath;
 
-	/// <summary>
-	/// A deferred child view's target (<see cref="BackendDevice.MakeReadableLater"/>): its view is submitted and the texture made
-	/// readable before the parent's lists that sample it, which are recorded first, so they sample it as readable.
-	/// </summary>
-	internal bool ReadableWhenSampled;
-
 	public BackendTexture( BackendDevice device, TextureHandle handle, in TextureDesc desc, string name )
 	{
 		this.device = device;

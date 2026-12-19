@@ -115,6 +115,8 @@ public sealed class ContentFiles
 		if ( compiledNames.TryGetValue( path, out var name ) ) return name;
 		name = path.Replace( '\\', '/' ).TrimStart( '/' );
 		if ( !name.EndsWith( "_c", StringComparison.OrdinalIgnoreCase ) ) name += "_c";
+		// f&rtbox: the only compiled file looked for is this engine's own Slang compile of a shader, never a Source 2 _c file
+		if ( !name.EndsWith( ".shader_c", StringComparison.OrdinalIgnoreCase ) ) name = null;
 		if ( !IsContainedName( name ) ) name = null;
 		compiledNames.TryAdd( path, name );
 		return name;

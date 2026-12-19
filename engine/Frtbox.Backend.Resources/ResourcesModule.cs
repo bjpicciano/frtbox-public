@@ -18,7 +18,7 @@ internal sealed class ResourcesModule : IBackendModule
 	public void Initialize()
 	{
 		Content = new ImportedContent( () => Importers.Current, Runtime.Log );
-		ContentFiles.DefaultSource = Content;
+		Borealis.ContentSource.Default = Content;
 		ResourceLibrary.Register( ResourceKind.Model, new ModelFactory() );
 		ResourceLibrary.Register( ResourceKind.Material, new MaterialFactory() );
 		ResourceLibrary.Register( ResourceKind.Texture, new TextureFactory() );
@@ -93,7 +93,7 @@ internal sealed class ResourcesModule : IBackendModule
 			.Where( r => !string.Equals( Path.TrimEndingDirectorySeparator( Path.GetFullPath( r ) ), Path.GetFullPath( core ), StringComparison.OrdinalIgnoreCase ) ).ToList();
 		if ( roots.SequenceEqual( SlangCompiler.ContentRoots, StringComparer.OrdinalIgnoreCase ) ) return;
 		SlangCompiler.ContentRoots = roots;
-		Borealis.Source2.Shaders.ShaderLibrary.SearchChanged();
+		Borealis.Shaders.ShaderLibrary.SearchChanged();
 		Runtime.Diagnostic( $"shaders include from: {string.Join( ", ", roots )}" );
 	}
 }

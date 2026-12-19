@@ -18,6 +18,8 @@ internal static class RemovedUpstreamPaths
 		// Upstream's benchmark scenes, built on the citizen and content addons' art and on Facepunch cloud packages
 		"game/addons/benchmark",
 		"game/templates/sandbox.addon",
+		// A test of the sandbox addon's duplicator, which it compiles in
+		"engine/Tests/Sandbox.Test.Unit/DupeSelectionTests.cs",
 		// Launched Facepunch's own s&box editor through its Steam app; f&rtbox has no Steam app for it to install.
 		"engine/Tools/EditorLauncher",
 		// An old launcher entry point no project compiles; it persisted the user-level FACEPUNCH_ENGINE.
@@ -28,14 +30,8 @@ internal static class RemovedUpstreamPaths
 		"game/addons/menu",
 		// Borealis.Source2's readers of Valve's compiled formats, each a file that is only a reader or that only the readers
 		// used. The rest of the folder is upstream's, less the members that read (marked f&rtbox in each file).
-		// The cursor every reader parsed compiled bytes with
-		"engine/Borealis.Source2/Resources/ByteReader.cs",
-		// Binary KV3, the data block of every compiled resource
-		"engine/Borealis.Source2/Resources/Kv3.cs",
-		// A compiled resource's block table
-		"engine/Borealis.Source2/Resources/ResourceFile.cs",
-		// VPK packages
-		"engine/Borealis.Source2/Resources/VpkFile.cs",
+		// A compiled resource's block table, binary KV3 (its data block), NTRO introspection, VPK packages and the cursor they parse with
+		"engine/Borealis.Source2/Resources",
 		// Decoders of the compression inside compiled files: Zstandard and LZ4 blocks, meshoptimizer's vertex and index streams
 		"engine/Borealis.Source2/Compression/Zstd.cs",
 		"engine/Borealis.Source2/Compression/Lz4.cs",
@@ -46,8 +42,12 @@ internal static class RemovedUpstreamPaths
 		"engine/Borealis.Source2/Compression/VfxDictionary.zdict",
 		// A compiled texture's header and its sheet block
 		"engine/Borealis.Source2/Materials/TextureHeader.cs",
-		// The stack machine that runs a compiled shader's expressions
-		"engine/Borealis.Source2/Shaders/ShaderExpression.cs",
+		"engine/Borealis.Source2/Materials/TextureSheetReader.cs",
+		// A compiled shader (.shader_c): its programs, static combos, render state and bytecode
+		"engine/Borealis.Source2/Shaders",
+		// A compiled model's mesh buffers and what importing one collects (physics, morphs, hitboxes, attachments)
+		"engine/Borealis.Source2/Models/ModelFile.Import.cs",
+		"engine/Borealis.Source2/Models/ModelFile.MeshBuffers.cs",
 		// A compiled sound (.vsnd_c)
 		"engine/Borealis.Source2/Sounds/SoundResource.cs",
 		// A compiled map's entity lump (.vents_c)
@@ -71,6 +71,21 @@ internal static class RemovedUpstreamPaths
 		"engine/Tests/Sandbox.Test.Unit/Borealis/ModelFileGeometryTests.cs",
 		"engine/Tests/Sandbox.Test.Unit/Borealis/MeshoptTests.cs",
 		"engine/Tests/Sandbox.Test.Unit/Borealis/MapAggregateFragmentTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/Borealis/Kv3SharedValueTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/Borealis/Kv3VersionFiveTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/Borealis/Kv3VersionFourTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/Borealis/Kv3VersionZeroTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/Borealis/ModelMemoryTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/Borealis/TextureFileMemoryTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/Borealis/WorldResourceTests.cs",
+		"engine/Tests/Sandbox.Test.Integration/Resources/CompiledMaterialTests.cs",
+		"engine/Tests/Sandbox.Test.Integration/Resources/MountedSoundTests.cs",
+		"engine/Tests/Sandbox.Test.Integration/Mounting/CompiledModelMountTests.cs",
+		"engine/Tests/Sandbox.Test.Integration/Resources/MountedAnimationTests.cs",
+		// Paths and GUIDs of compiled resources the tests write and read back: this engine reads no compiled file
+		"engine/Tests/Sandbox.Test.Integration/Resources/PathAuthorityTests.cs",
+		// A dedicated server installing a game's cloud packages from Facepunch's backend: f&rtbox has no cloud packages
+		"engine/Tests/Sandbox.Test.Integration/Network/ServerPackagesTests.cs",
 		"engine/Tests/Sandbox.Test.Engine/Resources/CompiledResourceReaderTests.cs",
 		"engine/Tests/Sandbox.Test.Integration/Resources/ProceduralMeshBufferTests.cs",
 		"engine/Tests/Sandbox.Test.Integration/Texture/TextureDescriptionTests.cs",
@@ -159,6 +174,20 @@ internal static class RemovedUpstreamPaths
 		"game/addons/tools/Code/Editor/AssetBrowser/Mounts",
 		"game/addons/tools/Code/Editor/AssetBrowser/Locations/MountLocation.cs",
 		"game/addons/tools/Code/Editor/AssetBrowser/Nodes/MountSourceNode.cs",
+		// The mount API's readers of another game's compiled resources and VPKs, and the importer of a compiled model they build on
+		"engine/Sandbox.Engine/Game/Mount/CompiledAnimation.cs",
+		"engine/Sandbox.Engine/Game/Mount/CompiledMaterial.cs",
+		"engine/Sandbox.Engine/Game/Mount/CompiledModel.cs",
+		"engine/Sandbox.Engine/Game/Mount/CompiledResource.cs",
+		"engine/Sandbox.Engine/Game/Mount/CompiledSound.cs",
+		"engine/Sandbox.Engine/Game/Mount/CompiledTexture.cs",
+		"engine/Sandbox.Engine/Game/Mount/VpkFile.cs",
+		"engine/Sandbox.Engine/Resources/Model/VmdlImporter.cs",
+		"engine/Sandbox.Engine/Resources/Model/VmdlImporter.Hitboxes.cs",
+		"engine/Sandbox.Engine/Resources/Model/VmdlImporter.Morphs.cs",
+		"engine/Sandbox.Engine/Resources/Model/VmdlImporter.Physics.cs",
+		// A compiled texture's description and pixels; Frtbox/EngineTextureServices.Source.cs describes one from its source
+		"engine/Sandbox.Engine/Resources/Textures/EngineTextureServices.Compiled.cs",
 		// The editor's Asset Workshop: browsing, voting on and installing Steam Workshop asset packs, and its styles and the
 		// Workshop publisher's. The asset pack library code in Sandbox.Tools stays, unregistered: nothing in this editor opens it.
 		"game/addons/tools/Code/Editor/AssetWorkshop",

@@ -38,7 +38,7 @@ public partial class Material
 		string shader = null;
 		try
 		{
-			if ( content.TryRead( path ) is { } data ) shader = MaterialServices.ReadShaderName( data );
+			shader = SourceShaderName( path ); // f&rtbox: named by the content source's material, no compiled file being read
 		}
 		catch ( Exception e ) when ( e is System.IO.InvalidDataException or System.IO.IOException )
 		{

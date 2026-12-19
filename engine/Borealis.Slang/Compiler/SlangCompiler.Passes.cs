@@ -364,7 +364,7 @@ internal static class PassCache
 	public static CompiledPassStage Load( string folder, IReadOnlyList<SlangOutput> offline, DependencyPaths paths, string slangDirectory, string key, PassModule module )
 	{
 		var full = Key( slangDirectory, key, module );
-		CompiledPassStage Read( ReadOnlyMemory<byte> bytes, bool fromOffline ) => ShaderCacheFile.TryRead( bytes, fromOffline ? "" : full, paths.Resolve, ( r, dependencies ) => ShaderBinary.ReadPassStage( r, dependencies, fromOffline ), out var stage, fromOffline && OfflineCompiles.Trusted( offline, slangDirectory ) ) ? stage : null; // f&rtbox: OfflineCompiles.Trusted
+		CompiledPassStage Read( ReadOnlyMemory<byte> bytes, bool fromOffline ) => ShaderCacheFile.TryRead( bytes, fromOffline ? "" : full, fromOffline && OfflineCompiles.Trusted( offline, slangDirectory ) ? null : paths.Resolve, ( r, dependencies ) => ShaderBinary.ReadPassStage( r, dependencies, fromOffline ), out var stage ) ? stage : null; // f&rtbox: a trusted offline entry's dependencies aren't looked for (OfflineCompiles.Trusted)
 		foreach ( var output in offline )
 		{
 			if ( output.TryGet( full, out var bytes ) && Read( bytes, true ) is { } compiled ) return compiled;

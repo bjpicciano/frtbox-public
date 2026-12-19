@@ -11,8 +11,9 @@ namespace Borealis.Shaders;
 /// Loads compiled shaders and selects variants on a <see cref="Device"/>. The thread-safe cache shares one module
 /// per SPIR-V byte array instance and one binding layout per distinct set.
 /// </summary>
-public sealed class ShaderLibrary : IDisposable
+public sealed partial class ShaderLibrary : IDisposable
 {
+	// f&rtbox: partial for SearchChanged (Frtbox/ShaderLibrary.SearchChanged.cs). Made with no reader: every shader here is a module's (ShaderFile.ModuleOnly), and a compiled file is never read.
 	readonly Device gpu;
 	readonly IShaderReader reader;
 
@@ -81,7 +82,8 @@ public sealed class ShaderLibrary : IDisposable
 	/// <summary>
 	/// Version of the shader files. Retry cached misses when this changes.
 	/// </summary>
-	public long FilesGeneration => System.Threading.Interlocked.Read( ref written );
+	// f&rtbox: and a change to where shader includes are searched for (SearchChanged)
+	public long FilesGeneration => System.Threading.Interlocked.Read( ref written ) + System.Threading.Interlocked.Read( ref searchesChanged );
 
 	/// <summary>
 	/// Whether a file is a shader's or one a shader is made from: a <c>.shader</c> or its compile (<c>.shader_c</c>), a Slang
@@ -347,7 +349,8 @@ public sealed class ShaderLibrary : IDisposable
 			if ( IsSlangCompiled( full ) ) shader = Modules?.Describe( full );
 
 			// A standalone module can sit beside a binary intended for the Source 2 renderer.
-			else shader = (!CompiledFirst ? Modules?.DescribeStandalone( full ) : null) ?? LoadCompiled( full );
+			// f&rtbox: the binary itself is never loaded, CompiledFirst or not
+			else shader = Modules?.DescribeStandalone( full );
 			return new( shader, shader is null || !fromRoot, full, stamp );
 		}
 
@@ -493,6 +496,9 @@ public sealed class ShaderLibrary : IDisposable
 		// compile's, unread like its .shader_c); so does an outdated one, from the module made from its embedded source
 		if ( shader.ModuleOnly || shader.Outdated is not null ) return Modules?.HasGpuDriven( shader ) == true ? shader : null;
 
+		// f&rtbox: a .gpudriven.shader_c beside it is never read
+		if ( reader is null ) return null;
+
 		var generation = FilesGeneration;
 		lock ( gpuDriven )
 		{
@@ -621,6 +627,14 @@ public sealed class ShaderLibrary : IDisposable
 
 		if ( shader.ModuleOnly || shader.Outdated is not null )
 		{
+			// f&rtbox: a project's own shader whose module doesn't compile here has nothing else to draw from: the error
+			// shader, as for one that won't load (its compile errors were logged where it failed)
+			if ( !gpuDriven )
+			{
+				NotLoaded( shader.Name, "it doesn't compile and has no compiled programs" );
+				return ErrorVariant( dynamicCombos, attributes, requested );
+			}
+
 			if ( !gpuDriven || Modules is not { } own || (CompiledFirst && !shader.ModuleOnly) || !own.HasGpuDriven( shader ) ) return null;
 			var form = own.CompileGpuDriven( shader, drawMode, selectedFeatures, dynamicCombos, attributes );
 			if ( ReferenceEquals( form, ModuleProgram.Pending ) )

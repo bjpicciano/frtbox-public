@@ -69,7 +69,7 @@ public class ContentTests
 			if ( material.Shader == MaterialFiles.ErrorShader )
 			{
 				var named = Borealis.Slang.MaterialCompile.ShaderName( Borealis.Slang.VmatSource.Parse( File.ReadAllText( file ) ).Shader ) ?? "(none)";
-				if ( !named.StartsWith( "shaders/error.", StringComparison.OrdinalIgnoreCase ) && File.Exists( Path.Combine( core, Borealis.Source2.Shaders.ShaderAliases.Resolve( named ) ) ) )
+				if ( !named.StartsWith( "shaders/error.", StringComparison.OrdinalIgnoreCase ) && File.Exists( Path.Combine( core, Borealis.Shaders.ShaderAliases.Resolve( named ) ) ) )
 					problems.Add( $"{path}: {named} is there but didn't compile" );
 				continue;
 			}

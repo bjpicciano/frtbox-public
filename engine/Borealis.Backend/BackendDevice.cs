@@ -112,7 +112,7 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 		}
 
 		if ( replacedMaterials.TryGetValue( path, out var replaced ) ) return ReloadMaterialFrom( path, replaced );
-		return ReloadMaterialFrom( path, Content.TryRead( path ) is { } data ? ReadMaterial( data ) : null );
+		return ReloadMaterialFrom( path, Content.Source?.LoadMaterial( path ) );
 	}
 
 	/// <summary>
@@ -1023,7 +1023,7 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 		SurfacePassBindings = !HasSwitch( "-no-pass-bindings" );
 		Content = content ?? ContentFiles.FindGame();
 		CheckRecords( Content );
-		Shaders = new Borealis.Shaders.ShaderLibrary( gpu, Content, Borealis.Source2.Shaders.Source2ShaderReader.Instance );
+		Shaders = new Borealis.Shaders.ShaderLibrary( gpu, Content ); // f&rtbox: with no reader, no compiled shader is read
 		Passes = new PassModules( this );
 		Shaders.Modules = Passes;
 		Shaders.IsSlangCompiled = Borealis.Slang.ShaderFormat.IsSlangCompiledFile;
@@ -1516,9 +1516,16 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 			Name = name,
 		};
 
-		// Initial pixels for mip 0: a 2D texture's, or every slice of a volume's
+		// Initial pixels for mip 0: a 2D texture's, every slice of a volume's, or a cube's six faces one after another.
+		// f&rtbox: upstream at the pin skips a cube's pixels entirely; each face is written to its own layer here.
 		var texture = new BackendTexture( this, Gpu.CreateTexture( info ), desc, name );
-		if ( !desc.Data.IsEmpty && !desc.Cube )
+		if ( !desc.Data.IsEmpty && desc.Cube )
+		{
+			var face = desc.Data.Length / 6;
+			for ( int layer = 0; layer < 6; layer++ ) Gpu.WriteTexture( texture.Handle, desc.Data.Span.Slice( layer * face, face ), 0, layer );
+			texture.Layout = ImageLayout.ShaderRead;
+		}
+		else if ( !desc.Data.IsEmpty )
 		{
 			Gpu.WriteTexture( texture.Handle, desc.Data.Span );
 			texture.Layout = ImageLayout.ShaderRead;
@@ -1947,7 +1954,7 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 					if ( !(admitted = StartWorkItem( "lightmaps" )) ) return null;
 
 					// Keep the parsed world file for the frame thread.
-					var world = Borealis.Source2.World.WorldFile.Load( Content, $"{folder}/world.vwrld" );
+					var world = Content.Source?.LoadWorld( $"{folder}/world.vwrld" );
 					System.Threading.Tasks.Parallel.ForEach( world.Lightmaps, path => ReadTextureAhead( path ) );
 					return world;
 				}
@@ -1987,7 +1994,7 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 			ShaderParameters made = null;
 			try
 			{
-				var world = read ?? Borealis.Source2.World.WorldFile.Load( Content, $"{folder}/world.vwrld" );
+				var world = read ?? Content.Source?.LoadWorld( $"{folder}/world.vwrld" );
 
 				// Their mips and slices written with the frame's next submission, not each waited for
 				// and counted in the models' share of the frame's uploads, as what a model makes is
@@ -2807,7 +2814,7 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 #pragma warning disable CA2000 // Returned: the caller owns it
 		if ( shader is null && Surfaces.HasConversions && Converted( name, EmptyMaterial( shaderPath ) ) is { } converted )
 		{
-			converted.FillUnsetTextures( ErrorTexture );
+			converted.FillUnsetTextures( ErrorTexture, message => Surfaces.Error?.Invoke( message ) );
 			return converted;
 		}
 #pragma warning restore CA2000
@@ -2873,7 +2880,7 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 	public GpuMaterial CreateMaterial( string name, Color albedo )
 	{
 		var values = new Dictionary<string, float[]>( StringComparer.OrdinalIgnoreCase ) { ["g_vColorTint"] = [albedo.r, albedo.g, albedo.b, 0] };
-		if ( Content.Find( "materials/default/white.vmat" ) is not null ) return LoadMaterial( "materials/default/white.vmat", values, name );
+		if ( Content.Source?.LoadMaterial( "materials/default/white.vmat" ) is not null ) return LoadMaterial( "materials/default/white.vmat", values, name );
 #pragma warning disable CA2000 // Returned: the caller owns it
 		if ( Surfaces.HasConversions && Converted( name, WithValues( EmptyMaterial( "shaders/standard.shader" ), values ) ) is { } converted ) return converted;
 #pragma warning restore CA2000
@@ -3088,24 +3095,11 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 		}
 	}
 
-	/// <summary>A material file, or null when it can't be read (KV3 with binary blobs isn't yet), so it draws nothing.</summary>
-	static MaterialFile ReadMaterial( byte[] data )
-	{
-		try
-		{
-			return MaterialFile.Read( data );
-		}
-		catch ( System.IO.InvalidDataException )
-		{
-			return null;
-		}
-	}
-
 	(MaterialFile File, bool Found) ReadMaterialFile( string path )
 	{
 		if ( readMaterials.TryRemove( path, out var read ) && !replacedMaterials.ContainsKey( path ) ) return (read.File, true);
 		if ( replacedMaterials.TryGetValue( path, out var replaced ) ) return (replaced, true);
-		return Content.TryRead( path ) is { } data ? (ReadMaterial( data ), true) : default;
+		return Content.Source?.LoadMaterial( path ) is { } file ? (file, true) : default;
 	}
 
 	BackendMaterial Material( string path, Dictionary<string, float[]> values, string name = null )
@@ -3182,7 +3176,7 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 	MaterialFile MissingMaterial( string path )
 	{
 		if ( string.IsNullOrEmpty( path ) || path.TrimEnd( '_', 'c' ).Equals( ErrorMaterial, StringComparison.OrdinalIgnoreCase ) ) return null;
-		return Content.TryRead( ErrorMaterial ) is { } data ? ReadMaterial( data ) : null;
+		return Content.Source?.LoadMaterial( ErrorMaterial );
 	}
 
 	/// <summary>
@@ -5068,7 +5062,7 @@ public sealed partial class BackendDevice : GpuDevice, IDisposable, IShaderDrawe
 	(BufferHandle Mask, long Bits) VisibilityMask()
 	{
 		var bits = gpuDrivenTables?.MaskBits ?? GpuDrivenTables.MaxVisibilityBits;
-		return (VisibilityBuffer( new BufferInfo { Size = bits / 8, Usage = BufferUsage.Storage | BufferUsage.CopyDestination | (Figure is not null ? BufferUsage.CopySource : 0), Name = "Borealis visibility mask" } ), bits);
+		return (Unzeroed( VisibilityBuffer( new BufferInfo { Size = bits / 8, Usage = BufferUsage.Storage | BufferUsage.CopyDestination | (Figure is not null ? BufferUsage.CopySource : 0), Name = "Borealis visibility mask" } ) ), bits); // f&rtbox: zeroed whole at its first clear (ZeroNewMask)
 	}
 
 	// The mask bits views' masks were last grown to (GrowVisibilityMasks)

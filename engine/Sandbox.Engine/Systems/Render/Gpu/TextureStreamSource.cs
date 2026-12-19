@@ -98,34 +98,7 @@ internal sealed class TextureStreamSource
 
 	internal static TextureStreamSource SourceOf( Texture texture ) => sources.TryGetValue( texture, out var source ) ? source : null;
 
-	internal static Texture Load( ContentFiles files, string path )
-	{
-		if ( RenderBackend.Default is BorealisVulkanRenderBackend { Services.StreamTextures: true } )
-		{
-			// Small files fit in the first read. Larger ones need only the resource blocks
-			// to describe the texture and decide whether it has a streamable mip chain.
-			const int prefixSize = 4096;
-			if ( files.TryReadPrefix( path, prefixSize ) is not { } prefix ) return null;
-			if ( prefix.Length < prefixSize ) return EngineTextureServices.FromVtex( prefix );
-			var size = TextureHeader.BytesNeeded( prefix );
-			if ( size > prefix.Length )
-			{
-				prefix = files.TryReadPrefix( path, size );
-				if ( prefix is null ) return null;
-			}
-			if ( TextureFile.CanStream( prefix ) )
-			{
-				var texture = EngineTextureServices.FromVtex( TextureHeader.Read( prefix ) );
-				var needed = TextureFile.PrefixNeeded( prefix, TextureFile.Tail );
-				if ( needed > prefix.Length ) prefix = files.TryReadPrefix( path, needed );
-				if ( prefix is null || prefix.Length < needed ) return null;
-				sources.Add( texture, new TextureStreamSource( files, path, TextureFile.ReadTail( prefix ) ) );
-				return texture;
-			}
-		}
-
-		return files.TryRead( path ) is { } bytes ? EngineTextureServices.FromVtex( bytes ) : null;
-	}
+	// f&rtbox: no Load, which made a stream of a compiled texture's mips; ours stream only from TextureMipSource
 
 	internal static bool Copy( Texture from, Texture to )
 	{
@@ -143,9 +116,6 @@ internal sealed class TextureStreamSource
 	// has gone away, and request just the remaining range.
 	byte[] Preserve( int first )
 	{
-		if ( Files is not null )
-			return TextureFile.ReadMipChain( Files.TryRead( Path ) ?? throw new FileNotFoundException( Path ), out _ );
-
 		if ( first < tail.TopMip && runtime is null ) throw new ObjectDisposedException( Path );
 
 		var pixels = new byte[checked((int)TextureStreamer.Bytes( tail, 0 ))];
