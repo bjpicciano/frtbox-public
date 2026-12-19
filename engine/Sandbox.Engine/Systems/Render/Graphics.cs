@@ -78,7 +78,8 @@ public static partial class Graphics
 				if ( !Application.IsStandalonePanelBuild && scenes )
 				{
 					gameShadersPending = DeferGameShaders;
-					if ( !gameShadersPending && !Application.IsStandalone ) b.Services.Surfaces.Warm(); // f&rtbox: an export warms none: a game draws few of the default surfaces, each material that loads compiles its own, and the rest would hold the first loading screen
+					// f&rtbox: an export warms none: a game draws few of the default surfaces, each material that loads compiles its own, and the rest would hold the first loading screen
+					if ( !gameShadersPending && !Application.IsStandalone ) b.Services.Surfaces.Warm();
 					// In cooked builds this walks every core archive, including unused game and tool shaders.
 					// The player reads the passes requested by startup pipelines and draws instead.
 					if ( !gameShadersPending || !b.Services.Passes.UseOffline ) b.Services.Passes.Warm();

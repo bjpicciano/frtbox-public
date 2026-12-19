@@ -282,7 +282,8 @@ public sealed partial class PassModules : IShaderModules
 			{
 				// Package stages have their own ABI-keyed cache. Never fall through to an authoring cache from a different ABI.
 				CacheFolder = UseOffline ? null : CacheFolder ?? Path.Combine( game, ".source2", "borealispasses" ),
-				UseOffline = true, // f&rtbox: the offline compiles in game/shadercache are read first
+				// f&rtbox: the offline compiles in game/shadercache are read first
+				UseOffline = true,
 				// A module made from a package shader's embedded source never has a _c: told as such
 				Compiled = compile => RuntimeShaderCompiles.Record( compile.Cause == RuntimeCompileCause.NoCompiled && IsEmbedded( compile.Path ) ? compile with { Cause = RuntimeCompileCause.EmbeddedSource } : compile, Info ),
 				Warning = message => Info?.Invoke( $"Borealis.Vulkan: {message}" ),

@@ -58,6 +58,7 @@ internal static class TextureBakes
 	}
 
 	// Null without an encoder
+	[System.Diagnostics.CodeAnalysis.SuppressMessage( "Reliability", "CA2000", Justification = "Each bitmap is disposed by its using scope on every loop iteration, including the early return." )]
 	static byte[] SaveToBc7( Texture texture, int width, int height, int mips )
 	{
 		using var data = new MemoryStream();
