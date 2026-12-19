@@ -582,6 +582,7 @@ def shapes():
         "line2": lambda: shape(S, lambda x, y: box(x, y, 0.94, 0.14)),
         "line3": lambda: shape(S, poly([(-0.95, 0), (0, -0.09), (0.95, 0), (0, 0.09)])),
         "line4": lambda: shape(S, dashes),
+        "line5": lambda: shape(S, lambda x, y: np.minimum.reduce([np.hypot(x - c, y) - 0.07 for c in np.linspace(-0.84, 0.84, 7)])),
         "arrow1": lambda: shape(S, poly(ARROW)),
         "arrow2": lambda: shape(S, poly(CHEVRON)),
         "arrow3": lambda: shape(S, both(poly(np.array(CHEVRON) - (0, 0.3)), poly(np.array(CHEVRON) + (0, 0.3)))),
@@ -694,6 +695,7 @@ SHEETS = {
     "textures/particles/flame/flame_01_side_color.png": (128, 8, 8, 64, flames),
     "textures/particles/fluid/blood_splatter_1.tga": (64, 7, 7, 24, lambda *a: spatter(*a, BLOOD)),
     "textures/particles/fluid/watersplash-1.tga": (64, 6, 6, 36, crown),
+    "textures/particles/fluid/water_splashes_mask.png": (64, 8, 8, 64, crown),
     "textures/particles/fluid/watersplash_bullet.tga": (64, 5, 10, 50, lambda *a: spout(*a, runs=2)),
     "textures/particles/fluid/watersplash_side.tga": (64, 8, 7, 56, lambda *a: spout(*a, jets=6)),
     "textures/particles/smoke/smoke_burst_a.exr": (128, 8, 8, 64, lambda *a: smoke(*a, kind="burst")),
@@ -779,6 +781,8 @@ def singles():
     named(P + "fluid/splashwake1.tga", ring, 128, 0.66, 0.11, breakup=0.7)
     named(P + "fluid/splashwake2.tga", ring, 128, 0.6, 0.18, breakup=0.85, streaks=5)
     named(P + "fluid/splatter.tga", splat, 128)
+    for suffix, drops in (("", 9), ("_1", 5), ("_2", 12), ("_3", 3)):
+        named(P + f"fluid/sludge_color{suffix}.png", splat, 128, drops=drops)
 
     for material, color in IMPACT.items():
         for i in range(1, 5 if material == "plaster" else 6):
