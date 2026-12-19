@@ -326,7 +326,7 @@ public partial class Project
 			const string dll = "package.local.menu.dll";
 			var path = Path.Combine( GetRootPath(), ".bin", dll );
 			if ( !File.Exists( path ) )
-				throw new FileNotFoundException( "Missing retail menu DLL. Verify the installation or run SboxBuild build-addons --seed-only.", path );
+				return false; // f&rtbox: no menu DLL is shipped (Steps/BuildAddons.cs): the client compiles the menu from its source
 
 			var bytes = File.ReadAllBytes( path );
 			AssemblyFileSystem.CreateDirectory( "/.bin" );
