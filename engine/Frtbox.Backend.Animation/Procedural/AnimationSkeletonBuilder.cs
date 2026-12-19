@@ -39,7 +39,8 @@ internal sealed class AnimationSkeletonBuilder : NativeObject, IAnimationSkeleto
 		return true;
 	}
 
-	IHAnimSkeleton IAnimationSkeletonBuilder.CreateResource( string name, int lowLODBoneCount, bool isProp )
+	// A compiled skeleton's data (compiled) isn't read: only bones added make a skeleton
+	IHAnimSkeleton IAnimationSkeletonBuilder.CreateResource( string name, int lowLODBoneCount, bool isProp, IKeyValues3 compiled )
 	{
 		if ( bones.Count == 0 ) return null;
 		return new AnimSkeletonResource( name ?? "", bones.ToArray(), channelSets.Select( s => (s.Name, (IReadOnlyList<string>)s.Channels.ToArray()) ).ToArray(),

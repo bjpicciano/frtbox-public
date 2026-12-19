@@ -37,7 +37,8 @@ internal sealed unsafe class AnimationClipBuilder( IHAnimSkeleton skeleton ) : N
 	void IAnimationClipBuilder.AddManagedEvent( float time, float duration, string type, string json ) =>
 		events.Add( new AnimClipResource.ManagedEvent( time, duration, type ?? "", json ?? "" ) );
 
-	IHAnimClip IAnimationClipBuilder.CreateResource( string name, string skeletonName, float frameRate, bool additive, bool disableInterpolation )
+	// A compressed clip (compressed) is a compiled one's data, which isn't read: only frames added make a clip
+	IHAnimClip IAnimationClipBuilder.CreateResource( string name, string skeletonName, float frameRate, bool additive, bool disableInterpolation, IKeyValues3 compressed )
 	{
 		if ( skeleton is null || frames.Count == 0 || !float.IsFinite( frameRate ) || frameRate <= 0 ) return null;
 		return new AnimClipResource( name ?? "", skeletonName ?? "", skeleton, frameRate, additive, disableInterpolation,

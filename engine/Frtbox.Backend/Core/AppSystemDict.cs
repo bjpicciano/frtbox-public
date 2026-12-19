@@ -38,7 +38,6 @@ internal sealed class AppSystemDict : NativeObject, ICMaterialSystem2AppSystemDi
 	bool ICMaterialSystem2AppSystemDict.Init() => true;
 	bool ICMaterialSystem2AppSystemDict.InitWithoutMaterialSystem() => true;
 	bool ICMaterialSystem2AppSystemDict.InitFinishSetupMaterialSystem() => true;
-	void ICMaterialSystem2AppSystemDict.StartBackgroundSystems() { }
 	void ICMaterialSystem2AppSystemDict.PreShutdown() { }
 
 	void ICMaterialSystem2AppSystemDict.SetInitializationPhase( int p ) => InitializationPhase = p;

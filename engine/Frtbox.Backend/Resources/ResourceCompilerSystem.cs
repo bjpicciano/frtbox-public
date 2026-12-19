@@ -45,8 +45,6 @@ internal sealed class ResourceCompilerSystem : IIResourceCompilerSystemStatic
 		return true;
 	}
 
-	bool IIResourceCompilerSystemStatic.GenerateResourceFileForced( string path, string text ) => !string.IsNullOrWhiteSpace( path );
-
 	bool IIResourceCompilerSystemStatic.CompileFile( string path ) => SourceExists( path );
 
 	void IIResourceCompilerSystemStatic.MountBuildJobStaging( string staging, bool mount ) { }

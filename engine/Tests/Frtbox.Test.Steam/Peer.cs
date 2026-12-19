@@ -139,7 +139,8 @@ public static class Peer
 	{
 		var bytes = Encoding.UTF8.GetBytes( text );
 		var message = SteamNative.NetworkingUtils.AllocateMessage( connection, bytes, NetFlags.Reliable );
-		SteamNative.NetworkingSockets.SendMessages( (nint)(&message), 1 );
+		long result = 0;
+		SteamNative.NetworkingSockets.SendMessages( (nint)(&message), 1, (nint)(&result) );
 	}
 
 	static int SocketsServer( int port )

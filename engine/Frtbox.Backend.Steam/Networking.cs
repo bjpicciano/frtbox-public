@@ -96,7 +96,7 @@ internal sealed unsafe class Networking : INetworkingSocketsStatic, INetworkingU
 			case 4: // ClosedByPeer
 			case 5: // ProblemDetectedLocally
 				SteamLog.Info( $"Connection {connection} {info.Description} {(info.State == 4 ? "closed by peer" : "lost")}: {info.EndReason} {info.EndDebug}" );
-				if ( info.ListenSocket != 0 ) ManagedCall.Callbacks.SocketDisconnected( listen, conn );
+				if ( info.ListenSocket != 0 ) ManagedCall.Callbacks.SocketDisconnected( listen, conn, info.State, info.EndReason, info.EndDebug );
 				else ManagedCall.Callbacks.Disconnected( conn, info.EndReason, info.EndDebug );
 
 				// Steam keeps the handle until it is closed; managed code closing it again is harmless
@@ -280,7 +280,7 @@ internal sealed unsafe class Networking : INetworkingSocketsStatic, INetworkingU
 		Api.Ns_CloseConnection( sockets, connection.Id, reason, d.Ptr, 0 );
 	}
 
-	void INetworkingSocketsStatic.SendMessages( IntPtr messages, int count )
+	void INetworkingSocketsStatic.SendMessages( IntPtr messages, int count, IntPtr results )
 	{
 		using var inFlight = InFlight.Begin();
 		var sockets = Sockets;
@@ -293,7 +293,7 @@ internal sealed unsafe class Networking : INetworkingSocketsStatic, INetworkingU
 		}
 
 		// Steam takes every message, freeing the ones it can't queue
-		Api.Ns_SendMessages( sockets, count, (IntPtr*)messages, null, 1 );
+		Api.Ns_SendMessages( sockets, count, (IntPtr*)messages, (long*)results, 1 );
 	}
 
 	SteamConnectionStats INetworkingSocketsStatic.GetConnectionStats( HSteamNetConnection handle )

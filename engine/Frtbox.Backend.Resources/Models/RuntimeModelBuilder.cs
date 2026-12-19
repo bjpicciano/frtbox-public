@@ -59,7 +59,8 @@ internal sealed unsafe class RuntimeModelBuilder : NativeObject, IModelBuilder
 	void IModelBuilder.AddRunTimeBone( string boneName, string parentName, Vector3 position, Rotation rotation, BBox bounds )
 		=> Bones.Add( new RuntimeBone( boneName ?? "", parentName ?? "", new Transform( position, rotation ), bounds ) );
 
-	void IModelBuilder.AddRunTimeAttachment( string name, string parentName, Vector3 position, Rotation rotation )
+	// An attachment here follows its one parent bone wholly: the engine adds every one with weight 1, rotating with the bone
+	void IModelBuilder.AddRunTimeAttachment( string name, string parentName, Vector3 position, Rotation rotation, float weight, bool ignoreRotation )
 		=> Attachments.Add( new RuntimeAttachment( name ?? "", parentName ?? "", new Transform( position, rotation ) ) );
 
 	int IModelBuilder.AddMeshGroup( string name )

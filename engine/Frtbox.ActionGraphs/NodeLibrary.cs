@@ -97,6 +97,8 @@ public sealed class NodeLibrary
 
 	public IEnumerable<ActionGraph> GetGraphs( Guid guid ) => Enumerable.Empty<ActionGraph>();
 
+	public NodeDefinition Get( string identifier ) => TryGetDefinition( identifier, out var definition ) ? definition! : throw new KeyNotFoundException( $"No node definition '{identifier}'." );
+
 	public bool TryGetDefinition( string identifier, out NodeDefinition? definition )
 	{
 		definition = identifier == CallMethod.Identifier ? CallMethod
