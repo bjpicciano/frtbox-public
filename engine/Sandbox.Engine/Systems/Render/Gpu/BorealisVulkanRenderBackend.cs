@@ -901,9 +901,7 @@ internal sealed partial class BorealisVulkanRenderBackend : RenderBackend, IDisp
 		// f&rtbox: and the editor's temporary folder, which native's search path has: Shader Graph's preview shader is found there by its path in it
 		if ( EngineFileSystem.EditorTemporary?.GetFullPath( "/" ) is { } editorTemporary ) files.AddFallback( editorTemporary );
 		services = new BackendDevice( gpu, files );
-		// The source-authoring switch must never enable on-demand compilation in a shipped game.
-		if ( Application.IsRetail && !Application.IsEditor && !Application.IsUnitTest )
-			services.Passes.UseOffline = services.Surfaces.UseOffline = true;
+		// f&rtbox: a shipped game reads the offline compiles its export carries (game/shadercache) as the editor does: there are no precompiled archives
 		services.Shaders.Unloaded = message => Log.Warning( $"Borealis.Vulkan: {message}" );
 
 		// Invalidate cached shader lookups when watched sources or compiled shaders change.

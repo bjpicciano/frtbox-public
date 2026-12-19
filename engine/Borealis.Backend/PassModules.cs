@@ -251,7 +251,7 @@ public sealed partial class PassModules : IShaderModules
 	/// Load cooked shader files. Only a package mount behind the loading screen may convert pre-Borealis Source 2 shaders. Set false for
 	/// source authoring or compiler tests (<c>-no-offline-shaders</c>). Missing and corrupt current data never compile implicitly.
 	/// </summary>
-	public bool UseOffline { get; set; } = !Environment.GetCommandLineArgs().Any( a => a.Equals( "-no-offline-shaders", StringComparison.OrdinalIgnoreCase ) );
+	public bool UseOffline { get; set; } // f&rtbox: no precompiled archives are built: shaders compile from source, reading the offline compiles the build fills (game/shadercache) first
 
 	/// <summary>
 	/// Told of each Slang compile here at run time, which the build's offline compile didn't cover (hotload, game code's
@@ -282,7 +282,7 @@ public sealed partial class PassModules : IShaderModules
 			{
 				// Package stages have their own ABI-keyed cache. Never fall through to an authoring cache from a different ABI.
 				CacheFolder = UseOffline ? null : CacheFolder ?? Path.Combine( game, ".source2", "borealispasses" ),
-				UseOffline = false,
+				UseOffline = true, // f&rtbox: the offline compiles in game/shadercache are read first
 				// A module made from a package shader's embedded source never has a _c: told as such
 				Compiled = compile => RuntimeShaderCompiles.Record( compile.Cause == RuntimeCompileCause.NoCompiled && IsEmbedded( compile.Path ) ? compile with { Cause = RuntimeCompileCause.EmbeddedSource } : compile, Info ),
 				Warning = message => Info?.Invoke( $"Borealis.Vulkan: {message}" ),

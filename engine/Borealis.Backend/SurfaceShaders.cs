@@ -643,7 +643,7 @@ public sealed partial class SurfaceShaders : IDisposable
 			return compiler = new SlangCompiler( EngineFolders.NativeIn( game ), [shaders] )
 			{
 				CacheFolder = cache,
-				UseOffline = UseOffline,
+				UseOffline = true, // f&rtbox: the offline compiles in game/shadercache are read first
 				Compiled = compile => RuntimeShaderCompiles.Record( compile, Info ),
 				Warning = message => Info?.Invoke( $"Borealis.Vulkan: {message}" ),
 			};
@@ -667,7 +667,7 @@ public sealed partial class SurfaceShaders : IDisposable
 	/// <summary>
 	/// Load compiled surfaces without running Slang. Disable explicitly for shader authoring and compiler tests.
 	/// </summary>
-	public bool UseOffline { get; set; } = !Environment.GetCommandLineArgs().Any( a => a.Equals( "-no-offline-shaders", StringComparison.OrdinalIgnoreCase ) );
+	public bool UseOffline { get; set; } // f&rtbox: no precompiled archives are built: shaders compile from source, reading the offline compiles the build fills (game/shadercache) first
 
 	/// <summary>
 	/// Told of each Slang compile here at run time, which the build's offline compile didn't cover (hotload, game code's
