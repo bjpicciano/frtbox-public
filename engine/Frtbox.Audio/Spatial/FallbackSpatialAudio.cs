@@ -64,6 +64,7 @@ sealed class BandGainEffect : IDirectEffect
 	const double LowCorner = 800, HighCorner = 8000;
 	const int Steps = 8;
 	const float MaxRatio = 32; // 30 dB
+
 	// As Steam Audio's direct effect: the gain it's given (distance attenuation, which the C# mixer multiplies by the voice's volume) is interpolated across the buffer, and the per band EQ (air absorption and transmission) moves a quarter of the way each buffer, which the C# mixer counts on before it lets a muffled voice sleep (DirectSoundModel.SkipSilent)
 	const float Smoothing = 0.25f;
 	// Below this the EQ is silent: the C# mixer's own floor is 1e-7
