@@ -25,6 +25,7 @@ internal sealed partial class FrtboxTest( bool noBuild = true, string filter = n
 
 	static readonly Dictionary<string, Traits> Known = new( StringComparer.OrdinalIgnoreCase )
 	{
+		["Sandbox.Test.Unit"] = new( Lists: true ),
 		["Sandbox.Test.Engine"] = new( Tier.Engine, Lists: true, Filter: "FullyQualifiedName!~ContentBuild.", HangTimeout: "5m" ),
 		["Sandbox.Test.Integration"] = new( Tier.Engine, Lists: true, HangTimeout: "5m" ),
 		["Sandbox.Test.NetSim"] = new( Tier.Engine, Lists: true, HangTimeout: "5m" ),
