@@ -343,6 +343,8 @@ internal partial class GameInstanceDll
 			return true;
 		}
 
+		if ( RefuseHostCode() ) return false; // f&rtbox: an export builds no host's code
+
 		// We need to build it syncronously because we don't want other
 		// network shit coming in, that was created using the new assemblies
 		// and us not being able to understand because we don't have the

@@ -144,5 +144,60 @@ public class ExportTests
 		Assert.AreEqual( "display,graphics,audio,controls,keybinds,game", menu["pages"]!.GetValue<string>(), answer );
 		Assert.IsTrue( menu["back"]!.GetValue<bool>(), $"Escape didn't go from the settings back to the pause menu: {answer}" );
 		Assert.AreEqual( 0, quit.ExitCode, $"Quit didn't end the exported game cleanly:\n{quit.Tail}" );
+
+		// The export runs only the code it shipped with, so it leaves a server whose code differs, saying why
+		File.WriteAllText( Path.Combine( copy.Path, "Code", "ServerOnlyChange.cs" ), "public sealed class ServerOnlyChange : Sandbox.Component { }\n" );
+		int port;
+		using ( var listener = new System.Net.Sockets.TcpListener( System.Net.IPAddress.Loopback, 0 ) )
+		{
+			listener.Start();
+			port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+		}
+		var serverStart = new ProcessStartInfo( Path.Combine( EditorSession.Game, OperatingSystem.IsWindows() ? "frtbox-server.exe" : "frtbox-server" ) ) { WorkingDirectory = EditorSession.Game, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+		foreach ( var a in new[] { "+game", copy.ProjectFile, "+net_allow_local", "1", "+net_local_port", port.ToString(), "-mcp" } ) serverStart.ArgumentList.Add( a );
+		ExportedGame.TestEnvironment( serverStart, EditorSession.Game, exported: false );
+		var serverOutput = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		using var server = new Process { StartInfo = serverStart };
+		server.OutputDataReceived += ( _, e ) => { if ( e.Data is not null ) serverOutput.Enqueue( e.Data ); };
+		server.ErrorDataReceived += ( _, e ) => { if ( e.Data is not null ) serverOutput.Enqueue( e.Data ); };
+		server.Start();
+		server.BeginOutputReadLine();
+		server.BeginErrorReadLine();
+		try
+		{
+			// The template makes no lobby of its own
+			using ( var serverMcp = McpPipe.Connect( server, TimeSpan.FromMinutes( 5 ) ) )
+			{
+				var clock = Stopwatch.StartNew();
+				while ( serverMcp is not null && clock.Elapsed < TimeSpan.FromMinutes( 5 ) && !serverOutput.Any( l => l.Contains( "Server started for this machine only" ) ) )
+				{
+					serverMcp.Run( "if ( Game.ActiveScene is { IsLoading: false } && !Networking.IsActive ) Networking.CreateLobby( new() ); return \"ok\";" );
+					Thread.Sleep( 1000 );
+				}
+			}
+			Assert.IsTrue( serverOutput.Any( l => l.Contains( "Server started for this machine only" ) ), $"The server on the changed source didn't host:\n{string.Join( "\n", serverOutput.TakeLast( 40 ) )}" );
+
+			var refused = await ExportedGame.Run( moved, name, ["+net_local_port", port.ToString(), "-logconsole", "-mcp"], TimeSpan.FromMinutes( 10 ), new Dictionary<string, string> { ["FRTBOX_WINDOW"] = "offscreen" }, process =>
+			{
+				try
+				{
+					using var mcp = McpPipe.Connect( process, TimeSpan.FromMinutes( 5 ) );
+					var clock = Stopwatch.StartNew();
+					while ( mcp is not null && clock.Elapsed < TimeSpan.FromMinutes( 5 ) && !process.HasExited && mcp.Run( "if ( Game.ActiveScene is not { IsLoading: false } || LoadingScreen.IsVisible ) return \"starting\"; Networking.Connect( \"local\" ); return \"asked\";" ) != "asked" )
+						Thread.Sleep( 2000 );
+				}
+				catch ( Exception e ) when ( e is IOException or InvalidOperationException or TimeoutException )
+				{
+					if ( !process.HasExited ) process.Kill( entireProcessTree: true );
+				}
+				return Task.CompletedTask;
+			} );
+			StringAssert.Contains( refused.Tail, "Disconnected: The server runs different game code.", refused.Tail );
+		}
+		finally
+		{
+			if ( !server.HasExited ) server.Kill( entireProcessTree: true );
+			server.WaitForExit( 10_000 );
+		}
 	}
 }

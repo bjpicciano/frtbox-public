@@ -53,6 +53,7 @@ Assets load from their source files, such as FBX and OBJ, PNG and TGA, text `.vm
 - What s&box does through closed libraries: FSR3 and DLSS upscaling, video playback and recording, the web panel and VR headsets (`-vr` finds none, and a game runs flat).
 - Facepunch's art, such as the citizen model and its clothing. The effect textures Facepunch ships outside the MIT source are generated stand-ins.
 - The sounds a game brings itself, such as footsteps, impacts, water, explosions and ambience: upstream's core events for them play nothing. The core sounds are the editor's own and the interface sounds of Kenney's CC0 Interface Sounds and UI Audio packs.
+- s&box's run-time sandbox. s&box runs game code on its own build of .NET, which keeps code that passed the access check from corrupting the engine's memory; f&rtbox runs on the stock runtime, where it can. An exported game runs only the code it shipped with and leaves a server whose code differs; a client started from a project's source (`+game` with its `.sbproj`, or by the editor) runs what the server sends, so join only servers you trust.
 - Linux, beyond a headless dedicated server (`SboxBuild linux-server`).
 
 ## Other commands
