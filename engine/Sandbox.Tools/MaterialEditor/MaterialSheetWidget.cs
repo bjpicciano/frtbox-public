@@ -60,7 +60,7 @@ public class MaterialSheetWidget : Widget
 
 		if ( Session is null )
 		{
-			var label = Layout.Add( new Label( "This material can't be edited here: it has no source file, or it's a cloud asset.", this ) );
+			var label = Layout.Add( new Label( "This material can't be edited here: it has no source file.", this ) ); // f&rtbox: no cloud assets
 			label.WordWrap = true;
 			return;
 		}

@@ -48,7 +48,7 @@ internal sealed unsafe partial class XRInstance : IDisposable
 	public static bool HasHeadset()
 	{
 		var createInfo = new XrInstanceCreateInfo();
-		Write( createInfo.applicationInfo.applicationName, 128, "s&box" );
+		Write( createInfo.applicationInfo.applicationName, 128, "f&rtbox" ); // f&rtbox: our name
 		createInfo.applicationInfo.apiVersion = MakeVersion( 1, 0, 0 );
 
 		nint instance;

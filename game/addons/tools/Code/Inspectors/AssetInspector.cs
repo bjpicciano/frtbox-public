@@ -88,9 +88,6 @@ public class AssetInspector : InspectorWidget, AssetSystem.IEventListener
 				var references = Asset.GetReferences( false ).Count();
 				var dependants = Asset.GetDependants( false ).Count();
 				ToolBar.AddOption( new Option( $"References ({references}) and Used By ({dependants})", "link", () => AssetReferencesWindow.Open( Asset, this ) ) );
-
-				if ( !Asset.IsProcedural && AssetPublishMenu.Create( Asset ) is { } publishing )
-					ToolBar.AddOption( publishing );
 			}
 
 			{

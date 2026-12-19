@@ -21,7 +21,7 @@ internal static class SandboxRuntime
 		if ( Interlocked.Exchange( ref missingReported, 1 ) != 0 )
 			return false;
 
-		log.Warning( $"The .NET runtime in {System.IO.Path.GetDirectoryName( typeof( object ).Assembly.Location )} isn't s&box's own: game code isn't sandboxed" );
+		log.Warning( $"The .NET runtime in {System.IO.Path.GetDirectoryName( typeof( object ).Assembly.Location )} has no sandbox hooks: game code isn't sandboxed" ); // f&rtbox: ours is the stock runtime
 		return true;
 	}
 

@@ -89,8 +89,8 @@ internal partial class NetworkSystem
 		{
 			log.Info( $"Host is on network protocol {msg.EngineVersion}, ours is {Protocol.Network}" );
 			IGameInstanceDll.Current?.Disconnect( msg.EngineVersion > Protocol.Network
-				? "The server is on a newer version of s&box than yours. Restart Steam to update, then join again."
-				: "The server is on an older version of s&box. It can be joined once it's updated." );
+				? "The server is on a newer version of f&rtbox than yours. Update it, then join again." /* f&rtbox: our name, not updated by Steam */
+				: "The server is on an older version of f&rtbox. It can be joined once it's updated." /* f&rtbox: our name */ );
 			Networking.Disconnect();
 			return;
 		}
@@ -289,8 +289,8 @@ internal partial class NetworkSystem
 		{
 			Log.Info( $"Kicking {msg.Name} [{msg.SteamId}] - network protocol {msg.EngineVersion}, ours is {Protocol.Network}" );
 			source.Kick( msg.EngineVersion > Protocol.Network
-				? "The server is on an older version of s&box. It can be joined once it's updated."
-				: "Your s&box is out of date. Restart Steam to update, then join again." );
+				? "The server is on an older version of f&rtbox. It can be joined once it's updated." /* f&rtbox: our name */
+				: "Your f&rtbox is out of date. Update it, then join again." /* f&rtbox: our name, not updated by Steam */ );
 			return;
 		}
 

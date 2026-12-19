@@ -119,6 +119,7 @@ internal static class RemovedUpstreamPaths
 		"game/addons/tools/Code/Editor/ProjectSettings/AddonsCategory.cs",
 		"game/addons/tools/Code/Editor/ProjectSettings/PackageReferences.cs",
 		"game/addons/tools/Code/Editor/ProjectSettings/StreamerTitleButton.cs",
+		"game/addons/tools/Code/Inspectors/AssetPublishMenu.cs",
 		"game/addons/tools/Code/Inspectors/AssetPublishWidget.cs",
 		"game/addons/tools/Code/LibraryManager",
 		"game/addons/tools/Code/Mcp/Packages.cs",

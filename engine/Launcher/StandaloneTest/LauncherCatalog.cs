@@ -10,8 +10,7 @@ internal static class LauncherCatalog
 	internal static PublicCatalogClient Client { get; private set; }
 	internal static void Start()
 	{
-		try { Client = new PublicCatalogClient(); ready.TrySetResult(); }
-		catch ( Exception e ) { ready.TrySetException( e ); }
+		ready.TrySetResult(); // f&rtbox: no client of Facepunch's public catalog is made
 	}
 	static readonly Dictionary<string, Task<PublicPackageSummary>> packages = new( StringComparer.OrdinalIgnoreCase );
 	internal static Task<PublicPackageSummary> GetPackageAsync( string ident )

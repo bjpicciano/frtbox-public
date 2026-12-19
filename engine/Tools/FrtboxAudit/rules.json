@@ -211,7 +211,7 @@
 				// Upstream tests that load Facepunch's human graph or skeleton, its body clothing, or the citizen addon's crate as test inputs: not shipped (the human graph's path is answered by
 				// HumanGraph), and where they fail for want of that art the expected-failure lists (engine/Tests/ExpectedFailures) judge them; the content-build
 				// suite doesn't run
-				"engine/Tests/Sandbox.Test.Integration/MovieMaker/Recording.cs", "engine/Tests/Sandbox.Test.Integration/Scene/Components/{ClothingBodyTests,SkinnedModelRendererTests}.cs", "engine/Tests/Sandbox.Test.Integration/Weapon/{NpcWeaponTests,WeaponHolderTests,WeaponWithoutHolderTests}.cs",
+				"engine/Tests/Sandbox.Test.Integration/MovieMaker/Recording.cs", "engine/Tests/Sandbox.Test.Integration/Scene/Components/{ClothingBodyTests,SceneAnimationParallelTests,SkinnedModelRendererTests}.cs", "engine/Tests/Sandbox.Test.Integration/Weapon/{NpcWeaponTests,WeaponHolderTests,WeaponWithoutHolderTests}.cs",
 				"engine/Tests/Sandbox.Test.Engine/ContentBuild/ContentBuildScenarios.cs",
 				// Upstream tests that name Facepunch's art without loading it: a shader's path asked whether it reads lightmaps, and generated textures tried only where the content has them
 				"engine/Tests/Borealis.Vulkan.Test/{BakedLightmapTests,SurfaceTests}.cs"
@@ -306,8 +306,8 @@
 			"exclude": [ "game/thirdpartylegalnotices/**", "engine/Tests/**", "engine/Sandbox.Compiling.Test/**", "engine/Tools/FrtboxAudit/Tests/**", "game/unittest/**", "game/editor/*/UnitTests/**",
 				// Inbound strings compared with the hosts, nothing sent: a launch's web referrer is dropped when it is Facepunch's own site (Api.Activity.NormalizeWebReferrer),
 				// and a pasted package page URL is cut down to its org/package ident (Package.TryParseIdentParts), which no package site answers here;
-				// a web surface refuses to open the host (WebSurface's blocked hosts)
-				"engine/Sandbox.Engine/Services/Api/Api.Activity.Loading.cs", "engine/Sandbox.Engine/Services/Packages/Package.Static.cs", "engine/Sandbox.Engine/Utility/WebSurface.cs" ]
+				// a web surface refuses to open the host (WebSurface's blocked hosts); upstream's public catalog client, which nothing constructs (LauncherCatalog.Start)
+				"engine/Sandbox.Engine/Services/Api/Api.Activity.Loading.cs", "engine/Sandbox.Engine/Services/Packages/Package.Static.cs", "engine/Sandbox.Engine/Utility/WebSurface.cs", "engine/Sandbox.Services.Public/PublicCatalogClient.cs" ]
 		},
 		{
 			"id": "service.secret",
