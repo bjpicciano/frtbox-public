@@ -12,6 +12,7 @@ internal sealed class Hosting : IBackendModule
 
 	public void Initialize()
 	{
+		ManagedSdl.Install();
 		if ( !Offscreen && !Runtime.Mode.HasFlag( HostMode.Test ) ) Core.Platform.Show = MessageBoxes.Show;
 		Core.Platform.WindowOrigin = SdlProvider.WindowOrigin;
 

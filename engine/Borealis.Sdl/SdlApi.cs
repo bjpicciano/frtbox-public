@@ -12,6 +12,7 @@ internal static unsafe partial class SdlApi
 	static nint support;
 	static nint ExtensionExport( string name )
 	{
+		if ( ExtensionOverride?.Invoke( name ) is { } answered and not 0 ) return answered; // f&rtbox: sdl_support isn't here (Frtbox/SdlApi.Extensions.cs)
 		if ( support == 0 )
 		{
 			Native.SdlNative.Load();
