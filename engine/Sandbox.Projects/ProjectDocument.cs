@@ -15,7 +15,7 @@ public sealed class ProjectDocument
 	[JsonIgnore] public DirectoryInfo RootDirectory { get; }
 	[JsonIgnore] public DataModel.ProjectConfig Config { get; private set; }
 	[JsonIgnore] public bool IsBuiltIn => Config?.Type is "tool" or "menu";
-	[JsonIgnore] public string ViewUrl => $"https://sbox.game/{Config.FullIdent.Replace( ".", "/" )}/";
+	[JsonIgnore] public string ViewUrl => null; // f&rtbox: no platform page for a project, as Project.ViewUrl
 
 	[JsonConstructor]
 	public ProjectDocument( string configFilePath )

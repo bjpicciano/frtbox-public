@@ -11,6 +11,8 @@
 		<Compile Include="$(MSBuildThisFileDirectory)Shared/EngineVariable.cs" />
 		<Compile Include="$(MSBuildThisFileDirectory)Shared/WindowsImages.cs" />
 		<Compile Include="$(MSBuildThisFileDirectory)Shared/DeveloperTool.cs" />
+		<!-- The launcher alone has no Sandbox.Engine to take it from, so it compiles it in as the CLI does -->
+		<Compile Include="$(MSBuildThisFileDirectory)../Sandbox.Engine/Frtbox/UserState.cs" Link="UserState.cs" Condition="'$(MSBuildProjectName)' == 'Sbox-Launcher'" />
 	</ItemGroup>
 
 	<!-- StageLinuxRuntime ships this ICU version beside CoreCLR, in the host's native search path.

@@ -66,7 +66,7 @@ internal sealed class DrawingDevice : IBufferDevice, IDisposable
 
 	internal DrawingDevice( ContentFiles files, string cacheFolder, bool presentation = true )
 	{
-		Gpu = Device.Create( new DeviceOptions { ApplicationName = "s&box desktop", EngineName = "Borealis", Presentation = presentation, PipelineCacheFolder = cacheFolder } );
+		Gpu = Device.Create( new DeviceOptions { ApplicationName = "f&rtbox desktop", EngineName = "Borealis", Presentation = presentation, PipelineCacheFolder = cacheFolder } ); // f&rtbox: our name
 		shaders = new ShaderLibrary( Gpu, files );
 		shaders.Modules = new global::Borealis.ShaderRuntime.PrecompiledShaderModules( Gpu.Capabilities.VertexWaveOps );
 		// Every desktop shader must have the offline runtime tables, including when the archive is stale or damaged.
