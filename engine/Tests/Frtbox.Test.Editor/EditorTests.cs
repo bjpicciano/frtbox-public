@@ -58,8 +58,9 @@ public class EditorTests
 
 			var preview = JsonNode.Parse( editor.Mcp.Run( Scripts.ShaderGraphPreview, TimeSpan.FromMinutes( 8 ) ) )!;
 			TestContext.WriteLine( $"shader graph preview: {preview.ToJsonString()}" );
+			Assert.IsTrue( preview["open"]!.GetValue<bool>(), $"Shader Graph didn't open the graph in a tab: {preview.ToJsonString()}" );
 			Assert.IsTrue( preview["drawn"]!.GetValue<bool>(), $"Shader Graph's preview drew nothing once the graph compiled: {preview.ToJsonString()}" );
-			Assert.IsTrue( preview["red"]!.GetValue<bool>(), $"Shader Graph's preview didn't follow an unsaved edit: {preview.ToJsonString()}" );
+			Assert.IsTrue( preview["red"]!.GetValue<bool>(), $"Shader Graph's preview didn't follow an edit: {preview.ToJsonString()}" );
 			Assert.IsTrue( preview["textured"]!.GetValue<bool>(), $"Shader Graph's preview didn't show a texture sampler's image: {preview.ToJsonString()}" );
 
 			// Saved as a source texture, loaded back from it
