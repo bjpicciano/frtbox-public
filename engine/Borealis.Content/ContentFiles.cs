@@ -9,6 +9,7 @@ namespace Borealis.Content;
 /// </summary>
 public sealed class ContentFiles
 {
+	// f&rtbox: without the members that read a compiled file or a package (Read, TryRead, TryReadPrefix, AddPackage): content other than a shader's compile comes from its source.
 	// Publish replacement arrays under the lock so readers can search a stable snapshot without locking.
 	readonly object gate = new();
 	string[] roots = [];
@@ -209,130 +210,5 @@ public sealed class ContentFiles
 		if ( !file.EndsWith( ".vtex_c", StringComparison.OrdinalIgnoreCase ) ) return file;
 		var resident = new FileInfo( file + ".resident" );
 		return resident.Exists && resident.Length > new FileInfo( file ).Length ? file + ".resident" : file;
-	}
-
-	/// <summary>A compiled resource's bytes; throws if it isn't anywhere.</summary>
-	public byte[] Read( string path ) => TryRead( path ) ?? throw new FileNotFoundException( $"No compiled {path} under {string.Join( ", ", roots.Concat( packages.Select( x => x.ToString() ) ) )}" );
-
-	IContentPackage[] packages = [];
-
-	/// <summary>
-	/// Search a package after loose files.
-	/// </summary>
-	public void AddPackage( IContentPackage package ) => Append( ref packages, package );
-
-	/// <summary>The packages searched after the folders.</summary>
-	public IReadOnlyList<IContentPackage> Packages => packages;
-
-	/// <summary>A compiled resource's bytes from the folders or packages (<c>_c</c> appended unless it's there), or null.</summary>
-	public byte[] TryRead( string path )
-	{
-		if ( Find( path ) is { } file ) return File.ReadAllBytes( file );
-		var packages = this.packages;
-		if ( packages.Length == 0 || string.IsNullOrEmpty( path ) ) return null;
-
-		path = CompiledName( path );
-		if ( path is null ) return null;
-		foreach ( var package in packages )
-		{
-			if ( package.Read( path ) is { } data ) return data;
-		}
-
-		return null;
-	}
-
-	/// <summary>
-	/// The first <paramref name="most"/> bytes of a compiled resource (all of it when it's shorter) from the folders or
-	/// packages, as <see cref="TryRead"/> finds it, or null.
-	/// </summary>
-	public byte[] TryReadPrefix( string path, long most )
-	{
-		if ( Find( path ) is { } file )
-		{
-			using var stream = new FileStream( file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.SequentialScan );
-			var data = new byte[(int)Math.Min( stream.Length, Math.Max( most, 0 ) )];
-			stream.ReadExactly( data );
-			return data;
-		}
-
-		var packages = this.packages;
-		if ( packages.Length == 0 || string.IsNullOrEmpty( path ) ) return null;
-
-		path = CompiledName( path );
-		if ( path is null ) return null;
-		foreach ( var package in packages )
-		{
-			if ( package.ReadPrefix( path, most ) is { } data ) return data;
-		}
-
-		return null;
-	}
-
-	/// <summary>
-	/// Read up to <paramref name="most"/> bytes into a pooled buffer, or return an empty buffer on a miss.
-	/// Use <see cref="long.MaxValue"/> for the whole resource. Return the buffer with <see cref="ContentBuffers.Return"/>.
-	/// </summary>
-	public ContentBuffer TryReadPrefixPooled( string path, long most )
-	{
-		string found = null;
-		return TryReadPrefixPooled( path, most, ref found );
-	}
-
-	/// <summary>
-	/// The downloader replaces <c>.resident</c> files by rename, which requires delete sharing on Windows.
-	/// </summary>
-	internal static Microsoft.Win32.SafeHandles.SafeFileHandle OpenShared( string file ) =>
-		File.OpenHandle( file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, FileOptions.SequentialScan );
-
-	/// <summary>
-	/// Like <see cref="TryReadPrefixPooled(string, long)"/>, but reuse <paramref name="found"/> while the file exists.
-	/// On lookup, store the resolved path there, or null for a package or a miss.
-	/// </summary>
-	public ContentBuffer TryReadPrefixPooled( string path, long most, ref string found ) => TryReadPrefixPooled( path, most, ref found, out _ );
-
-	/// <summary>
-	/// Like <see cref="TryReadPrefixPooled(string, long, ref string)"/>, also reporting the file length observed through
-	/// the open handle. The length is -1 for a package or a miss.
-	/// </summary>
-	public ContentBuffer TryReadPrefixPooled( string path, long most, ref string found, out long fileLength )
-	{
-		fileLength = -1;
-		if ( found is null || !File.Exists( found ) ) found = Find( path );
-		if ( found is { } file )
-		{
-			using var handle = OpenShared( file );
-			fileLength = RandomAccess.GetLength( handle );
-			var length = (int)Math.Min( fileLength, Math.Max( most, 0 ) );
-			var data = ContentBuffers.Rent( length );
-			try
-			{
-				var span = data.Span;
-				for ( int read = 0; read < length; )
-				{
-					var got = RandomAccess.Read( handle, span[read..], read );
-					if ( got <= 0 ) throw new EndOfStreamException( $"{file} ended while it was read" );
-					read += got;
-				}
-			}
-			catch
-			{
-				ContentBuffers.Return( data );
-				throw;
-			}
-
-			return data;
-		}
-
-		var packages = this.packages;
-		if ( packages.Length == 0 || string.IsNullOrEmpty( path ) ) return default;
-
-		path = CompiledName( path );
-		if ( path is null ) return default;
-		foreach ( var package in packages )
-		{
-			if ( package.ReadPrefixPooled( path, most ) is { IsNull: false } data ) return data;
-		}
-
-		return default;
 	}
 }

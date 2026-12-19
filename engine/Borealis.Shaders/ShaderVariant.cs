@@ -355,7 +355,6 @@ public sealed class ShaderStage
 
 	internal ShaderStage( ShaderLibrary library, ShaderProgramType type, ShaderProgram program, StaticCombo combo, DynamicCombo dynamic, Func<string, int?> attributes, ReadOnlySpan<int> features )
 	{
-		ShaderExpressionContext expressions = null;
 		var filters = new Dictionary<(int Set, int Register), int>();
 		var evaluatedRenderStates = new Dictionary<ShaderVariable, float>( ReferenceEqualityComparer.Instance );
 		EvaluatedRenderStates = evaluatedRenderStates;
@@ -405,8 +404,7 @@ public sealed class ShaderStage
 					var state = variable.IntDefault[0];
 					if ( variable.Source is VariableSource.Expression or VariableSource.MaterialAndExpression )
 					{
-						expressions ??= ExpressionContext( combo, dynamic, features );
-						state = Evaluate( variable, expressions );
+						state = Evaluate( variable );
 						ExpressionStates += $"{binding.Set}.{binding.Offset}.{variable.RenderStateId}={state};";
 					}
 
@@ -416,7 +414,7 @@ public sealed class ShaderStage
 
 				case RegisterType.RenderState:
 					renderStates.Add( (variable.RenderStateId, variable) );
-					if ( EvaluateRenderState( variable, ref expressions, combo, dynamic, features ) is { } evaluated )
+					if ( EvaluateRenderState( variable ) is { } evaluated )
 					{
 						evaluatedRenderStates[variable] = evaluated;
 						ExpressionStates += $"r{variable.RenderStateId}={evaluated};";
@@ -613,12 +611,7 @@ public sealed class ShaderStage
 	/// F_RENDER_BACKFACES), evaluated as native's material layer does when it's constant for the material; null for a
 	/// literal, or an expression that doesn't evaluate.
 	/// </summary>
-	static float? EvaluateRenderState( ShaderVariable variable, ref ShaderExpressionContext expressions, StaticCombo combo, DynamicCombo dynamic, ReadOnlySpan<int> features )
-	{
-		if ( variable.Source is not (VariableSource.Expression or VariableSource.MaterialAndExpression) || variable.Expression is not { } code ) return null;
-		expressions ??= ExpressionContext( combo, dynamic, features );
-		return ShaderExpression.TryEvaluate( code, expressions, out var evaluated ) ? evaluated.X : null;
-	}
+	static float? EvaluateRenderState( ShaderVariable variable ) => null; // f&rtbox: an expression's code comes from a compiled shader, which isn't read, so none is evaluated
 
 	/// <summary>
 	/// The render state a pixel stage of these combos would have (<see cref="ShaderVariant.State"/>), without making the
@@ -626,7 +619,6 @@ public sealed class ShaderStage
 	/// </summary>
 	internal static ShaderPipelineState PixelState( ShaderProgram program, StaticCombo combo, DynamicCombo dynamic, ReadOnlySpan<int> features )
 	{
-		ShaderExpressionContext expressions = null;
 		List<(int, ShaderVariable)> renderStates = null;
 		Dictionary<ShaderVariable, float> evaluated = null;
 		foreach ( var binding in dynamic.Variables )
@@ -634,7 +626,7 @@ public sealed class ShaderStage
 			var variable = program.Variables[binding.Variable];
 			if ( variable.Register != RegisterType.RenderState ) continue;
 			(renderStates ??= new()).Add( (variable.RenderStateId, variable) );
-			if ( EvaluateRenderState( variable, ref expressions, combo, dynamic, features ) is { } value )
+			if ( EvaluateRenderState( variable ) is { } value )
 				(evaluated ??= new( ReferenceEqualityComparer.Instance ))[variable] = value;
 		}
 
@@ -642,41 +634,11 @@ public sealed class ShaderStage
 	}
 
 	/// <summary>
-	/// What a render-state expression reads: the material's feature values, and this stage's static and dynamic combo
-	/// values decoded from their ids.
-	/// </summary>
-	static ShaderExpressionContext ExpressionContext( StaticCombo combo, DynamicCombo dynamic, ReadOnlySpan<int> features )
-	{
-		static int[] Decode( ShaderCombo[] combos, ulong id )
-		{
-			var values = new int[combos.Length];
-			for ( int i = 0; i < combos.Length; i++ )
-			{
-				var stride = Math.Max( combos[i].Stride, 1 );
-				values[i] = combos[i].Min + (int)(id / stride % (ulong)Math.Max( combos[i].Count, 1 ));
-			}
-
-			return values;
-		}
-
-		return new ShaderExpressionContext
-		{
-			Features = features.ToArray(),
-			StaticCombos = Decode( combo.Program.StaticCombos, combo.Id ),
-			DynamicCombos = Decode( combo.Program.DynamicCombos, dynamic.Id ),
-		};
-	}
-
-	/// <summary>
 	/// A render-state expression's value, truncated to an int as native's material layer does when the expression is
 	/// constant for the material. One that reads draw-time values (render attributes, time) can't be burnt in: an
 	/// expression filter falls back to anisotropic (<c>F_TEXTURE_FILTERING</c>'s default) and anything else to its literal.
 	/// </summary>
-	static int Evaluate( ShaderVariable variable, ShaderExpressionContext context )
-	{
-		if ( variable.Expression is { } code && ShaderExpression.TryEvaluate( code, context, out var value ) ) return (int)value.X;
-		return variable.RenderStateId == 0 ? AnisotropicFilter : variable.IntDefault[0];
-	}
+	static int Evaluate( ShaderVariable variable ) => variable.RenderStateId == 0 ? AnisotropicFilter : variable.IntDefault[0]; // f&rtbox: as for an expression that doesn't evaluate
 
 	/// <summary>
 	/// Set one sampler-state field (<c>VfxSamplerState_t</c>) to <paramref name="value"/>; D3D11-style values.

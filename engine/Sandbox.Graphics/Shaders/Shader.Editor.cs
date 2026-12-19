@@ -19,7 +19,7 @@ public partial class Shader
 
 		try
 		{
-			if ( ShaderServices.Content()?.TryRead( ResourcePath ) is { } data ) return data;
+			// f&rtbox: no compiled file is read from the content's folders or packages (ContentFiles.TryRead)
 
 			var fs = ShaderServices.FileSystem();
 			var file = ResourcePath + "_c";

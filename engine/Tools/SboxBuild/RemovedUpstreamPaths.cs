@@ -45,6 +45,10 @@ internal static class RemovedUpstreamPaths
 		"engine/Borealis.Source2/Materials/TextureSheetReader.cs",
 		// A compiled shader (.shader_c): its programs, static combos, render state and bytecode
 		"engine/Borealis.Source2/Shaders",
+		// The evaluator of a compiled shader's render-state expressions (vfx's compiled-expression bytecode)
+		"engine/Borealis.Shaders/ShaderExpression.cs",
+		// A package of compiled content (a VPK's), which ContentFiles searched after its folders
+		"engine/Borealis.Content/IContentPackage.cs",
 		// A compiled model's mesh buffers and what importing one collects (physics, morphs, hitboxes, attachments)
 		"engine/Borealis.Source2/Models/ModelFile.Import.cs",
 		"engine/Borealis.Source2/Models/ModelFile.MeshBuffers.cs",
