@@ -231,7 +231,9 @@ internal static class EngineResourceServices
 					resource.EmbeddedResource = serializedResource;
 				}
 
-				return resource;
+				// f&rtbox: a cached compiled file is never read here, so what didn't load is made from its data, below
+				if ( resource is { IsError: false } )
+					return resource;
 			}
 
 			//
