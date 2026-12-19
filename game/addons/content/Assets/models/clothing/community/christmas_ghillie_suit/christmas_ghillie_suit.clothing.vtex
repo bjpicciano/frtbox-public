@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/christmas_ghillie_suit/christmas_ghillie_suit.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

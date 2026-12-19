@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/sneakers_gravity_led_blue/sneakers_gravity_led_blue.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

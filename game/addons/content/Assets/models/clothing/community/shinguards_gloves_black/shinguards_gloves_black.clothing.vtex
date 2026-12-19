@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/shinguards_gloves_black/shinguards_gloves_black.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

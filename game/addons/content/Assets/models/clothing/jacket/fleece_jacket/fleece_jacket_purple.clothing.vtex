@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/jacket/fleece_jacket/fleece_jacket_purple.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

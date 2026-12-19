@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/seasonal/2026/lunar/lunar_mask/lunar_mask.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/hand_turkey_headband/hand_turkey_headband.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

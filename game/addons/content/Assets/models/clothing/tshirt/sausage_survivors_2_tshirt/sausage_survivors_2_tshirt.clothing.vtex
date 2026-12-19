@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/tshirt/sausage_survivors_2_tshirt/sausage_survivors_2_tshirt.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

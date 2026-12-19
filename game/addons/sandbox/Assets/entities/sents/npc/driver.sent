@@ -1,9 +1,0 @@
-{
-  "Prefab": "entities/sents/npc/driver.prefab",
-  "Title": "#asset.driver.title",
-  "Description": "#asset.driver.description",
-  "Category": "Npc/Humanoid",
-  "IncludeCode": false,
-  "__references": [],
-  "__version": 0
-} 

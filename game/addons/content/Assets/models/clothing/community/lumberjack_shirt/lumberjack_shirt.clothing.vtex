@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/lumberjack_shirt/lumberjack_shirt.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

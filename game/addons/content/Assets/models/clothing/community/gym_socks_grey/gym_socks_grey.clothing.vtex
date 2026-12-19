@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/gym_socks_grey/gym_socks_grey.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

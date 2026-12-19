@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/rudolphs_lights_headwear/rudolphs_lights_headwear.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

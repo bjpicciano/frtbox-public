@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/hair/mullet_hair/mullet_hair.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

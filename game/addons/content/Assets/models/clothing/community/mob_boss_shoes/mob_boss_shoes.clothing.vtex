@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/mob_boss_shoes/mob_boss_shoes.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/baseball_cap_red_fire/baseball_cap_red_fire.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

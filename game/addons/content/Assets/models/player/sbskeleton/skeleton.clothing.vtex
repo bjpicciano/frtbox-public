@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/player/sbskeleton/skeleton.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

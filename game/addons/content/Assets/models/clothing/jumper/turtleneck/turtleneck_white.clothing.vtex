@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/jumper/turtleneck/turtleneck_white.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/tactical_backpack/tactical_backpack.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

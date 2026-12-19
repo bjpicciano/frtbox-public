@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/anti_bite_mask_green/anti_bite_mask_green.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

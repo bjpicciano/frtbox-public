@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/community/number_cruncher_wristwatch/number_cruncher_wristwatch.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}

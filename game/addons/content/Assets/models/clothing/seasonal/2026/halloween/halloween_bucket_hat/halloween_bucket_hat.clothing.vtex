@@ -1,9 +1,0 @@
-{
-  "$compiler": "texture",
-  "$source": "imagefile",
-  "data": {
-    "FilePath": "models/clothing/seasonal/2026/halloween/halloween_bucket_hat/halloween_bucket_hat.clothing.png",
-    "Lossless": true
-  },
-  "compiled": null
-}
