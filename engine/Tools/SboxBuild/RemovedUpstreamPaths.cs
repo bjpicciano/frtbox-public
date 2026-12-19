@@ -335,6 +335,21 @@ internal static class RemovedUpstreamPaths
 		"game/thirdpartylegalnotices/licenses/wuffs",
 		"game/thirdpartylegalnotices/licenses/zlib",
 		"game/thirdpartylegalnotices/licenses/zstd",
+		// Tests of the sandbox hooks in Facepunch's own .NET runtime build (a bridged Stream, a pool of its own for package code, escapes of
+		// pooled buffers): ours is the stock runtime, which has none, and on it their races write outside their arrays until the test host dies of a corrupted heap
+		"engine/Tests/Sandbox.Test.Unit/Compiling/CodeAccess/DeflateStreamEscapeTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/Compiling/CodeAccess/DisposeRaceEscapeTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/Compiling/CodeAccess/EncoderStepBackAloneTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/Compiling/CodeAccess/FrameworkPoolOwnerRaceTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/Compiling/CodeAccess/JaggedLoopCloneRaceTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/Compiling/CodeAccess/JsonConverterRouteTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/Compiling/CodeAccess/StringBuilderRaceTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/System/LinqPooledArrayEscapeTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/System/LinqPooledArrayRaceTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/System/PackageStreamTest.cs",
+		"engine/Tests/Sandbox.Test.Unit/System/SharedCodecRaceTest.cs",
+		// Checks the assemblies of other games' mounts in game/mounts, which f&rtbox leaves out
+		"engine/Tests/Sandbox.Test.Unit/Compiling/MountAssemblyReferenceTest.cs",
 		// Upstream's notice for the closed native engine's mimalloc; the one inside Slang's Windows release is covered in licenses/slang
 		"game/thirdpartylegalnotices/licenses/mimalloc",
 	];
