@@ -20,7 +20,7 @@ internal sealed unsafe class ToolFramework : IBackendModule
 		Engine.ShuttingDown += OnShuttingDown;
 	}
 
-	static readonly string[] UnavailableTools = ["hammer", "met", "modeldoc_editor", "animgraph_editor"];
+	static readonly string[] UnavailableTools = ["hammer", "modeldoc_editor", "animgraph_editor"];
 
 	static void OnEngineInitialized()
 	{
@@ -85,7 +85,7 @@ internal sealed unsafe class ToolFramework : IBackendModule
 	[UnmanagedCallersOnly]
 	static int InitEngineTool( IntPtr name )
 	{
-		if ( Marshal.PtrToStringUTF8( name ) == "modeldoc_editor" ) return 1;
+		if ( Marshal.PtrToStringUTF8( name ) == "modeldoc_service" ) return 1;
 		return glueInitEngineTool is null ? 0 : glueInitEngineTool( name );
 	}
 
