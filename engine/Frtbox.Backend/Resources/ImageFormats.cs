@@ -116,6 +116,7 @@ internal sealed class ImageFormats : IImageLoaderStatic
 
 	int IImageLoaderStatic.GetMemRequired( int width, int height, int depth, int mipmaps, ImageFormat format )
 	{
-		return Bytes( width, height, depth, mipmaps, format );
+		// No count asks for the whole chain, as TextureDataSize reads it
+		return Bytes( width, height, depth, mipmaps > 0 ? mipmaps : MipCount( width, height, depth ), format );
 	}
 }
