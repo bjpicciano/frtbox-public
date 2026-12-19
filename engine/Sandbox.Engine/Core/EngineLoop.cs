@@ -214,7 +214,7 @@ internal static class EngineLoop
 	{
 		using var __ = PerformanceStats.Timings.Input.Scope();
 
-		SdlEvents.Poll();
+		if ( !Application.IsDedicatedServer ) SdlEvents.Poll(); // f&rtbox: a dedicated server's export carries no SDL3
 	}
 
 	internal static void FrameStart()

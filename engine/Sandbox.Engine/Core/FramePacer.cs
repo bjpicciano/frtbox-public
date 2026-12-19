@@ -1,4 +1,4 @@
-using Sdl = Borealis.Sdl.SdlApi;
+using Sdl = NativeEngine.Sdl; // f&rtbox: the binding, which a dedicated server without SDL3 answers (Frtbox.Backend's FrameSleep)
 using NativeEngine;
 using Sandbox.Utility;
 
