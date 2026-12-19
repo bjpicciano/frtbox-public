@@ -65,31 +65,44 @@ internal static unsafe class ManagedSdl
 
 	static byte B( bool value ) => (byte)(value ? 1 : 0);
 
-	[UnmanagedCallersOnly] static nint CreateWindow( byte* title, int width, int height, ulong flags ) => sdl.CreateWindow( Utf8.From( title ), width, height, (Flags)flags );
-	[UnmanagedCallersOnly] static nint CreateWindowWithProperties( uint props ) => sdl.CreateWindowWithProperties( props );
-	[UnmanagedCallersOnly] static nint CreatePopupWindow( nint parent, int x, int y, int width, int height, ulong flags ) => sdl.CreatePopupWindow( parent, x, y, width, height, (Flags)flags );
-	[UnmanagedCallersOnly] static void DestroyWindow( nint window ) => sdl.DestroyWindow( window );
-	[UnmanagedCallersOnly] static byte DestroyWindowSurface( nint window ) => B( sdl.DestroyWindowSurface( window ) );
-	[UnmanagedCallersOnly] static byte RaiseWindow( nint window ) => B( sdl.RaiseWindow( window ) );
-	[UnmanagedCallersOnly] static byte SetWindowPosition( nint window, int x, int y ) => B( sdl.SetWindowPosition( window, x, y ) );
-	[UnmanagedCallersOnly] static byte SetWindowFullscreen( nint window, byte fullscreen ) => B( sdl.SetWindowFullscreen( window, fullscreen != 0 ) );
-	[UnmanagedCallersOnly] static byte MaximizeWindow( nint window ) => B( sdl.MaximizeWindow( window ) );
-	[UnmanagedCallersOnly] static byte CaptureMouse( byte capture ) => B( sdl.CaptureMouse( capture != 0 ) );
-	[UnmanagedCallersOnly] static void WarpMouseInWindow( nint window, float x, float y ) => sdl.WarpMouseInWindow( window, x, y );
-	[UnmanagedCallersOnly] static byte SetWindowRelativeMouseMode( nint window, byte relative ) => B( sdl.SetWindowRelativeMouseMode( window, relative != 0 ) );
-	[UnmanagedCallersOnly] static byte GetWindowRelativeMouseMode( nint window ) => B( sdl.GetWindowRelativeMouseMode( window ) );
-	[UnmanagedCallersOnly] static byte SetClipboardText( byte* text ) => B( sdl.SetClipboardText( Utf8.From( text ) ) );
-	[UnmanagedCallersOnly] static byte HasClipboardText() => B( sdl.HasClipboardText() );
-	[UnmanagedCallersOnly] static byte HasClipboardData( byte* mimeType ) => B( sdl.HasClipboardData( Utf8.From( mimeType ) ) );
-	[UnmanagedCallersOnly] static nint GetClipboardData( byte* mimeType, ulong* length ) => sdl.GetClipboardData( Utf8.From( mimeType ), out *length );
-	[UnmanagedCallersOnly] static void ShowOpenFileDialog( nint callback, nint userdata, nint window, nint filters, int count, nint defaultPath, byte allowMany ) => sdl.ShowOpenFileDialog( callback, userdata, window, filters, count, defaultPath, allowMany != 0 );
-	[UnmanagedCallersOnly] static void ShowSaveFileDialog( nint callback, nint userdata, nint window, nint filters, int count, nint defaultPath ) => sdl.ShowSaveFileDialog( callback, userdata, window, filters, count, defaultPath );
+	static readonly Sandbox.Diagnostics.Logger log = new( "Sdl" );
+
+	// An exception can't leave a method native code may call, or the runtime ends the process: the call is logged and answers as failed
+	static T Failed<T>( Exception e, [System.Runtime.CompilerServices.CallerMemberName] string call = null )
+	{
+		log.Warning( e, $"SDL's {call} failed: {e.Message}" );
+		return default;
+	}
+
+	static void Failed( Exception e, [System.Runtime.CompilerServices.CallerMemberName] string call = null ) => Failed<int>( e, call );
+
+	[UnmanagedCallersOnly] static nint CreateWindow( byte* title, int width, int height, ulong flags ) { try { return sdl.CreateWindow( Utf8.From( title ), width, height, (Flags)flags ); } catch ( Exception e ) { return Failed<nint>( e ); } }
+	[UnmanagedCallersOnly] static nint CreateWindowWithProperties( uint props ) { try { return sdl.CreateWindowWithProperties( props ); } catch ( Exception e ) { return Failed<nint>( e ); } }
+	[UnmanagedCallersOnly] static nint CreatePopupWindow( nint parent, int x, int y, int width, int height, ulong flags ) { try { return sdl.CreatePopupWindow( parent, x, y, width, height, (Flags)flags ); } catch ( Exception e ) { return Failed<nint>( e ); } }
+	[UnmanagedCallersOnly] static void DestroyWindow( nint window ) { try { sdl.DestroyWindow( window ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static byte DestroyWindowSurface( nint window ) { try { return B( sdl.DestroyWindowSurface( window ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte RaiseWindow( nint window ) { try { return B( sdl.RaiseWindow( window ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte SetWindowPosition( nint window, int x, int y ) { try { return B( sdl.SetWindowPosition( window, x, y ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte SetWindowFullscreen( nint window, byte fullscreen ) { try { return B( sdl.SetWindowFullscreen( window, fullscreen != 0 ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte MaximizeWindow( nint window ) { try { return B( sdl.MaximizeWindow( window ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte CaptureMouse( byte capture ) { try { return B( sdl.CaptureMouse( capture != 0 ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static void WarpMouseInWindow( nint window, float x, float y ) { try { sdl.WarpMouseInWindow( window, x, y ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static byte SetWindowRelativeMouseMode( nint window, byte relative ) { try { return B( sdl.SetWindowRelativeMouseMode( window, relative != 0 ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte GetWindowRelativeMouseMode( nint window ) { try { return B( sdl.GetWindowRelativeMouseMode( window ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte SetClipboardText( byte* text ) { try { return B( sdl.SetClipboardText( Utf8.From( text ) ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte HasClipboardText() { try { return B( sdl.HasClipboardText() ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte HasClipboardData( byte* mimeType ) { try { return B( sdl.HasClipboardData( Utf8.From( mimeType ) ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static nint GetClipboardData( byte* mimeType, ulong* length ) { try { return sdl.GetClipboardData( Utf8.From( mimeType ), out *length ); } catch ( Exception e ) { return Failed<nint>( e ); } }
+	[UnmanagedCallersOnly] static void ShowOpenFileDialog( nint callback, nint userdata, nint window, nint filters, int count, nint defaultPath, byte allowMany ) { try { sdl.ShowOpenFileDialog( callback, userdata, window, filters, count, defaultPath, allowMany != 0 ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void ShowSaveFileDialog( nint callback, nint userdata, nint window, nint filters, int count, nint defaultPath ) { try { sdl.ShowSaveFileDialog( callback, userdata, window, filters, count, defaultPath ); } catch ( Exception e ) { Failed( e ); } }
 
 	// Its caller frees it with SDL_free, as SDL's own
 	[UnmanagedCallersOnly]
 	static byte* GetClipboardText()
 	{
-		var bytes = System.Text.Encoding.UTF8.GetBytes( sdl.GetClipboardText() ?? "" );
+		byte[] bytes;
+		try { bytes = System.Text.Encoding.UTF8.GetBytes( sdl.GetClipboardText() ?? "" ); }
+		catch ( Exception e ) { bytes = Failed<byte[]>( e ) ?? []; }
 		var copy = (byte*)((delegate* unmanaged< nuint, nint >)Api.Get( ref malloc, "SDL_malloc" ))( (nuint)bytes.Length + 1 );
 		if ( copy is null ) return null;
 		bytes.CopyTo( new Span<byte>( copy, bytes.Length ) );
@@ -97,22 +110,22 @@ internal static unsafe class ManagedSdl
 		return copy;
 	}
 
-	[UnmanagedCallersOnly] static byte SetClipboardBytes( byte* mimeType, byte* data, int length ) => B( sdl.SetClipboardBytes( Utf8.From( mimeType ), new ReadOnlySpan<byte>( data, length ) ) );
-	[UnmanagedCallersOnly] static nint CreateStartupWindow( byte* title, int width, int height, ulong flags ) => sdl.CreateStartupWindow( Utf8.From( title ), width, height, (Flags)flags );
-	[UnmanagedCallersOnly] static byte FillWindowColor( nint window, byte red, byte green, byte blue, byte alpha ) => B( sdl.FillWindowColor( window, red, green, blue, alpha ) );
-	[UnmanagedCallersOnly] static byte PresentWindowPixels( nint window, int width, int height, nint pixels, int pitch ) => B( sdl.PresentWindowPixels( window, width, height, pixels, pitch ) );
-	[UnmanagedCallersOnly] static void ShowOpenFolderDialogAt( nint callback, nint userdata, nint window, nint defaultPath ) => sdl.ShowOpenFolderDialogAt( callback, userdata, window, defaultPath );
+	[UnmanagedCallersOnly] static byte SetClipboardBytes( byte* mimeType, byte* data, int length ) { try { return B( sdl.SetClipboardBytes( Utf8.From( mimeType ), new ReadOnlySpan<byte>( data, length ) ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static nint CreateStartupWindow( byte* title, int width, int height, ulong flags ) { try { return sdl.CreateStartupWindow( Utf8.From( title ), width, height, (Flags)flags ); } catch ( Exception e ) { return Failed<nint>( e ); } }
+	[UnmanagedCallersOnly] static byte FillWindowColor( nint window, byte red, byte green, byte blue, byte alpha ) { try { return B( sdl.FillWindowColor( window, red, green, blue, alpha ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static byte PresentWindowPixels( nint window, int width, int height, nint pixels, int pitch ) { try { return B( sdl.PresentWindowPixels( window, width, height, pixels, pitch ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static void ShowOpenFolderDialogAt( nint callback, nint userdata, nint window, nint defaultPath ) { try { sdl.ShowOpenFolderDialogAt( callback, userdata, window, defaultPath ); } catch ( Exception e ) { Failed( e ); } }
 	// No drive types are told apart: an empty answer, as for a path sdl_support can't place
 	[UnmanagedCallersOnly] static byte* GetPathDriveType( byte* path ) => null;
-	[UnmanagedCallersOnly] static byte SetWindowExternalDropTarget( nint window, nint callbacks ) => B( sdl.SetWindowExternalDropTarget( window, callbacks ) );
-	[UnmanagedCallersOnly] static int BeginExternalDrag( nint window, byte* files, byte* text ) => sdl.BeginExternalDrag( window, Utf8.From( files ), Utf8.From( text ) );
-	[UnmanagedCallersOnly] static void SetWindowMouseTransparent( nint window, byte transparent ) => sdl.SetWindowMouseTransparent( window, transparent != 0 );
-	[UnmanagedCallersOnly] static void SetWindowCanMaximize( nint window, byte canMaximize ) => sdl.SetWindowCanMaximize( window, canMaximize != 0 );
-	[UnmanagedCallersOnly] static void SetWindowHasShadow( nint window, byte hasShadow ) => sdl.SetWindowHasShadow( window, hasShadow != 0 );
-	[UnmanagedCallersOnly] static void SetWindowRoundedCorners( nint window, byte rounded ) => sdl.SetWindowRoundedCorners( window, rounded != 0 );
-	[UnmanagedCallersOnly] static void SendWindowToBack( nint window ) => sdl.SendWindowToBack( window );
-	[UnmanagedCallersOnly] static void RaiseWindowWithoutFocus( nint window ) => sdl.RaiseWindowWithoutFocus( window );
-	[UnmanagedCallersOnly] static void SetWindowInTaskbar( nint window, byte inTaskbar ) => sdl.SetWindowInTaskbar( window, inTaskbar != 0 );
-	[UnmanagedCallersOnly] static void SetWindowCanClose( nint window, byte canClose ) => sdl.SetWindowCanClose( window, canClose != 0 );
-	[UnmanagedCallersOnly] static void SetWindowTaskbarOverlayIcon( nint window, int width, int height, nint pixels, byte* description ) => sdl.SetWindowTaskbarOverlayIcon( window, width, height, pixels, Utf8.From( description ) );
+	[UnmanagedCallersOnly] static byte SetWindowExternalDropTarget( nint window, nint callbacks ) { try { return B( sdl.SetWindowExternalDropTarget( window, callbacks ) ); } catch ( Exception e ) { return Failed<byte>( e ); } }
+	[UnmanagedCallersOnly] static int BeginExternalDrag( nint window, byte* files, byte* text ) { try { return sdl.BeginExternalDrag( window, Utf8.From( files ), Utf8.From( text ) ); } catch ( Exception e ) { return Failed<int>( e ); } }
+	[UnmanagedCallersOnly] static void SetWindowMouseTransparent( nint window, byte transparent ) { try { sdl.SetWindowMouseTransparent( window, transparent != 0 ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void SetWindowCanMaximize( nint window, byte canMaximize ) { try { sdl.SetWindowCanMaximize( window, canMaximize != 0 ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void SetWindowHasShadow( nint window, byte hasShadow ) { try { sdl.SetWindowHasShadow( window, hasShadow != 0 ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void SetWindowRoundedCorners( nint window, byte rounded ) { try { sdl.SetWindowRoundedCorners( window, rounded != 0 ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void SendWindowToBack( nint window ) { try { sdl.SendWindowToBack( window ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void RaiseWindowWithoutFocus( nint window ) { try { sdl.RaiseWindowWithoutFocus( window ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void SetWindowInTaskbar( nint window, byte inTaskbar ) { try { sdl.SetWindowInTaskbar( window, inTaskbar != 0 ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void SetWindowCanClose( nint window, byte canClose ) { try { sdl.SetWindowCanClose( window, canClose != 0 ); } catch ( Exception e ) { Failed( e ); } }
+	[UnmanagedCallersOnly] static void SetWindowTaskbarOverlayIcon( nint window, int width, int height, nint pixels, byte* description ) { try { sdl.SetWindowTaskbarOverlayIcon( window, width, height, pixels, Utf8.From( description ) ); } catch ( Exception e ) { Failed( e ); } }
 }
