@@ -58,7 +58,7 @@ public static class LocalProjects
 		return copy;
 	}
 
-	static readonly string[] MountedFolders = ["Assets", "Code", "Editor", "Libraries", "Localization", "ProjectSettings"];
+	static readonly string[] MountedFolders = ["Assets", "Code", "Editor", "Localization", "ProjectSettings"];
 
 	static readonly HashSet<string> Excluded = new( StringComparer.OrdinalIgnoreCase ) { ".git", ".vs", ".vscode", ".claude", ".sbox", "Artifacts", "bin", "obj" };
 

@@ -46,8 +46,6 @@ internal static class ResourceRoots
 		var mounts = AssetRoots.EngineMountOrder( game );
 		foreach ( var path in FullFileSystem.SearchPaths )
 		{
-			// A project's libraries (Libraries/<name> with its own .sbproj) are mounted under it, as the editor mounts them
-			if ( !path.IsCloud ) mounts.AddRange( Libraries( path.FullPath ) );
 			mounts.Add( new AssetRoot( path.Ident, path.FullPath ) );
 		}
 
@@ -62,18 +60,6 @@ internal static class ResourceRoots
 		}
 
 		return result;
-	}
-
-	static IEnumerable<AssetRoot> Libraries( string assets )
-	{
-		var project = Path.GetDirectoryName( Path.TrimEndingDirectorySeparator( assets ) );
-		var libraries = project is null ? null : Path.Combine( project, "Libraries" );
-		if ( libraries is null || !Directory.Exists( libraries ) ) yield break;
-		foreach ( var library in Directory.EnumerateDirectories( libraries ).Order( StringComparer.OrdinalIgnoreCase ) )
-		{
-			var folder = Path.Combine( library, "Assets" );
-			if ( Directory.Exists( folder ) && Directory.EnumerateFiles( library, "*.sbproj" ).Any() ) yield return new AssetRoot( $"library:{Path.GetFileName( library )}", folder );
-		}
 	}
 
 	// The editor's temporary folder comes first, so last searched, as native's search path has it: tools make resources there (Shader Graph's preview textures) and load them by their path in it. It isn't in MountOrder, which is also where shaders' includes are found.

@@ -46,27 +46,6 @@ public sealed class AssetRoots
 		return [.. roots.Select( x => new AssetRoot( x.Name, System.IO.Path.GetFullPath( System.IO.Path.Combine( gameDirectory, x.Path ) ) ) ).Where( x => System.IO.Directory.Exists( x.FullPath ) )];
 	}
 
-	public static AssetRoots ForProject( string gameDirectory, string projectDirectory )
-	{
-		var mounts = EngineMountOrder( gameDirectory );
-		var libraries = System.IO.Path.Combine( projectDirectory, "Libraries" );
-		if ( System.IO.Directory.Exists( libraries ) )
-		{
-			foreach ( var library in System.IO.Directory.EnumerateDirectories( libraries ).Order( StringComparer.OrdinalIgnoreCase ) )
-			{
-				var assets = System.IO.Path.Combine( library, "Assets" );
-				if ( System.IO.Directory.EnumerateFiles( library, "*.sbproj" ).Any() && System.IO.Directory.Exists( assets ) )
-					mounts.Add( new AssetRoot( $"library:{System.IO.Path.GetFileName( library )}", assets ) );
-			}
-		}
-
-		var projectAssets = System.IO.Path.Combine( projectDirectory, "Assets" );
-		if ( System.IO.Directory.Exists( projectAssets ) )
-			mounts.Add( new AssetRoot( "project", projectAssets ) );
-
-		return Dedupe( mounts );
-	}
-
 	public AssetRoots WithFirst( AssetRoot root )
 	{
 		var full = System.IO.Path.GetFullPath( root.FullPath );
@@ -79,14 +58,6 @@ public sealed class AssetRoots
 			if ( j >= 0 ) roots.indexes[j] = indexes[i];
 		}
 		return roots;
-	}
-
-	static AssetRoots Dedupe( List<AssetRoot> mountOrder )
-	{
-		var seen = new List<AssetRoot>();
-		for ( int i = mountOrder.Count - 1; i >= 0; i-- )
-			if ( !seen.Any( x => SamePath( x.FullPath, mountOrder[i].FullPath ) ) ) seen.Add( mountOrder[i] );
-		return new AssetRoots( seen );
 	}
 
 	// Folders, unlike resource names, are as case-sensitive as the OS makes them.
