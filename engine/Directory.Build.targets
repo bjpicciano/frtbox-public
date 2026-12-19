@@ -250,12 +250,17 @@
 
 	<!--
 		What upstream's test projects need here, kept out of their project files so those stay upstream's text.
-		Sandbox.Test.Unit: the menu and sandbox addons are removed upstream paths, so their sources the project compiles in are taken out; SboxBuild's and the launchers' self-contained sources compile in to be tested, and the forwarders are built for ForwarderTests, which runs them from engine/bin/forwarder (nothing here references their assemblies).
+		Sandbox.Test.Unit: the menu and sandbox addons and the ModelDoc window are removed upstream paths, so their sources the project compiles in are taken out; SboxBuild's and the launchers' self-contained sources compile in to be tested, and the forwarders are built for ForwarderTests, which runs them from engine/bin/forwarder (nothing here references their assemblies).
 		Sandbox.Test.Integration: upstream's tone.ogg and tone.mp3 were never in its repository, so the audio library's own test tones stand in; simple.shader was deleted with Valve's copyright and not re-authored (ReplacedUpstreamPaths), and its test row is inconclusive without it.
 	-->
 	<ItemGroup Condition="'$(MSBuildProjectName)' == 'Sandbox.Test.Unit'">
 		<Compile Remove="..\..\..\game\addons\menu\Code\MenuUI\Front\FriendPartyGrouping.cs" />
 		<Compile Remove="..\..\..\game\addons\sandbox\Code\Weapons\ToolGun\Modes\Duplicator\DupeSelection.cs" />
+		<Compile Remove="..\..\..\game\addons\tools\Code\Editor\ModelDoc\ModelDocPresenter.cs" />
+		<Compile Remove="..\..\..\game\addons\tools\Code\Editor\ModelDoc\ModelDocSerializedObject.cs" />
+		<Compile Remove="..\..\..\game\addons\tools\Code\Editor\ModelDoc\ModelDocNodeChanges.cs" />
+		<Compile Remove="..\..\..\game\addons\tools\Code\Editor\ModelDoc\ModelDocKv3Read.cs" />
+		<Compile Remove="..\..\..\game\addons\tools\Code\Editor\ModelDoc\ModelDocListTypes.cs" />
 		<Compile Include="$(MSBuildThisFileDirectory)Tools\SboxBuild\RemovedUpstreamPaths.cs" Link="Tools\RemovedUpstreamPaths.cs" />
 		<Compile Include="$(MSBuildThisFileDirectory)Tools\SboxBuild\Frtbox\ExpectedFailures.cs" Link="Tools\ExpectedFailures.cs" />
 		<Compile Include="$(MSBuildThisFileDirectory)Launcher\Shared\EngineVariable.cs" Link="Launcher\EngineVariable.cs" />

@@ -352,6 +352,18 @@ internal static class RemovedUpstreamPaths
 		"engine/Tests/Sandbox.Test.Unit/Compiling/MountAssemblyReferenceTest.cs",
 		// Upstream's notice for the closed native engine's mimalloc; the one inside Slang's Windows release is covered in licenses/slang
 		"game/thirdpartylegalnotices/licenses/mimalloc",
+		// Upstream's managed ModelDoc window: its preview of an unsaved edit and its forced compile build a compiled model with the resource compiler, which f&rtbox doesn't have, so it isn't offered and opening a model says its tool is unavailable. Its style sheets, and the tests of its classes, which compile them in
+		"game/addons/tools/Code/Editor/ModelDoc",
+		"game/addons/editor/assets/styles/modeldoc.scss",
+		"game/addons/editor/assets/styles/_modeldoc-nodes.scss",
+		"game/addons/editor/assets/styles/_modeldoc-preview.scss",
+		"game/addons/editor/assets/styles/_modeldoc-tools.scss",
+		"game/addons/editor/assets/styles/_modeldoc-wizards.scss",
+		"engine/Tests/Sandbox.Test.Unit/ModelDoc/Managed/ModelDocFeedbackTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/ModelDoc/Managed/ModelDocNodeChangesTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/ModelDoc/Managed/ModelDocPropertyAdapterTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/ModelDoc/Managed/ModelDocSerializedPropertyTests.cs",
+		"engine/Tests/Sandbox.Test.Unit/ModelDoc/Managed/ModelDocSheetPresentationTests.cs",
 	];
 
 	// Under a removed path and not removed with it: upstream's developer console in its menu addon (the console window,

@@ -47,10 +47,10 @@ internal sealed class AssetFile : NativeObject, IIAsset
 
 	uint IIAsset.GetAssetIndexInt() => Index;
 
-	// No native tool opens assets (ModelDoc, Hammer and the material editor aren't available). Upstream reports the unavailable tool before asking for a model only, so a material or a map gets the same notice here.
+	// No native tool opens assets: Hammer and ModelDoc aren't available, and upstream reports neither before asking for one, so a map or a model gets the notice here.
 	bool IIAsset.OpenInTool()
 	{
-		var tool = Type?.Extension.ToLowerInvariant() switch { "vmat" => "met", "vmap" => "hammer", _ => null };
+		var tool = Type?.Extension.ToLowerInvariant() switch { "vmdl" => "modeldoc_editor", "vmap" => "hammer", _ => null };
 		if ( tool is not null ) global::Editor.EngineTools.EnsureAvailable( tool );
 		return false;
 	}
