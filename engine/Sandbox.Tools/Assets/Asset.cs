@@ -600,7 +600,8 @@ public abstract partial class Asset
 		{
 			try
 			{
-				obj.SaveToDisk( filename, jsonString );
+				if ( !obj.SaveToDisk( filename, jsonString ) )
+					return false;
 
 				Compile( false );
 				if ( register )

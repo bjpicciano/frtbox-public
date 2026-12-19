@@ -90,7 +90,6 @@ internal sealed partial class SceneBridge
 		warmSamples = window.Samples;
 
 		camera.OnPreRender( renderSize );
-		window.CameraPosition = camera.Position;
 		var viewport = PixelViewport( camera, renderSize );
 		if ( viewport.Width < 1 || viewport.Height < 1 ) return;
 		var backend = (BorealisVulkanRenderBackend)RenderBackend.Default;
@@ -695,15 +694,9 @@ internal sealed partial class SceneBridge
 			}
 		}
 
-		// A child left to finish with its parent is submitted after the parent's draws that sample it are recorded
+		state.System.AfterSubmit( makeReadable, color, makesReadable: true );
 		var depth = depthTarget is not null ? drawn.Depth : null;
-		if ( state.System.IsUnfinished )
-		{
-			MirrorContent.Gpu?.MakeReadableLater( color );
-			if ( depth is not null ) MirrorContent.Gpu?.MakeReadableLater( depth );
-		}
-		state.System.AfterSubmit( makeReadable, color );
-		if ( depth is not null ) state.System.AfterSubmit( makeReadable, depth );
+		if ( depth is not null ) state.System.AfterSubmit( makeReadable, depth, makesReadable: true );
 		output = new CaptureOutput( state, color, depth );
 		return true;
 	}

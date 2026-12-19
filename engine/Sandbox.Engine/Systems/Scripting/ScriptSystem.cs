@@ -92,13 +92,11 @@ public sealed partial class ScriptSystem
 			[
 				typeof( SandboxSystemExtensions ),
 				typeof( Enumerable ),
-				typeof( Internal.Scripting.ScriptLinqExtensions ),
 				typeof( MathX ),
 				typeof( SandboxGameExtensions ),
 				typeof( System.Collections.Generic.CollectionExtensions ),
 				typeof( MemoryExtensions ),
 				typeof( System.Net.Http.Json.HttpContentJsonExtensions ),
-				typeof( Internal.ScriptZipExtensions ),
 				typeof( System.Text.Json.JsonSerializer ),
 			]
 		} );
@@ -112,9 +110,9 @@ public sealed partial class ScriptSystem
 		var module = new Breen.ScriptModule( _runtime, CheckAccess, assemblyOptions: new()
 		{
 			Name = "Sandbox.Game.Scripts",
+			Wrappers = ScriptNetworkWrappers.Instance,
 			ReuseUnchangedAssembly = true,
 			AllowAdditionalAssemblies = true,
-			CanReuseAssembly = CanReuseAssembly,
 			SourceLocationAttribute = SourceLocationConstructor,
 			XmlSummaryAttribute = DescriptionConstructor,
 			FieldInitializerAttribute = typeof( Upgraders.InitializedByAttribute ).GetConstructor( [typeof( string )] ),
@@ -132,7 +130,7 @@ public sealed partial class ScriptSystem
 		Module.Dispose();
 		Module = CreateModule();
 		// Keep the authored sources and global store. The fresh module needs every named file compiled again.
-		_compiledFiles = null;
+		_restoreNamedFiles = true;
 		_fileStartupErrors.Clear();
 	}
 
@@ -328,7 +326,6 @@ public sealed partial class ScriptSystem
 		Module.Dispose();
 		UnregisterAssembly();
 		_libraries.Clear();
-		_parsedFiles.Clear();
 		_commandDocuments.Clear();
 		_recentDocuments.Clear();
 		_disposed = true;

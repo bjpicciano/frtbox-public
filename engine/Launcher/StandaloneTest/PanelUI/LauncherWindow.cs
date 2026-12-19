@@ -1,3 +1,6 @@
+using Project = Sandbox.ProjectDocument;
+using Sandbox.Services;
+using System.Text.Json;
 using Sandbox.UI;
 using Sandbox.UI.Construct;
 using System;
@@ -16,7 +19,7 @@ namespace Sandbox.LauncherUI;
 class LauncherWindow : Panel
 {
 	readonly Editor.PanelWindow Window;
-	readonly Editor.ProjectList ProjectList;
+	readonly ProjectCatalog ProjectList;
 	readonly string samplesPath = Path.GetFullPath( "samples" ) + Path.DirectorySeparatorChar;
 	List<Project> samples;
 
@@ -51,7 +54,7 @@ class LauncherWindow : Panel
 	public LauncherWindow( Editor.PanelWindow window )
 	{
 		Window = window;
-		ProjectList = new Editor.ProjectList();
+		ProjectList = new ProjectCatalog( DesktopApplication.Current.Config );
 
 		AddClass( "editor-window" );
 		SetClass( "style-light", LauncherPreferences.LightTheme );
@@ -181,6 +184,9 @@ class LauncherWindow : Panel
 		resources.Add.Label( "RESOURCES", "text" );
 		resources.AddChild<Panel>().AddClass( "rule" );
 
+		LinkItem( sidebar, "Documentation", "menu_book", "https://sbox.game/dev/doc/" );
+		LinkItem( sidebar, PublicCatalogClient.WebsiteTitle, "public", PublicCatalogClient.WebsiteUrl );
+		LinkItem( sidebar, "API Reference", "data_object", $"{PublicCatalogClient.WebsiteUrl}/api" );
 		NavItem( sidebar, "Panel Gallery", "widgets", LaunchPanelGallery );
 
 		var gameFolder = Environment.CurrentDirectory;
@@ -191,7 +197,7 @@ class LauncherWindow : Panel
 
 		BuildCloseToggle( sidebar );
 
-		sidebar.Add.Label( $"Version {Application.Version}", "version" );
+		sidebar.Add.Label( $"Version {DesktopApplication.Current.Version}", "version" );
 	}
 
 	/// <summary>
@@ -207,12 +213,7 @@ class LauncherWindow : Panel
 
 		var marque = brand.AddChild<Panel>();
 		marque.AddClass( "marque" );
-		using ( var logo = Bitmap.CreateFromBytes( EngineFileSystem.Root.ReadAllBytes( "/core/tools/images/logo_rounded.png" ).ToArray() ) )
-			marque.Style.BackgroundImage = logo.ToTexture();
-		marque.Style.BackgroundColor = Color.Transparent;
-		marque.Style.Set( "background-size: contain; background-position: center; background-repeat: no-repeat;" );
-
-		brand.Add.Label( "f&rtbox", "wordmark" );
+		marque.Add.Label( "s&" );
 
 	}
 
@@ -231,7 +232,7 @@ class LauncherWindow : Panel
 	void LinkItem( Panel sidebar, string title, string icon, string target )
 	{
 		var item = sidebar.Add.Panel( "navitem window-nodrag" );
-		item.AddEventListener( "onclick", () => Editor.EditorUtility.OpenFolder( target ) );
+		item.AddEventListener( "onclick", () => LauncherCatalog.Open( target ) );
 		Stagger( item );
 
 		item.Add.Icon( icon, "icon" );
@@ -380,8 +381,100 @@ class LauncherWindow : Panel
 		projectsPanel = projectColumn.AddChild<Panel>();
 		projectsPanel.AddClass( "projects" );
 
+		_ = FillNewsAsync( body );
+
 		RefreshProjects();
 	}
+
+	/// <summary>
+	/// Reserve the news rail immediately, then replace its placeholders once the backend
+	/// is ready so the project list doesn't shift when news arrives.
+	/// </summary>
+	async Task FillNewsAsync( Panel body )
+	{
+		var rail = body.AddChild<Panel>();
+		rail.AddClass( "rail" );
+
+		var label = rail.AddChild<Panel>();
+		label.AddClass( "sectionlabel" );
+		label.Add.Label( "LATEST NEWS", "text" );
+		label.AddChild<Panel>().AddClass( "rule" );
+
+		var newsList = rail.AddChild<Panel>();
+		newsList.AddClass( "news-list" );
+
+		const int newsCount = 4;
+		for ( int i = 0; i < newsCount; i++ )
+		{
+			var card = newsList.Add.Panel( "newscard placeholder" );
+			card.Add.Panel( "image" );
+			var text = card.Add.Panel( "text" );
+			text.Add.Panel( "title-stub" );
+			text.Add.Panel( "date-stub" );
+		}
+
+		if ( newsCache is null )
+		{
+			try
+			{
+				await LauncherCatalog.Ready;
+				newsCache = await LauncherCatalog.Client.GetNewsAsync( newsCount, 0 );
+			}
+			catch ( Exception )
+			{
+				if ( !newsList.IsValid() ) return;
+				newsList.DeleteChildren( true );
+				newsList.Add.Label( "News is currently unavailable.", "news-status" );
+				return;
+			}
+		}
+
+		if ( !newsList.IsValid() ) return;
+		newsList.DeleteChildren( true );
+
+		var posts = newsCache;
+		if ( posts is null || posts.Length == 0 )
+		{
+			newsList.Add.Label( "No news yet.", "news-status" );
+			return;
+		}
+
+		// The freshest artwork becomes the room's lighting
+		var media = posts.FirstOrDefault( x => !string.IsNullOrEmpty( x.Media ) )?.Media;
+
+		if ( media is not null && backdrop.IsValid() )
+		{
+			backdrop.Style.Set( "background-image", $"url( {media} )" );
+			backdrop.AddClass( "visible" );
+		}
+
+		foreach ( var post in posts )
+		{
+			var url = post.Url;
+			if ( url is not null && !url.StartsWith( "http" ) ) url = $"{PublicCatalogClient.WebsiteUrl}{url}";
+			if ( url is not null ) url += url.Contains( '?' ) ? "&utm_source=launcher" : "?utm_source=launcher";
+
+			var card = newsList.Add.Panel( "newscard" );
+			card.AddEventListener( "onclick", () => LauncherCatalog.Open( url ) );
+
+			var thumbnail = !string.IsNullOrWhiteSpace( post.ImageThumb ) ? post.ImageThumb
+				: !string.IsNullOrWhiteSpace( post.Image ) ? post.Image : post.Media;
+
+			if ( !string.IsNullOrWhiteSpace( thumbnail ) )
+			{
+				var image = card.AddChild<Panel>();
+				image.AddClass( "image" );
+				image.Style.Set( "background-image", $"url( {thumbnail} )" );
+			}
+
+			var text = card.AddChild<Panel>();
+			text.AddClass( "text" );
+			text.Add.Label( post.Title, "title" );
+			text.Add.Label( RelativeTime( post.Created.LocalDateTime ), "date" );
+		}
+	}
+
+	static PublicNewsSummary[] newsCache;
 
 	string SortIcon() => sort switch
 	{
@@ -426,7 +519,7 @@ class LauncherWindow : Panel
 		projects = sort switch
 		{
 			SortMethod.Name => projects.OrderBy( x => x.Config.Title ).ToList(),
-			SortMethod.Org => projects.OrderBy( x => x.Package?.Org.Title ).ToList(),
+			SortMethod.Org => projects.OrderBy( OrganizationTitle ).ToList(),
 			_ => projects.OrderByDescending( x => x.LastOpened ).ToList(),
 		};
 
@@ -434,7 +527,7 @@ class LauncherWindow : Panel
 		{
 			bool Matches( Project x ) =>
 				(x.Config.Title?.Contains( filter, StringComparison.OrdinalIgnoreCase ) ?? false) ||
-				(x.Package?.Org.Title?.Contains( filter, StringComparison.OrdinalIgnoreCase ) ?? false);
+				(OrganizationTitle( x )?.Contains( filter, StringComparison.OrdinalIgnoreCase ) ?? false);
 
 			projects = projects.Where( Matches ).ToList();
 			samples = samples.Where( Matches ).ToList();
@@ -565,7 +658,7 @@ class LauncherWindow : Panel
 		text.AddClass( "text" );
 		text.Add.Label( title, "name" );
 
-		var org = project.Config.Org == "local" ? "Local" : project.Package?.Org.Title ?? project.Config.Org;
+		var org = project.Config.Org == "local" ? "Local" : OrganizationTitle( project );
 		text.Add.Label( $"{org} · {RelativeTime( project.LastOpened.LocalDateTime )}", "sub" );
 
 		// Lit while an editor is open on this project - see WatchRunningEditorsAsync
@@ -584,8 +677,12 @@ class LauncherWindow : Panel
 		row.SetClass( "running", runningProjects.Contains( path ) );
 		row.SetClass( "launching", launchingProjects.ContainsKey( path ) );
 
-		var modes = project.Config.GetMetaOrDefault( "ControlModes", new ControlModeSettings() );
-		if ( modes.VR )
+		var stats = row.AddChild<Panel>();
+		stats.AddClass( "statswrap" );
+
+		_ = LoadPackageAsync( thumb, letter, stats, project );
+
+		if ( project.Config.TryGetMeta( "ControlModes", out JsonElement modes ) && modes.TryGetProperty( "VR", out var vr ) && vr.ValueKind == JsonValueKind.True )
 			row.Add.Panel( "badge" ).Add.Icon( "panorama_photosphere", "icon" );
 
 		if ( project.Pinned )
@@ -593,6 +690,71 @@ class LauncherWindow : Panel
 
 		row.AddChild( new Button( "Open", "play_arrow", "open", () => OpenProject( project ) ) );
 	}
+
+	// What the backend told us about each published project, for stats and the context menu
+	readonly Dictionary<string, PublicPackageSummary> packages = new();
+
+	string OrganizationTitle( Project project ) => packages.TryGetValue( project.Config.FullIdent, out var package ) ? package.Org.Title ?? project.Config.Org : project.Config.Org;
+
+	/// <summary>
+	/// A published project has a life on the backend - a real thumbnail, ratings, players.
+	/// Fill them into the row when they arrive.
+	/// </summary>
+	async Task LoadPackageAsync( Panel thumb, Panel letter, Panel stats, Project project )
+	{
+		if ( project.Config.Org is null or "local" ) return;
+
+		var ident = $"{project.Config.Org}.{project.Config.Ident}";
+
+		PublicPackageSummary package;
+
+		try
+		{
+			await LauncherCatalog.Ready;
+			package = await LauncherCatalog.GetPackageAsync( ident );
+		}
+		catch ( Exception )
+		{
+			return;
+		}
+
+		if ( package is null ) return;
+
+		packages[ident] = package;
+
+		if ( !string.IsNullOrEmpty( package.Thumb ) && thumb.IsValid() )
+		{
+			thumb.Style.Set( "background-image", $"url( {package.Thumb} )" );
+			letter.Delete();
+		}
+
+		if ( !stats.IsValid() ) return;
+
+		var votes = package.VotesUp + package.VotesDown;
+		if ( votes > 0 )
+			Stat( stats, "thumb_up", $"{package.VotesUp * 100 / votes}%", "rating" );
+
+		if ( package.UsersNow > 0 )
+			Stat( stats, "person", $"{Compact( package.UsersNow )} playing", "playing" );
+		else if ( (package.UsageStats?.Total.Users ?? 0) > 0 )
+			Stat( stats, "group", $"{Compact( (package.UsageStats?.Total.Users ?? 0) )} players", "players" );
+	}
+
+	static void Stat( Panel stats, string icon, string text, string className )
+	{
+		var stat = stats.AddChild<Panel>();
+		stat.AddClass( $"stat {className}" );
+		stat.Add.Icon( icon, "icon" );
+		stat.Add.Label( text );
+	}
+
+	static string Compact( long value ) => value switch
+	{
+		>= 1_000_000 => $"{value / 1_000_000.0:0.#}m",
+		>= 10_000 => $"{value / 1_000}k",
+		>= 1_000 => $"{value / 1_000.0:0.#}k",
+		_ => value.ToString(),
+	};
 
 	/// <summary>
 	/// Every project gets a chip of its own - a gradient keyed off its identity, so the same
@@ -658,7 +820,13 @@ class LauncherWindow : Panel
 			RefreshProjects();
 		}, "push_pin" ) );
 
-		items.Add( new( "Open Folder", () => Editor.EditorUtility.OpenFolder( System.IO.Path.GetDirectoryName( project.ConfigFilePath ) ), "folder" ) );
+		items.Add( new( "Open Folder", () => LauncherCatalog.Open( System.IO.Path.GetDirectoryName( project.ConfigFilePath ) ), "folder" ) );
+
+		// Published projects have a page on the backend
+		if ( packages.TryGetValue( $"{project.Config.Org}.{project.Config.Ident}", out var package ) && package.Url is not null )
+		{
+			items.Add( new( $"View on {PublicCatalogClient.WebsiteTitle}", () => LauncherCatalog.Open( package.Url ), "open_in_new" ) );
+		}
 
 		items.Add( null );
 		items.Add( new( "Remove From List", () =>
@@ -728,7 +896,7 @@ class LauncherWindow : Panel
 	/// </summary>
 	void LaunchPanelGallery()
 	{
-		Process.Start( new ProcessStartInfo( NetCore.GetExecutablePath( "bin/managed/panelgallery" ) )
+		Process.Start( new ProcessStartInfo( NativeLibraryPaths.GetExecutablePath( "bin/managed/panelgallery" ) )
 		{
 			UseShellExecute = OperatingSystem.IsWindows(),
 			CreateNoWindow = true,
@@ -739,14 +907,14 @@ class LauncherWindow : Panel
 	}
 
 	/// <summary>
-	/// Launch the editor on a project - hand off directly to frtbox-dev.
+	/// Launch the editor on a project - hand off directly to sbox-dev.
 	/// </summary>
 	void LaunchProject( Project project )
 	{
 		var path = ProjectPath( project );
 		var info = new ProcessStartInfo
 		{
-			FileName = NetCore.GetExecutablePath( "sbox-dev" ),
+			FileName = NativeLibraryPaths.GetExecutablePath( "sbox-dev" ),
 			UseShellExecute = false,
 			CreateNoWindow = true,
 			WorkingDirectory = Environment.CurrentDirectory
@@ -813,5 +981,158 @@ class LauncherWindow : Panel
 
 			ShowHome();
 		};
+	}
+
+	/// <summary>Exercise launcher screens and persisted data in the published executable, including NativeAOT.</summary>
+	internal async Task SmokeTest()
+	{
+		try
+		{
+			CompiledUiSmoke.Check();
+			await LauncherCatalog.Ready.WaitAsync( TimeSpan.FromSeconds( 20 ) );
+			await Task.Delay( 500 );
+			await CheckRenderedText();
+			await CheckThumbnailImages();
+			if ( PanelHost.SceneServices is not null ) throw new Exception( "A window-only launcher installed scene services." );
+			PlaySound( "ui.navigate.forward" );
+			// An unsupported JSON contract mustn't silently turn the user's project list into an empty one.
+			if ( DesktopApplication.Current.Config.FileExists( "/addons.json" ) )
+			{
+				using var json = System.Text.Json.JsonDocument.Parse( DesktopApplication.Current.Config.ReadAllText( "/addons.json" ) );
+				foreach ( var entry in json.RootElement.EnumerateArray() )
+				{
+					var path = entry.GetProperty( "Path" ).GetString();
+					if ( !System.IO.File.Exists( path ) ) continue;
+					if ( !ProjectList.GetAll().Any( p => string.Equals( p.ConfigFilePath, Project.NormalizeConfigFilePath( path ), StringComparison.OrdinalIgnoreCase ) ) )
+						throw new Exception( $"Project wasn't loaded: {path}" );
+				}
+			}
+
+			var files = new MemoryFileSystem();
+			try
+			{
+				var cookie = new CookieContainer( "smoke", noexpire: true, fileSystem: files );
+				cookie.Set( "enabled", true );
+				cookie.SetString( "folder", "test folder" );
+				cookie.Dispose();
+				cookie = new CookieContainer( "smoke", noexpire: true, fileSystem: files );
+				try
+				{
+					if ( !cookie.Get( "enabled", false ) || cookie.GetString( "folder" ) != "test folder" )
+						throw new Exception( "Preferences didn't round-trip." );
+				}
+				finally { cookie.Dispose(); }
+			}
+			finally { files.Dispose(); }
+
+			SetPage( Page.Samples );
+			await Task.Delay( 500 );
+			if ( samples is not { Count: > 0 } ) throw new Exception( "No sample projects loaded." );
+			ShowCreator();
+			await Task.Delay( 500 );
+			content.Descendants.OfType<ProjectCreatorPanel>().Single().CheckSmokeTest();
+			SetPage( Page.Projects );
+			await LauncherCatalog.Ready.WaitAsync( TimeSpan.FromSeconds( 20 ) );
+			var posts = await LauncherCatalog.Client.GetNewsAsync( 1, 0 ).WaitAsync( TimeSpan.FromSeconds( 20 ) );
+			if ( posts is not { Length: > 0 } || string.IsNullOrEmpty( posts[0].Title ) ) throw new Exception( "News response was empty." );
+			await Task.Delay( 500 );
+			var unexpectedAssemblies = AppDomain.CurrentDomain.GetAssemblies()
+				.Select( assembly => assembly.GetName().Name )
+				.Where( name => Sandbox.Diagnostics.Logging.UseSimpleSink && name == "NLog" || name is "Sandbox.Engine" or "Sandbox.AppSystem" or "Sandbox.Tools" or "Sandbox.Services" or "Refit" or "protobuf-net" or "protobuf-net.Core" or "Sandbox.Compiling" or "Sandbox.Hotload" or "Borealis" or "Borealis.Backend" or "Borealis.Source2" or "Borealis.Slang" || name.StartsWith( "Microsoft.CodeAnalysis", StringComparison.Ordinal ) )
+				.ToArray();
+			if ( unexpectedAssemblies.Length > 0 ) throw new Exception( $"Launcher loaded higher-tier assemblies: {string.Join( ", ", unexpectedAssemblies )}." );
+			using ( var process = System.Diagnostics.Process.GetCurrentProcess() )
+				foreach ( System.Diagnostics.ProcessModule module in process.Modules )
+					if ( module.ModuleName.Contains( "slang-compiler", StringComparison.OrdinalIgnoreCase ) || module.ModuleName.Contains( "spirv_optimizer", StringComparison.OrdinalIgnoreCase ) )
+						throw new Exception( $"Launcher loaded the native shader compiler: {module.ModuleName}." );
+			Log.Info( $"Launcher smoke test passed: {ProjectList.GetAll().Count()} projects, samples, templates, preferences and news." );
+		}
+		catch ( Exception e )
+		{
+			Launcher.SmokeTestFailed = true;
+			Log.Error( e, "Launcher smoke test failed" );
+		}
+		finally { Window.RequestClose(); }
+	}
+
+	async Task CheckThumbnailImages()
+	{
+		var files = new MemoryFileSystem();
+		var mounted = DesktopApplication.Current.FileMount;
+		var path = $"models/launcher-smoke-{Guid.NewGuid():N}.vmdl";
+		try
+		{
+			using var bitmap = new Bitmap( 2, 2 );
+			bitmap.SetPixels( new[] { Color.Red, Color.Red, Color.Red, Color.Red } );
+			files.WriteAllBytes( path + "_c.t.png", bitmap.ToPng() );
+			mounted.Mount( files );
+			using var thumbnail = await Texture.LoadAsync( "thumb:" + path ).WaitAsync( TimeSpan.FromSeconds( 5 ) );
+			if ( thumbnail is null || thumbnail.Width != 2 || thumbnail.Height != 2 )
+				throw new Exception( "Baked thumbnail did not load." );
+			if ( thumbnail.GetPixels().Any( p => p.r < 250 || p.g > 5 || p.b > 5 || p.a < 250 ) )
+				throw new Exception( "Baked thumbnail pixels did not survive upload." );
+
+			using var missing = await Texture.LoadAsync( "thumb:" + path + ".missing" ).WaitAsync( TimeSpan.FromSeconds( 5 ) );
+			if ( missing is null || !missing.IsLoaded || missing.Width != 1 || missing.GetPixels().Any( p => p.a != 0 ) )
+				throw new Exception( "Unavailable scene thumbnail did not finish as a transparent placeholder." );
+			Log.Info( "Thumbnail image check passed." );
+		}
+		finally
+		{
+			mounted.UnMount( files );
+			files.Dispose();
+		}
+	}
+
+	async Task CheckRenderedText()
+	{
+		static void Capture( Editor.PanelWindow window, Color32[] pixels, string name )
+		{
+			var folder = Environment.GetEnvironmentVariable( "SBOX_LAUNCHER_CAPTURE" );
+			if ( string.IsNullOrWhiteSpace( folder ) ) return;
+			Directory.CreateDirectory( folder );
+			var size = window.Core.Surface.Size;
+			using var bitmap = new Bitmap( (int)size.x, (int)size.y );
+			bitmap.SetPixels( pixels.Select( p => (Color)p ).ToArray() );
+			File.WriteAllBytes( Path.Combine( folder, name + ".png" ), bitmap.ToPng() );
+		}
+
+		Capture( Window, Window.Core.RenderToPixels(), "launcher" );
+		using var probe = new Editor.PanelWindow( "Text rendering check", new Vector2( 320, 96 ), null, borderless: true );
+		probe.Root.Style.BackgroundColor = Color.Black;
+		var label = probe.Root.AddChild<Label>();
+		label.Style.Position = PositionMode.Absolute;
+		label.Style.Left = 16;
+		label.Style.Top = 16;
+		label.Style.FontFamily = "Roboto";
+		label.Style.FontSize = 32;
+		label.Style.FontColor = Color.White;
+		label.Text = "AaBb 0123";
+		await Task.Delay( 250 );
+		var withText = probe.Core.RenderToPixels();
+		Capture( probe, withText, "text" );
+		Log.Info( $"Text check: fonts={FontManager.Instance.FontFamilies.Count()}, measured={label._textBlock?.MeasuredSize}, render={Sandbox.UI.TextBlock.ui_rendertext}" );
+		label.Text = "";
+		await Task.Delay( 250 );
+		var withoutText = probe.Core.RenderToPixels();
+		var ink = 0;
+		for ( int i = 0; i < withText.Length; i++ )
+		{
+			if ( withText[i].r > withoutText[i].r + 32 && withText[i].g > withoutText[i].g + 32 && withText[i].b > withoutText[i].b + 32 ) ink++;
+		}
+		if ( ink < 100 ) throw new Exception( $"Text did not reach the rendered image ({ink} ink pixels)." );
+		Log.Info( $"Text rendering check passed: {ink} ink pixels." );
+
+		var entry = probe.Root.AddChild<TextEntry>();
+		entry.Text = "abc";
+		entry.CaretPosition = 3;
+		var input = new InputEventQueue();
+		input.AddButtonTyped( "backspace", 0, default );
+		input.TickFocused( entry );
+		if ( entry.Text != "ab" ) throw new Exception( "Text entry did not handle queued Backspace." );
+		input.AddKeyTyped( 'Z' );
+		input.TickFocused( entry );
+		if ( entry.Text != "abZ" ) throw new Exception( "Text entry did not handle queued typing." );
+		Log.Info( "Text input check passed." );
 	}
 }

@@ -1,6 +1,6 @@
 using Borealis.Gpu;
 using Borealis.Vulkan;
-using Borealis.Source2.Shaders;
+using Borealis.Shaders;
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
@@ -541,8 +541,8 @@ internal sealed partial class BackendContext
 						else
 						{
 							var pulledLayout = perDraw ? device.PulledLayoutMaterialPerDraw : device.PulledLayout;
-							var pipelineKey = new MaterialObjectCache.Key( m, variant, pulledLayout, targetColor, depth, samples, depthOnly, true, Normals: hasNormals, Tools: toolsPass, Stencil: stencil );
-							var materialObject = cache.Get( pipelineKey, immediate: false, (device, pulledLayout, pipelineKey, perDraw), static ( s, l ) => s.device.Pipeline( s.pipelineKey.Variant, s.pulledLayout, s.pipelineKey.Color, s.pipelineKey.Depth, s.pipelineKey.Samples, s.pipelineKey.DepthOnly, l.Sets, s.perDraw, normals: s.pipelineKey.Normals, tools: s.pipelineKey.Tools, stencil: s.pipelineKey.Stencil ) );
+							var pipelineKey = new MaterialObjectCache.Key( m, variant, pulledLayout, targetColor, depth, samples, depthOnly, true, Normals: hasNormals, Tools: (int)toolsPass, Stencil: (int)stencil );
+							var materialObject = cache.Get( pipelineKey, immediate: false, (device, pulledLayout, pipelineKey, perDraw), static ( s, l ) => s.device.Pipeline( s.pipelineKey.Variant, s.pulledLayout, s.pipelineKey.Color, s.pipelineKey.Depth, s.pipelineKey.Samples, s.pipelineKey.DepthOnly, l.Sets, s.perDraw, normals: s.pipelineKey.Normals, tools: (ToolsPass)s.pipelineKey.Tools, stencil: (OverlayStencil)s.pipelineKey.Stencil ) );
 							if ( Gpu.IsReady( materialObject.Pipeline ) )
 							{
 								readyGpuDrivenStandIns.Add( readyKey );
@@ -1209,8 +1209,9 @@ internal sealed partial class BackendContext
 						(visibilityFirst, vertexBase) = visibility is not null && stride < MaxBatchStride && (long)stride * fragmentCount < int.MaxValue && (uint)batch.FirstArg < (uint)keys.Length
 							? tables.Visibility( keys[batch.FirstArg], fragmentCount, (int)stride * fragmentCount )
 							: (GpuDrivenTables.NoVisibility, GpuDrivenTables.NoVisibility);
-						// Bit 7: this draw cross-fades its LODs (its material dithers them), only below LOD 8 so the bit is free
-						kind = 8u | (uint)batch.Lod << 4 | (meshes.FadesLods && batch.Lod < 8 && material.DithersLodFade ? 0x80u : 0) | stride << 8;
+						// Bit 7: this draw dithers its LOD cross-fades or distance fade (its material dithers them), only below LOD 8
+						// so the bit is free
+						kind = 8u | (uint)batch.Lod << 4 | ((meshes.FadesLods || meshes.FadesByDistance) && batch.Lod < 8 && material.DithersLodFade ? 0x80u : 0) | stride << 8;
 					}
 					else
 					{
@@ -2910,13 +2911,13 @@ internal sealed partial class BackendContext
 					var meshIds = device.MeshletIds;
 					var meshVariant = meshIdsVariant ??= Variant( meshIds, "Default" );
 					var stateFrom = bucket.Variant ?? idsShaderVariant;
-					var key = new MaterialObjectCache.Key( meshIds, meshVariant, IdsLayoutOf( stateFrom ), visibility.IdsFormat, depth, samples, false, true, Stencil: bucket.Stencil );
-					var meshObject = cache.Get( key, immediate: false, (device, key, stateFrom), static ( s, l ) => s.device.Pipeline( s.key.Variant, s.device.PulledLayout, s.key.Color, s.key.Depth, s.key.Samples, false, l.Sets, ids: true, stateFrom: s.stateFrom, stencil: s.key.Stencil ) );
+					var key = new MaterialObjectCache.Key( meshIds, meshVariant, IdsLayoutOf( stateFrom ), visibility.IdsFormat, depth, samples, false, true, Stencil: (int)bucket.Stencil );
+					var meshObject = cache.Get( key, immediate: false, (device, key, stateFrom), static ( s, l ) => s.device.Pipeline( s.key.Variant, s.device.PulledLayout, s.key.Color, s.key.Depth, s.key.Samples, false, l.Sets, ids: true, stateFrom: s.stateFrom, stencil: (OverlayStencil)s.key.Stencil ) );
 					resolver.LayerEpoch = layerEpoch;
 					meshObject.Bind( r.List, ref r.Pipeline, passEpoch, resolver );
 					// Ids pipelines bias depth (the pass's): set it, whatever an earlier colour draw's surface left
 					r.List.SetDepthBias( depthBias, slopeScaledDepthBias );
-					BackendDevice.SetStencilReference( r.List, depth, key.Stencil, stateFrom.State );
+					BackendDevice.SetStencilReference( r.List, depth, (OverlayStencil)key.Stencil, stateFrom.State );
 				}
 
 				var m = cull.WorldToClip;
@@ -2960,15 +2961,15 @@ internal sealed partial class BackendContext
 					// borealis_gpu_driven_ids with the bucket's culling, depth and stencil: keyed by a layout object per bucket variant
 					var stateFrom = bucket.Variant ?? idsShaderVariant;
 					var idsLayout = IdsLayoutOf( stateFrom );
-					var key = new MaterialObjectCache.Key( shaders.Ids, idsShaderVariant, idsLayout, visibility.IdsFormat, depth, samples, false, true, Stencil: bucket.Stencil );
-					materialObject = cache.Get( key, immediate: false, (device, key, stateFrom), static ( s, l ) => s.device.Pipeline( s.key.Variant, s.device.PulledLayout, s.key.Color, s.key.Depth, s.key.Samples, false, l.Sets, ids: true, stateFrom: s.stateFrom, stencil: s.key.Stencil ) );
+					var key = new MaterialObjectCache.Key( shaders.Ids, idsShaderVariant, idsLayout, visibility.IdsFormat, depth, samples, false, true, Stencil: (int)bucket.Stencil );
+					materialObject = cache.Get( key, immediate: false, (device, key, stateFrom), static ( s, l ) => s.device.Pipeline( s.key.Variant, s.device.PulledLayout, s.key.Color, s.key.Depth, s.key.Samples, false, l.Sets, ids: true, stateFrom: s.stateFrom, stencil: (OverlayStencil)s.key.Stencil ) );
 				}
 				else
 				{
 					var perDraw = bucket.PixelMaterial != 0;
 					var layout = perDraw ? device.PulledLayoutMaterialPerDraw : device.PulledLayout;
-					var key = new MaterialObjectCache.Key( bucket.Material, bucket.Variant, layout, visibility.IdsFormat, depth, samples, false, true, Stencil: bucket.Stencil );
-					materialObject = cache.Get( key, immediate: false, (device, layout, key, perDraw), static ( s, l ) => s.device.Pipeline( s.key.Variant, s.layout, s.key.Color, s.key.Depth, s.key.Samples, false, l.Sets, s.perDraw, ids: true, stencil: s.key.Stencil ) );
+					var key = new MaterialObjectCache.Key( bucket.Material, bucket.Variant, layout, visibility.IdsFormat, depth, samples, false, true, Stencil: (int)bucket.Stencil );
+					materialObject = cache.Get( key, immediate: false, (device, layout, key, perDraw), static ( s, l ) => s.device.Pipeline( s.key.Variant, s.layout, s.key.Color, s.key.Depth, s.key.Samples, false, l.Sets, s.perDraw, ids: true, stencil: (OverlayStencil)s.key.Stencil ) );
 				}
 
 				resolver.LayerEpoch = layerEpoch;
@@ -3144,16 +3145,25 @@ internal sealed partial class BackendContext
 	}
 
 	/// <summary>
-	/// The header packs the LOD count, switch count (bits 8-15), fade flag (bit 16) and switch distances 1 through 7.
-	/// Each mesh supplies bounds, LOD scale and transform slot.
+	/// The header packs the LOD count, switch count (bits 8-15), fade flag (bit 16), distance fade flag (bit 17) and switch
+	/// distances 1 through 7, the last two the distance fade's start and end when it has one. Each mesh supplies bounds, LOD
+	/// scale and transform slot.
 	/// </summary>
 	static void WriteResidentMeshes( ResidentMeshes meshes, int slotOffset, Span<byte> bytes )
 	{
 		ref var header = ref MemoryMarshal.AsRef<ResidentMeshHeader>( bytes[..ResidentMeshHeader.Size] );
 		var switches = meshes.SwitchDistances;
-		header.Lods = (uint)meshes.LodCount | (uint)switches.Length << 8 | (meshes.FadesLods ? 1u << 16 : 0);
+		var fades = meshes.FadesByDistance;
+		header.Lods = (uint)meshes.LodCount | (uint)switches.Length << 8 | (meshes.FadesLods ? 1u << 16 : 0) | (fades ? 1u << 17 : 0);
 		var distances = header.SwitchDistances;
 		for ( int i = 0; i < distances.Length; i++ ) distances[i] = i + 1 < switches.Length ? switches[i + 1] : 0;
+
+		// The distance fade, in the two switch distances its model doesn't use (ResidentMeshes.FadesByDistance)
+		if ( fades )
+		{
+			distances[^2] = meshes.Fade.Start;
+			distances[^1] = meshes.Fade.End;
+		}
 
 		var records = MemoryMarshal.Cast<byte, ResidentMeshRecord>( bytes[ResidentMeshHeader.Size..] );
 		for ( int i = 0; i < meshes.Count; i++ )
@@ -3323,13 +3333,13 @@ internal sealed partial class BackendContext
 			var cache = device.MaterialCache;
 			var perDraw = bucket.PixelMaterial != 0;
 			var layout = perDraw ? device.PulledLayoutMaterialPerDraw : device.PulledLayout;
-			var key = new MaterialObjectCache.Key( bucket.Material, bucket.Variant, layout, bucket.NoColor ? Format.Unknown : color, depth, samples, bucket.DepthOnly, true, Normals: !bucket.NoColor && color != Format.Unknown && r.Normals is not null, Tools: bucket.NoColor || color == Format.Unknown ? ToolsPass.None : ToolsViewStage.ReadyPass( device.Shaders, ToolsPass ), Stencil: bucket.Stencil );
-			var materialObject = cache.Get( key, immediate: false, (device, layout, key, perDraw), static ( s, l ) => s.device.Pipeline( s.key.Variant, s.layout, s.key.Color, s.key.Depth, s.key.Samples, s.key.DepthOnly, l.Sets, s.perDraw, normals: s.key.Normals, tools: s.key.Tools, stencil: s.key.Stencil ) );
+			var key = new MaterialObjectCache.Key( bucket.Material, bucket.Variant, layout, bucket.NoColor ? Format.Unknown : color, depth, samples, bucket.DepthOnly, true, Normals: !bucket.NoColor && color != Format.Unknown && r.Normals is not null, Tools: bucket.NoColor || color == Format.Unknown ? 0 : (int)ToolsViewStage.ReadyPass( device.Shaders, ToolsPass ), Stencil: (int)bucket.Stencil );
+			var materialObject = cache.Get( key, immediate: false, (device, layout, key, perDraw), static ( s, l ) => s.device.Pipeline( s.key.Variant, s.layout, s.key.Color, s.key.Depth, s.key.Samples, s.key.DepthOnly, l.Sets, s.perDraw, normals: s.key.Normals, tools: (ToolsPass)s.key.Tools, stencil: (OverlayStencil)s.key.Stencil ) );
 			resolver.LayerEpoch = layerEpoch;
 			materialObject.Bind( r.List, ref r.Pipeline, passEpoch, resolver );
 			if ( bucket.NoColor ) r.List.SetDepthBias( depthBias, slopeScaledDepthBias );
 			else if ( bucket.Variant?.State.HasDepthBias == true ) r.List.SetDepthBias( bucket.Variant.State.DepthBiasConstant, bucket.Variant.State.DepthBiasSlope, bucket.Variant.State.DepthBiasClamp );
-			BackendDevice.SetStencilReference( r.List, depth, key.Stencil, bucket.Variant?.State );
+			BackendDevice.SetStencilReference( r.List, depth, (OverlayStencil)key.Stencil, bucket.Variant?.State );
 			bound = true;
 		}
 

@@ -2,8 +2,8 @@
 using Borealis.Backend;
 using Borealis.Gpu;
 using Borealis.Vulkan;
-using Borealis.Source2;
-using Borealis.Source2.Shaders;
+using Borealis.Content;
+using Borealis.Shaders;
 using Sandbox;
 using Sandbox.BorealisLab.Surfaces;
 using System.IO;
@@ -927,6 +927,18 @@ public class GpuDrivenTests : RenderGpuTest
 			Frame();
 			Look( -100 );
 			Assert.AreEqual( 0, Different( near, Frame() ), "a fade turned back at once draws the near LOD alone, the frame it turns" );
+
+			// Change only the fade on an already resident group. All five centres are 100 to 129 units away,
+			// so even a batch that would switch off at halfway must still draw some pixels when it dithers.
+			instances.Fade = new DistanceFade( 20, 80 );
+			var gone = Settled();
+			Assert.IsTrue( Different( near, gone ) > 0, "past the fade end the instances disappear" );
+			instances.Fade = new DistanceFade( 20, 160 );
+			var fading = Settled();
+			Assert.IsTrue( Different( gone, fading ) > 0, "alpha-tested instances keep some pixels past halfway" );
+			Assert.IsTrue( Different( near, fading ) > 0, "the same instances also drop pixels" );
+			instances.Fade = default;
+			Assert.AreEqual( 0, Different( near, Settled() ), "removing the fade restores full coverage" );
 			Assert.AreEqual( 0, Device.ValidationErrors, "no validation errors" );
 		}
 		finally
@@ -3067,7 +3079,7 @@ public class GpuDrivenTests : RenderGpuTest
 
 	/// <summary>
 	/// Frame chunks a busy stretch added (a map's frames) are freed once their frame slot has gone a while without taking
-	/// from them; each slot keeps its first.
+	/// from them. A slot still drawing keeps what it uses. A fully idle slot releases everything.
 	/// </summary>
 	[TestMethod]
 	public void IdleFrameChunksAreFreed()
@@ -3088,6 +3100,13 @@ public class GpuDrivenTests : RenderGpuTest
 		}
 
 		Assert.AreEqual( 3, tables.FrameChunks );
+		for ( int f = 0; f < tables.FrameSlots * (GpuDrivenTables.IdleChunkTurns + 2); f++ )
+			tables.BeginFrame();
+
+		Assert.AreEqual( 0, tables.FrameChunks );
+		var resumed = tables.Allocate( 1024 );
+		Assert.IsTrue( Device.IsAlive( resumed.Buffer ) );
+		Assert.AreEqual( 1, tables.FrameChunks );
 		Device.WaitIdle();
 	}
 

@@ -1,7 +1,9 @@
+using Sdl = Borealis.Sdl.SdlApi;
 using NativeEngine;
 using Sandbox.Engine;
 using System;
 using System.Reflection;
+using System.Runtime.InteropServices;
 
 namespace EngineTests;
 
@@ -14,21 +16,21 @@ public unsafe class SdlGamepadsTests
 	[TestMethod]
 	public void InitializationRetriesWithoutAcquiringTheSubsystemTwice()
 	{
-		var init = Sdl.__N.globalSdl_InitSubSystem;
-		var quit = Sdl.__N.globalSdl_QuitSubSystem;
-		var load = Sdl.__N.globalSdl_AddGamepadMappingsFromFile;
-		var joystick = Sdl.__N.globalSdl_SetJoystickEventsEnabled;
-		var gamepad = Sdl.__N.globalSdl_SetGamepadEventsEnabled;
+		var init = Sdl.Calls.InitSubSystem;
+		var quit = Sdl.Calls.QuitSubSystem;
+		var load = Sdl.Calls.AddGamepadMappingsFromFile;
+		var joystick = Sdl.Calls.SetJoystickEventsEnabled;
+		var gamepad = Sdl.Calls.SetGamepadEventsEnabled;
 		var headless = Application.IsHeadless;
 		var mainThread = ThreadSafe.IsMainThread;
 		ThreadSafe.MarkMainThread();
 		try
 		{
-			Sdl.__N.globalSdl_InitSubSystem = &Init;
-			Sdl.__N.globalSdl_QuitSubSystem = &Quit;
-			Sdl.__N.globalSdl_AddGamepadMappingsFromFile = &Mappings;
-			Sdl.__N.globalSdl_SetJoystickEventsEnabled = &Events;
-			Sdl.__N.globalSdl_SetGamepadEventsEnabled = &Events;
+			Sdl.Calls.InitSubSystem = &Init;
+			Sdl.Calls.QuitSubSystem = &Quit;
+			Sdl.Calls.AddGamepadMappingsFromFile = &Mappings;
+			Sdl.Calls.SetJoystickEventsEnabled = &Events;
+			Sdl.Calls.SetGamepadEventsEnabled = &Events;
 			initializes = quits = mappings = 0;
 			SetHeadless( true );
 			SdlGamepads.Initialize();
@@ -53,19 +55,19 @@ public unsafe class SdlGamepadsTests
 		finally
 		{
 			SdlGamepads.Shutdown();
-			Sdl.__N.globalSdl_InitSubSystem = init;
-			Sdl.__N.globalSdl_QuitSubSystem = quit;
-			Sdl.__N.globalSdl_AddGamepadMappingsFromFile = load;
-			Sdl.__N.globalSdl_SetJoystickEventsEnabled = joystick;
-			Sdl.__N.globalSdl_SetGamepadEventsEnabled = gamepad;
+			Sdl.Calls.InitSubSystem = init;
+			Sdl.Calls.QuitSubSystem = quit;
+			Sdl.Calls.AddGamepadMappingsFromFile = load;
+			Sdl.Calls.SetJoystickEventsEnabled = joystick;
+			Sdl.Calls.SetGamepadEventsEnabled = gamepad;
 			SetHeadless( headless );
 			typeof( ThreadSafe ).GetField( "isMainThread", BindingFlags.NonPublic | BindingFlags.Static ).SetValue( null, mainThread );
 		}
 	}
 
 	static void SetHeadless( bool value ) => typeof( Application ).GetProperty( nameof( Application.IsHeadless ) ).SetValue( null, value );
-	static bool Init( Sdl.InitFlags flags ) { initializes++; return !failInit; }
-	static void Quit( Sdl.InitFlags flags ) => quits++;
-	static int Mappings( string path ) { mappings++; return failMappings ? -1 : 0; }
-	static void Events( bool enabled ) { }
+	[UnmanagedCallersOnly] static byte Init( uint flags ) { initializes++; return failInit ? (byte)0 : (byte)1; }
+	[UnmanagedCallersOnly] static void Quit( uint flags ) => quits++;
+	[UnmanagedCallersOnly] static int Mappings( byte* path ) { mappings++; return failMappings ? -1 : 0; }
+	[UnmanagedCallersOnly] static void Events( byte enabled ) { }
 }

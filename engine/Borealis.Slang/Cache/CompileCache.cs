@@ -19,25 +19,17 @@ internal static class CompileCache
 	static readonly Dictionary<string, string> identities = new( StringComparer.OrdinalIgnoreCase );
 
 	/// <summary>
-	/// The compiler's identity: <see cref="SlangCompiler.Version"/> (what this assembly makes of a source), the Slang it
-	/// drives (its build tag) and the optimizer after it (<see cref="SpirvOptimizer.Identity"/>). Not this assembly's build, so an
-	/// engine build, or a Debug build beside a Release one, keeps every entry whose inputs didn't change; nor the platform's
-	/// libraries, so the offline compiles the build makes on Windows are current on Linux and macOS, which ship them. Where
-	/// Slang isn't installed, the compiler <see cref="SlangOutput.Folder"/>'s records were made with (<see cref="SlangOutput.CompilerFile"/>).
+	/// Use the compiler version, Slang build tag and optimizer identity so offline entries work across platforms and
+	/// assembly rebuilds that produce the same shaders.
 	/// </summary>
 	public static string Identity( string slangDirectory )
 	{
 		lock ( identities )
 		{
 			if ( identities.TryGetValue( slangDirectory, out var known ) ) return known;
-			var compiler = InstalledCompiler( slangDirectory ) ?? SlangOutput.RecordedCompiler( SlangOutput.Folder ) ?? "slang none:none";
-			return identities[slangDirectory] = $"{SlangCompiler.Version}:{compiler}";
+			return identities[slangDirectory] = $"{SlangCompiler.Version}:slang {Native.SlangApi.BuildTag( slangDirectory ) ?? "none"}:{SpirvOptimizer.Identity( slangDirectory )}";
 		}
 	}
-
-	/// <summary>The Slang in <paramref name="slangDirectory"/> (its build tag) and the optimizer after it, or null when Slang isn't there.</summary>
-	internal static string InstalledCompiler( string slangDirectory ) =>
-		Native.SlangApi.BuildTag( slangDirectory ) is { } tag ? $"slang {tag}:{SpirvOptimizer.Identity( slangDirectory )}" : null;
 
 	internal static string Hash( string text ) => Convert.ToHexString( SHA256.HashData( Encoding.UTF8.GetBytes( text ) ) );
 
@@ -46,7 +38,10 @@ internal static class CompileCache
 	/// before; <paramref name="salt"/> when it's known already), the file's name and its text; whether it's the layout entry.
 	/// </summary>
 	public static string Key( string slangDirectory, ShaderTier tier, string path, string text, bool layout, string salt = null ) =>
-		Hash( $"{Format}|{Identity( slangDirectory )}|{tier}{salt ?? ShaderDeclaration.CacheSalt( text )}|{Path.GetFileName( path ).ToLowerInvariant()}|{layout}|{text}" );
+		KeyForIdentity( Identity( slangDirectory ), tier, path, text, layout, salt );
+
+	internal static string KeyForIdentity( string identity, ShaderTier tier, string path, string text, bool layout, string salt = null ) =>
+		Hash( $"{Format}|{identity}|{tier}{salt ?? ShaderDeclaration.CacheSalt( text )}|{Path.GetFileName( path ).ToLowerInvariant()}|{layout}|{text}" );
 
 	/// <summary>The file an entry for <paramref name="path"/> lives in, and the prefix every entry for that file shares.</summary>
 	static (string File, string Prefix) Place( string folder, string path, string key, bool layout )
@@ -65,7 +60,7 @@ internal static class CompileCache
 	public static CompiledShader Load( string folder, IReadOnlyList<SlangOutput> offline, DependencyPaths paths, string slangDirectory, ShaderTier tier, string path, string text, bool layout = false, ShaderDeclaration declaration = null, string salt = null )
 	{
 		var key = Key( slangDirectory, tier, path, text, layout, salt ?? (declaration is null ? null : ShaderDeclaration.CacheSalt( declaration )) );
-		CompiledShader Read( ReadOnlyMemory<byte> bytes, bool fromOffline ) => ShaderCacheFile.TryRead( bytes, fromOffline ? "" : key, paths.Resolve, ( r, dependencies ) => ShaderBinary.ReadShader( r, path, dependencies, fromOffline, null ), out var shader, fromOffline && OfflineCompiles.Trusted( offline, slangDirectory ) ) ? shader : null; // f&rtbox: OfflineCompiles.Trusted
+		CompiledShader Read( ReadOnlyMemory<byte> bytes, bool fromOffline ) => ShaderCacheFile.TryRead( bytes, fromOffline ? "" : key, paths.Resolve, ( r, dependencies ) => ShaderBinary.ReadShader( r, path, dependencies, fromOffline, SlangCompiler.InstanceHooks ), out var shader ) ? shader : null;
 
 		foreach ( var output in offline )
 		{

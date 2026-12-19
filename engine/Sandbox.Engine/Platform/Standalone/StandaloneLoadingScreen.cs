@@ -27,14 +27,14 @@ internal static class StandaloneLoadingScreen
 	/// Frames under this long count as the game having settled, and need to for this long before it fades.
 	/// </summary>
 	const float SmoothFrame = 0.05f;
-	const float SettleTime = 0.1f; // f&rtbox: deliberately shorter than upstream's 0.3, so the game isn't kept covered
+	const float SettleTime = 0.3f;
 
 	/// <summary>
 	/// Fade out after this long anyway, rather than staying up over a game that never settles.
 	/// </summary>
 	const float GiveUpTime = 8f;
 
-	const float FadeTime = 0.15f; // f&rtbox: deliberately shorter than upstream's 0.4
+	const float FadeTime = 0.4f;
 
 	static Texture image;
 	static bool imageLoaded;
@@ -47,14 +47,9 @@ internal static class StandaloneLoadingScreen
 	static RealTimeSince sinceUnsettled;
 	static RealTimeSince sinceTick;
 
-	static bool IsActive => Frtbox.GameClient.ShowsOnlyTheGame && !Application.IsHeadless;
+	static bool IsActive => Application.IsStandalone && !Application.IsHeadless;
 
 	static bool IsLoading => Standalone.IsLoadingGame || LoadingScreen.IsVisible;
-
-	/// <summary>
-	/// It's drawn over the game: loading, or still fading out.
-	/// </summary>
-	internal static bool IsShowing => IsActive && opacity > 0;
 
 	/// <summary>
 	/// Take over from the startup splash once the game has its window, carrying its bar on.
@@ -63,7 +58,6 @@ internal static class StandaloneLoadingScreen
 	{
 		shownProgress = splashProgress;
 		loadStart = Math.Max( loadStart, splashProgress );
-		SdlGamepads.Initialize(); // f&rtbox: enumerating gamepads holds a frame, here under the load rather than at the engine loop's 30th frame, which a quick start reaches after the reveal
 	}
 
 	/// <summary>
@@ -132,7 +126,7 @@ internal static class StandaloneLoadingScreen
 		}
 
 		// Ease along rather than jump. Steps are capped, so after a stall it carries on from where it was.
-		shownProgress = shownProgress.LerpTo( target, 1 - MathF.Exp( -Math.Min( frameTime, 0.1f ) * (loading ? 8 : 24) ) ); // f&rtbox: once loaded the bar fills three times faster than upstream's, deliberately
+		shownProgress = shownProgress.LerpTo( target, 1 - MathF.Exp( -Math.Min( frameTime, 0.1f ) * 8 ) );
 	}
 
 	/// <summary>
@@ -147,14 +141,14 @@ internal static class StandaloneLoadingScreen
 	{
 		try
 		{
-			if ( !EngineFileSystem.Root.FileExists( GameStartupWindow.LogoPath ) ) return null;
+			if ( !EngineFileSystem.Root.FileExists( StartupSplashLayout.LogoPath ) ) return null;
 
-			using var bitmap = Bitmap.CreateFromFile( EngineFileSystem.Root, GameStartupWindow.LogoPath );
+			using var bitmap = Bitmap.CreateFromFile( EngineFileSystem.Root, StartupSplashLayout.LogoPath );
 			return bitmap is { IsValid: true } ? bitmap.ToTexture( false ) : null;
 		}
 		catch ( Exception exception )
 		{
-			Log.Warning( exception, $"Couldn't load the startup image: {GameStartupWindow.LogoPath}" );
+			Log.Warning( exception, $"Couldn't load the startup image: {StartupSplashLayout.LogoPath}" );
 			return null;
 		}
 	}
@@ -173,13 +167,12 @@ internal static class StandaloneLoadingScreen
 
 		if ( image is { IsValid: true } texture )
 		{
-			var (x, y, w, h) = GameStartupWindow.LogoRect( width, height, texture.Width, texture.Height );
+			var (x, y, w, h) = StartupSplashLayout.LogoRect( width, height, texture.Width, texture.Height );
 			Graphics.Attributes.Set( "Texture", texture );
 			Graphics.DrawQuad( new Rect( x, y, w, h ), Material.UI.Basic, Color.White.WithAlpha( opacity ) );
 		}
 
-		var (barX, barY, barWidth, barHeight) = GameStartupWindow.BarRect( width, height );
-		Frtbox.GameClient.DrawLoadingStatus( width, height, barY, opacity ); // f&rtbox: a client has no menu's loading overlay to say what is loading
+		var (barX, barY, barWidth, barHeight) = StartupSplashLayout.BarRect( width, height );
 		Graphics.DrawRoundedRectangle( new Rect( barX, barY, barWidth, barHeight ), TrackColor.WithAlpha( opacity ) );
 
 		var filled = (int)(barWidth * shownProgress);

@@ -78,6 +78,10 @@ public class NetworkTest
 		var previousInstance = IGameInstance.Current;
 		var previousSceneName = GameNetworkSystem.CurrentSceneName;
 		var wasPlaying = Game.IsPlaying;
+
+		// Up, the snapshot would wait for a frame to draw it
+		LoadingScreen.IsVisible = false;
+
 		string[] stages = ["OnDestroy", "receive", "AfterLoad", "OnStart", "reapply", "SceneLoaded", "OnClientInitialize"];
 		var observed = new List<string>();
 		Scene replacement = null;
@@ -292,6 +296,7 @@ public class NetworkTest
 	[DataRow( NetworkFlags.NoPositionSync )]
 	[DataRow( NetworkFlags.NoRotationSync )]
 	[DataRow( NetworkFlags.NoScaleSync )]
+	[DataRow( NetworkFlags.NoTransformSync )]
 	public void ProxyKeepsUnsyncedComponentLocal( NetworkFlags flags )
 	{
 		Assert.IsNotNull( TypeLibrary.GetType<ModelRenderer>(), "TypeLibrary hasn't been given the game assembly" );
@@ -1206,6 +1211,53 @@ public class NetworkTest
 		}
 	}
 
+	[TestMethod]
+	public void SceneChangeWaitsForWorkshopMapBeforeApplyingSnapshot()
+	{
+		using var scope = new Scene().Push();
+		using var peers = new ClientAndHost( TypeLibrary );
+		peers.BecomeClient();
+		using var mainThread = Sandbox.Tasks.SyncContext.Scope( Sandbox.Tasks.SyncContext.MainThread );
+		var previousTasks = LoadingScreen.Tasks.ToList();
+		using var restoreTasks = new Sandbox.Utility.DisposeAction( () => LoadingScreen.UpdateLoadingTasks( previousTasks ) );
+
+		var previous = WorkshopItems.Current;
+		var download = new TaskCompletionSource<WorkshopFileSystem>( TaskCreationOptions.RunContinuationsAsynchronously );
+		var items = WorkshopItems.Current = new WorkshopItems( ( id, token ) => download.Task );
+		try
+		{
+			var loadId = Guid.NewGuid();
+			var sceneId = Game.ActiveScene.Id;
+			peers.Client.Messages.Clear();
+			LoadingScreen.SkipIntro();
+			peers.Client.SendMessage( new LoadSceneBeginMsg { Id = loadId, SceneId = sceneId } );
+			peers.ProcessMessages();
+
+			// Up, the snapshot would wait for a frame to draw it
+			LoadingScreen.IsVisible = false;
+
+			var entry = items.StringTable.Set( "7003", new WorkshopItems.ItemInfo { Id = 7003, TypeName = "map", ResourcesReady = true } );
+			var install = items.InstallAsync( entry );
+			var msg = new LoadSceneSnapshotMsg { Id = loadId, SceneId = sceneId, Map = "7003", Snapshot = SnapshotMsg.Create() };
+			var handling = SceneNetworkSystem.Instance.OnLoadSceneSnapshotMsg( msg, peers.Host, default );
+			Assert.IsFalse( handling.IsCompleted );
+			Assert.IsNull( Game.ActiveScene );
+
+			download.SetException( new System.IO.IOException( "Map unavailable" ) );
+			var failure = Assert.ThrowsException<AggregateException>( () =>
+				Sandbox.Tasks.SyncContext.RunBlocking( handling.WaitAsync( TimeSpan.FromSeconds( 5 ) ) ) );
+			Assert.IsInstanceOfType<DisconnectException>( failure.GetBaseException() );
+			Assert.IsFalse( Sandbox.Tasks.SyncContext.RunBlocking( install ) );
+			Assert.IsNull( Game.ActiveScene );
+			Assert.IsFalse( peers.Host.Messages.Any( x => x.Payload is SceneLoadedMsg ) );
+		}
+		finally
+		{
+			WorkshopItems.Current = previous;
+			items.Clear();
+		}
+	}
+
 	/// <summary>
 	/// A cancelled scene change is a load failure while its network session is live.
 	/// During or after disconnect it should finish quietly, even if another session is current.
@@ -1231,6 +1283,9 @@ public class NetworkTest
 		peers.Client.SendMessage( new LoadSceneBeginMsg { Id = loadId, SceneId = sceneId } );
 		peers.ProcessMessages();
 		Assert.IsNull( Game.ActiveScene, "The matching scene-load begin must be processed before its snapshot" );
+
+		// Up, the snapshot would wait for a frame to draw it
+		LoadingScreen.IsVisible = false;
 
 		var msg = new LoadSceneSnapshotMsg { Id = loadId, SceneId = sceneId, Snapshot = SnapshotMsg.Create() };
 		var handling = SceneNetworkSystem.Instance.OnLoadSceneSnapshotMsg( msg, peers.Host, default );

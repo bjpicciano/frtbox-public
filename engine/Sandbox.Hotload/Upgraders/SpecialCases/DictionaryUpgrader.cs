@@ -33,6 +33,9 @@ internal abstract partial class BaseDictionaryUpgrader( Type genericTypeDefiniti
 	}
 
 	protected override object GetKey( DictionaryEntry item ) => item.Key;
+	protected override DictionaryEntry UpgradeItem( DictionaryEntry item ) =>
+		new( GetNewInstance( item.Key )!, GetNewInstance( item.Value ) );
+
 	protected override ICollectionWrapper Wrap( object collection )
 	{
 		if ( WrapCached( collection ) is { } wrapped ) return wrapped; // f&rtbox: as BaseSetUpgrader.Wrap

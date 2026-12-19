@@ -1,3 +1,4 @@
+using Sdl = Borealis.Sdl.SdlApi;
 using NativeEngine;
 using Sandbox.Engine;
 using Sandbox.UI;
@@ -238,29 +239,29 @@ public unsafe class WindowInputTests
 
 	static void WithInput( Action test )
 	{
-		var disableScreensaver = Sdl.__N.globalSdl_DisableScreenSaver;
-		var enableScreensaver = Sdl.__N.globalSdl_EnableScreenSaver;
+		var disableScreensaver = Sdl.Calls.DisableScreenSaver;
+		var enableScreensaver = Sdl.Calls.EnableScreenSaver;
 		var tools = IToolsDll.Current;
 		var applicationActive = Native.QApp.__N.qApp_IsApplicationActive;
-		var keyboard = Sdl.__N.globalSdl_GetKeyboardFocus;
+		var keyboard = Sdl.Calls.GetKeyboardFocus;
 		IToolsDll.Current = (IToolsDll)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject( typeof( ToolsDll ) );
 		var saved1 = g_pToolFramework2.__N.g_pTlFrmwrk2_SetOverrideCursor;
-		var saved4 = Sdl.__N.globalSdl_CreateSystemCursor;
-		var saved5 = Sdl.__N.globalSdl_DestroyCursor;
-		var saved6 = Sdl.__N.globalSdl_SetCursor;
-		var saved7 = Sdl.__N.globalSdl_ShowCursor;
-		var saved8 = Sdl.__N.globalSdl_HideCursor;
-		var saved9 = Sdl.__N.globalSdl_GetWindowRelativeMouseMode;
-		var saved10 = Sdl.__N.globalSdl_SetWindowRelativeMouseMode;
-		var saved11 = Sdl.__N.globalSdl_StartTextInput;
-		var saved12 = Sdl.__N.globalSdl_StopTextInput;
-		var saved13 = Sdl.__N.globalSdl_SetTextInputArea;
-		var saved14 = Sdl.__N.globalSdl_GetWindowPosition;
-		var createSurface = Sdl.__N.globalSdl_CreateSurfaceFrom;
-		var destroySurface = Sdl.__N.globalSdl_DestroySurface;
-		var createColor = Sdl.__N.globalSdl_CreateColorCursor;
-		var mouseState = Sdl.__N.globalSdl_GetMouseState;
-		var warpMouse = Sdl.__N.globalSdl_WarpMouseInWindow;
+		var saved4 = Sdl.Calls.CreateSystemCursor;
+		var saved5 = Sdl.Calls.DestroyCursor;
+		var saved6 = Sdl.Calls.SetCursor;
+		var saved7 = Sdl.Calls.ShowCursor;
+		var saved8 = Sdl.Calls.HideCursor;
+		var saved9 = Sdl.Calls.GetWindowRelativeMouseMode;
+		var saved10 = Sdl.Calls.SetWindowRelativeMouseMode;
+		var saved11 = Sdl.Calls.StartTextInput;
+		var saved12 = Sdl.Calls.StopTextInput;
+		var saved13 = Sdl.Calls.SetTextInputArea;
+		var saved14 = Sdl.Calls.GetWindowPosition;
+		var createSurface = Sdl.Calls.CreateSurfaceFrom;
+		var destroySurface = Sdl.Calls.DestroySurface;
+		var createColor = Sdl.Calls.CreateColorCursor;
+		var mouseState = Sdl.Calls.GetMouseState;
+		var warpMouse = Sdl.Calls.WarpMouseInWindow;
 		var unitTest = Application.IsUnitTest;
 		var wasMainThread = ThreadSafe.IsMainThread;
 		var headless = Application.IsHeadless;
@@ -269,30 +270,30 @@ public unsafe class WindowInputTests
 		Application.IsUnitTest = false;
 		try
 		{
-			Sdl.__N.globalSdl_DisableScreenSaver = &DisableScreensaver;
-			Sdl.__N.globalSdl_EnableScreenSaver = &EnableScreensaver;
+			Sdl.Calls.DisableScreenSaver = &DisableScreensaver;
+			Sdl.Calls.EnableScreenSaver = &EnableScreensaver;
 			screensaverDisables = screensaverEnables = 0;
 			Native.QApp.__N.qApp_IsApplicationActive = &ApplicationActive;
-			Sdl.__N.globalSdl_GetKeyboardFocus = &KeyboardFocus;
+			Sdl.Calls.GetKeyboardFocus = &KeyboardFocus;
 			keyboardFocus = IntPtr.Zero;
 			appActive = true;
 			g_pToolFramework2.__N.g_pTlFrmwrk2_SetOverrideCursor = &Override;
-			Sdl.__N.globalSdl_CreateSystemCursor = &CreateCursor;
-			Sdl.__N.globalSdl_DestroyCursor = &DestroyCursor;
-			Sdl.__N.globalSdl_SetCursor = &SetCursor;
-			Sdl.__N.globalSdl_ShowCursor = &Show;
-			Sdl.__N.globalSdl_HideCursor = &Hide;
-			Sdl.__N.globalSdl_GetWindowRelativeMouseMode = &GetRelative;
-			Sdl.__N.globalSdl_SetWindowRelativeMouseMode = &SetRelative;
-			Sdl.__N.globalSdl_StartTextInput = &StartText;
-			Sdl.__N.globalSdl_StopTextInput = &StopText;
-			Sdl.__N.globalSdl_SetTextInputArea = &SetArea;
-			Sdl.__N.globalSdl_GetWindowPosition = &Position;
-			Sdl.__N.globalSdl_CreateSurfaceFrom = &CreateSurface;
-			Sdl.__N.globalSdl_DestroySurface = &DestroySurface;
-			Sdl.__N.globalSdl_CreateColorCursor = &CreateColor;
-			Sdl.__N.globalSdl_GetMouseState = &MouseState;
-			Sdl.__N.globalSdl_WarpMouseInWindow = &WarpMouse;
+			Sdl.Calls.CreateSystemCursor = &CreateCursor;
+			Sdl.Calls.DestroyCursor = &DestroyCursor;
+			Sdl.Calls.SetCursor = &SetCursor;
+			Sdl.Calls.ShowCursor = &Show;
+			Sdl.Calls.HideCursor = &Hide;
+			Sdl.Calls.GetWindowRelativeMouseMode = &GetRelative;
+			Sdl.Calls.SetWindowRelativeMouseMode = &SetRelative;
+			Sdl.Calls.StartTextInput = &StartText;
+			Sdl.Calls.StopTextInput = &StopText;
+			Sdl.Calls.SetTextInputArea = &SetArea;
+			Sdl.Calls.GetWindowPosition = &Position;
+			Sdl.Calls.CreateSurfaceFrom = &CreateSurface;
+			Sdl.Calls.DestroySurface = &DestroySurface;
+			Sdl.Calls.CreateColorCursor = &CreateColor;
+			Sdl.Calls.GetMouseState = &MouseState;
+			Sdl.Calls.WarpMouseInWindow = &WarpMouse;
 			PanelWindows.CaptureWindow = null;
 			PanelWindows.SkipNextCaptureDelta = false;
 			surfacesDestroyed = 0;
@@ -307,48 +308,48 @@ public unsafe class WindowInputTests
 		finally
 		{
 			WindowInput.Shutdown();
-			Sdl.__N.globalSdl_DisableScreenSaver = disableScreensaver;
-			Sdl.__N.globalSdl_EnableScreenSaver = enableScreensaver;
+			Sdl.Calls.DisableScreenSaver = disableScreensaver;
+			Sdl.Calls.EnableScreenSaver = enableScreensaver;
 			g_pToolFramework2.__N.g_pTlFrmwrk2_SetOverrideCursor = saved1;
-			Sdl.__N.globalSdl_CreateSystemCursor = saved4;
-			Sdl.__N.globalSdl_DestroyCursor = saved5;
-			Sdl.__N.globalSdl_SetCursor = saved6;
-			Sdl.__N.globalSdl_ShowCursor = saved7;
-			Sdl.__N.globalSdl_HideCursor = saved8;
-			Sdl.__N.globalSdl_GetWindowRelativeMouseMode = saved9;
-			Sdl.__N.globalSdl_SetWindowRelativeMouseMode = saved10;
-			Sdl.__N.globalSdl_StartTextInput = saved11;
-			Sdl.__N.globalSdl_StopTextInput = saved12;
-			Sdl.__N.globalSdl_SetTextInputArea = saved13;
-			Sdl.__N.globalSdl_GetWindowPosition = saved14;
-			Sdl.__N.globalSdl_CreateSurfaceFrom = createSurface;
-			Sdl.__N.globalSdl_DestroySurface = destroySurface;
-			Sdl.__N.globalSdl_CreateColorCursor = createColor;
-			Sdl.__N.globalSdl_GetMouseState = mouseState;
-			Sdl.__N.globalSdl_WarpMouseInWindow = warpMouse;
+			Sdl.Calls.CreateSystemCursor = saved4;
+			Sdl.Calls.DestroyCursor = saved5;
+			Sdl.Calls.SetCursor = saved6;
+			Sdl.Calls.ShowCursor = saved7;
+			Sdl.Calls.HideCursor = saved8;
+			Sdl.Calls.GetWindowRelativeMouseMode = saved9;
+			Sdl.Calls.SetWindowRelativeMouseMode = saved10;
+			Sdl.Calls.StartTextInput = saved11;
+			Sdl.Calls.StopTextInput = saved12;
+			Sdl.Calls.SetTextInputArea = saved13;
+			Sdl.Calls.GetWindowPosition = saved14;
+			Sdl.Calls.CreateSurfaceFrom = createSurface;
+			Sdl.Calls.DestroySurface = destroySurface;
+			Sdl.Calls.CreateColorCursor = createColor;
+			Sdl.Calls.GetMouseState = mouseState;
+			Sdl.Calls.WarpMouseInWindow = warpMouse;
 			PanelWindows.CaptureWindow = null;
 			PanelWindows.CaptureDelta = 0;
 			PanelWindows.SkipNextCaptureDelta = false;
 			IToolsDll.Current = tools;
 			Native.QApp.__N.qApp_IsApplicationActive = applicationActive;
-			Sdl.__N.globalSdl_GetKeyboardFocus = keyboard;
+			Sdl.Calls.GetKeyboardFocus = keyboard;
 			Application.IsUnitTest = unitTest;
 			typeof( Application ).GetProperty( nameof( Application.IsHeadless ) ).SetValue( null, headless );
 			typeof( ThreadSafe ).GetField( "isMainThread", BindingFlags.NonPublic | BindingFlags.Static ).SetValue( null, wasMainThread );
 		}
 	}
 
-	static uint MouseState( out float x, out float y ) { x = 12; y = 34; return 0; }
-	static void WarpMouse( IntPtr window, float x, float y ) => warp = ((int)window, x, y);
-	static bool DisableScreensaver() { screensaverDisables++; return true; }
-	static bool EnableScreensaver() { screensaverEnables++; return true; }
+	[UnmanagedCallersOnly] static uint MouseState( float* x, float* y ) { *x = 12; *y = 34; return 0; }
+	[UnmanagedCallersOnly] static void WarpMouse( nint window, float x, float y ) => warp = ((int)window, x, y);
+	[UnmanagedCallersOnly] static byte DisableScreensaver() { screensaverDisables++; return 1; }
+	[UnmanagedCallersOnly] static byte EnableScreensaver() { screensaverEnables++; return 1; }
 
-	static IntPtr CreateSurface( int width, int height, uint format, IntPtr pixels, int pitch ) => (IntPtr)500;
-	static void DestroySurface( IntPtr surface ) => surfacesDestroyed++;
-	static IntPtr CreateColor( IntPtr surface, int x, int y ) { hotspot = (x, y); return failColor ? IntPtr.Zero : (IntPtr)600; }
+	[UnmanagedCallersOnly] static nint CreateSurface( int width, int height, uint format, nint pixels, int pitch ) => (IntPtr)500;
+	[UnmanagedCallersOnly] static void DestroySurface( nint surface ) => surfacesDestroyed++;
+	[UnmanagedCallersOnly] static nint CreateColor( nint surface, int x, int y ) { hotspot = (x, y); return failColor ? IntPtr.Zero : (IntPtr)600; }
 
 	[UnmanagedCallersOnly] static int ApplicationActive() => appActive ? 1 : 0;
-	static IntPtr KeyboardFocus() => keyboardFocus;
+	[UnmanagedCallersOnly] static IntPtr KeyboardFocus() => keyboardFocus;
 
 	static void SetActivation( bool value )
 	{
@@ -356,15 +357,15 @@ public unsafe class WindowInputTests
 		WindowInput.UpdateApplicationState();
 	}
 	[UnmanagedCallersOnly] static void Override( int value ) => overrideCalls++;
-	static IntPtr CreateCursor( Sdl.SystemCursor type ) { creates++; return (IntPtr)(100 + (long)type); }
-	static void DestroyCursor( IntPtr cursor ) => destroys++;
-	static bool SetCursor( IntPtr cursor ) { selected = cursor; return true; }
-	static bool Show() { shows++; return true; }
-	static bool Hide() { hides++; return true; }
-	static bool GetRelative( IntPtr window ) => relative && relativeWindow == window;
-	static bool SetRelative( IntPtr window, bool value ) { if ( failCapture ) return false; relativeWindow = window; relative = value; return true; }
-	static bool StartText( IntPtr window ) { starts++; textWindow = window; return true; }
-	static bool StopText( IntPtr window ) { stops++; textWindow = window; return true; }
-	static bool SetArea( IntPtr window, ref Sdl.Rect area, int cursor ) { textWindow = window; textArea = area; return true; }
-	static bool Position( IntPtr window, out int x, out int y ) { x = window == (IntPtr)20 ? 40 : 10; y = window == (IntPtr)20 ? 60 : 20; return true; }
+	[UnmanagedCallersOnly] static nint CreateCursor( int type ) { creates++; return (IntPtr)(100 + type); }
+	[UnmanagedCallersOnly] static void DestroyCursor( nint cursor ) => destroys++;
+	[UnmanagedCallersOnly] static byte SetCursor( nint cursor ) { selected = cursor; return 1; }
+	[UnmanagedCallersOnly] static byte Show() { shows++; return 1; }
+	[UnmanagedCallersOnly] static byte Hide() { hides++; return 1; }
+	[UnmanagedCallersOnly] static byte GetRelative( nint window ) => relative && relativeWindow == window ? (byte)1 : (byte)0;
+	[UnmanagedCallersOnly] static byte SetRelative( nint window, byte value ) { if ( failCapture ) return 0; relativeWindow = window; relative = value != 0; return 1; }
+	[UnmanagedCallersOnly] static byte StartText( nint window ) { starts++; textWindow = window; return 1; }
+	[UnmanagedCallersOnly] static byte StopText( nint window ) { stops++; textWindow = window; return 1; }
+	[UnmanagedCallersOnly] static byte SetArea( nint window, Sdl.Rect* area, int cursor ) { textWindow = window; textArea = *area; return 1; }
+	[UnmanagedCallersOnly] static byte Position( nint window, int* x, int* y ) { *x = window == (IntPtr)20 ? 40 : 10; *y = window == (IntPtr)20 ? 60 : 20; return 1; }
 }

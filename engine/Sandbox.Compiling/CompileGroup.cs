@@ -44,6 +44,12 @@ public partial class CompileGroup : IDisposable // f&rtbox: partial, for Frtbox/
 	/// </summary>
 	public bool AllowFastHotload { get; set; } = false;
 
+	/// <summary>Optimize received code without changing the archive's preprocessor symbols.</summary>
+	internal bool OptimizeArchives { get; init; }
+
+	/// <summary>Game clients and servers rebuild from source without keeping Roslyn state for edits.</summary>
+	internal bool IsRuntime { get; init; }
+
 	/// <summary>
 	/// Returns true if build was successful
 	/// </summary>
@@ -93,8 +99,12 @@ public partial class CompileGroup : IDisposable // f&rtbox: partial, for Frtbox/
 	/// </summary>
 	public void Dispose()
 	{
-		_compilers.Clear();
+		// Each compiler removes itself. Leaving it for finalization keeps its Roslyn state alive through the next GC.
+		foreach ( var compiler in _compilers.ToArray() )
+			compiler.Dispose();
+
 		_recompileList.Clear();
+		BuildResult = default;
 
 		log.Trace( "Dispose" );
 	}

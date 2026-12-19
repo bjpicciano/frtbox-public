@@ -25,7 +25,10 @@ public static class LoadingView
 	/// <summary>
 	/// The title of the current loading step.
 	/// </summary>
-	public static string Title => LoadingScreen.Title;
+	public static string Title => ShaderStatus ?? LoadingScreen.Title;
+
+	/// <summary>Shader work running concurrently with the current loading step or download.</summary>
+	public static string ShaderStatus => LoadingScreen.ShaderStatus;
 
 	/// <summary>
 	/// Additional detail about the current step.
@@ -84,6 +87,20 @@ public static class LoadingView
 
 			return downloads;
 		}
+	}
+
+	/// <summary>
+	/// Weight progress by bytes when every size is known, otherwise count each download equally.
+	/// </summary>
+	internal static (double Size, double Fraction, double Mbps) GetProgress( IReadOnlyList<Download> downloads )
+	{
+		if ( downloads.Count == 0 ) return default;
+
+		var size = downloads.All( x => x.Size > 0 ) ? downloads.Sum( x => x.Size ) : 0;
+		var fraction = size > 0
+			? downloads.Sum( x => x.Size * Math.Clamp( x.Fraction, 0, 1 ) ) / size
+			: downloads.Average( x => Math.Clamp( x.Fraction, 0, 1 ) );
+		return (size, fraction, downloads.Where( x => !x.Complete ).Sum( x => x.Mbps ));
 	}
 
 	/// <summary>

@@ -38,7 +38,7 @@ public static partial class Json
 		var context = GlobalContext.Current;
 		var typeLibrary = context.TypeLibrary;
 
-		var options = new JsonSerializerOptions( JsonSerializerOptions.Default );
+		var options = new JsonSerializerOptions( PanelAppJsonContext.WithFallback );
 		options.WriteIndented = true;
 		options.PropertyNameCaseInsensitive = true;
 		options.NumberHandling = JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.AllowNamedFloatingPointLiterals;
@@ -46,6 +46,13 @@ public static partial class Json
 		options.ReadCommentHandling = JsonCommentHandling.Skip;
 		options.MaxDepth = 512;
 		options.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+
+		if ( Application.IsStandalonePanelBuild )
+		{
+			context.JsonSerializerOptions = options;
+			BaseFileSystem.JsonSerializerOptions = options;
+			return;
+		}
 
 		options.Converters.Add( new JsonStringEnumConverter( null, true ) );
 		options.Converters.Add( new BinaryConvert() );
@@ -72,10 +79,18 @@ public static partial class Json
 		context.JsonSerializerOptions = options;
 		BaseFileSystem.JsonSerializerOptions = options;
 
-		if ( typeLibrary is not null )
+		if ( typeLibrary is null ) return;
+
+		// The menu needs metadata for only a fraction of the engine. Let it populate on use.
+		// The game warms its options after loading the package and adding its types.
+		if ( !Application.IsEditor && !Application.IsStandalone && !Application.IsHeadless && !Application.IsUnitTest )
 		{
-			PopulateReflectionCache( typeLibrary );
+			StopWarmUp();
+			options.MakeReadOnly();
+			return;
 		}
+
+		PopulateReflectionCache( typeLibrary );
 	}
 
 	/// <summary>

@@ -7,6 +7,9 @@ namespace Borealis.Vulkan;
 /// </summary>
 public static class ShaderAbi
 {
+	/// <summary>The globals member prefix for dynamic combos evaluated at run time.</summary>
+	public const string RuntimeComboPrefix = "__combo_";
+
 	/// <summary>Vertex (and compute) shader resources: each stage's resources without an explicit space.</summary>
 	public const int VertexSet = 0;
 
@@ -24,7 +27,7 @@ public static class ShaderAbi
 
 	/// <summary>
 	/// <c>g_viewSet</c> (<c>Slot 2</c>): a view's environment (fog, lighting config, sun, cluster grid), lights, decals,
-	/// shadows, cluster lists, volumes and light modulators, bound once per view (<see cref="ViewSetBindings"/>, <c>scenesystem/viewdescriptorset.h</c>).
+	/// shadows, cluster lists, volumes and light modulators, bound once per view (<see cref="ViewSetBindings"/>).
 	/// </summary>
 	public const int ViewSet = 5;
 
@@ -32,7 +35,7 @@ public static class ShaderAbi
 	public const int SetCount = 6;
 
 	/// <summary>
-	/// The view set's bindings, as <c>g_ViewDescriptorSetEntries</c> (<c>scenesystem/viewdescriptorset.h</c>) lays them out:
+	/// The view set's bindings:
 	/// each binding and the render attribute it's filled from. Constant buffers at <c>b#</c>, read-only buffers at
 	/// <c>t#</c>.
 	/// </summary>

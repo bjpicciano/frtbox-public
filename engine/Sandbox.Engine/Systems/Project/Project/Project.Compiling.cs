@@ -38,6 +38,9 @@ public partial class Project
 
 	private void UpdateCompiler()
 	{
+		// The launcher may save upgraded project metadata, but compilation belongs to the editor it launches.
+		if ( Application.IsStandalonePanelBuild ) return;
+
 		// Use shipped assemblies when present.
 		if ( Active && LoadPrecompiled() )
 			return;
@@ -103,6 +106,11 @@ public partial class Project
 
 			Compiler = CompileGroup.CreateCompiler( compilerName, codePath, compilerSettings );
 			ConfigureAssemblyCache( Compiler );
+			if ( IsRetailGameClient && BundledProjectPath( ConfigFilePath ) is { } bundled )
+			{
+				Compiler.PrecompiledAssemblyPath = Path.Combine( GetRootPath(), ".bin", $"{Compiler.AssemblyName}.dll" );
+				Compiler.AllowPrecompiledFallback = bundled == SandboxProject;
+			}
 
 			Compiler.GeneratedCode.AppendLine( $"global using Microsoft.AspNetCore.Components;" );
 			Compiler.GeneratedCode.AppendLine( $"global using Microsoft.AspNetCore.Components.Rendering;" );
@@ -112,6 +120,7 @@ public partial class Project
 			{
 				Compiler.GeneratedCode.AppendLine( $"global using static Sandbox.Internal.GlobalToolsNamespace;" );
 				Compiler.AddReference( "Sandbox.Tools" );
+				Compiler.AddReference( "Sandbox.Desktop" );
 				Compiler.AddReference( "Sandbox.Compiling" );
 				Compiler.AddReference( "System.Diagnostics.Process" );
 				Compiler.AddReference( "System.Net.WebSockets" );
@@ -160,7 +169,7 @@ public partial class Project
 			}
 
 			// A typed class per Slang surface in the project's assets, from its reflection, carried in the archive
-			if ( HasAssetsPath() )
+			if ( HasAssetsPath() && (Config.Type != "mount" || Application.IsEditor) )
 			{
 				var assets = GetAssetsPath();
 				Compiler.AdditionalFilesProvider = () => SurfaceDescriptions( assets );
@@ -223,6 +232,7 @@ public partial class Project
 		EditorCompiler.AddToolBaseReference();
 
 		EditorCompiler.AddReference( "Sandbox.Tools" );
+		EditorCompiler.AddReference( "Sandbox.Desktop" );
 		EditorCompiler.AddReference( "Sandbox.Compiling" );
 		EditorCompiler.AddReference( "System.Diagnostics.Process" );
 		EditorCompiler.AddReference( "System.Net.WebSockets" );
@@ -310,6 +320,21 @@ public partial class Project
 	/// </summary>
 	private bool LoadPrecompiled()
 	{
+		// Old menu sources can survive an update. Don't include them in a cache lookup or compile.
+		if ( IsRetailGameClient && BundledProjectPath( ConfigFilePath ) == MenuProject )
+		{
+			const string dll = "package.local.menu.dll";
+			var path = Path.Combine( GetRootPath(), ".bin", dll );
+			if ( !File.Exists( path ) )
+				throw new FileNotFoundException( "Missing retail menu DLL. Verify the installation or run SboxBuild build-addons --seed-only.", path );
+
+			var bytes = File.ReadAllBytes( path );
+			AssemblyFileSystem.CreateDirectory( "/.bin" );
+			AssemblyFileSystem.WriteAllBytes( $"/.bin/{dll}", bytes );
+			Log.Info( $"Loaded shipped {dll}" );
+			return true;
+		}
+
 		// Only load precompiled .bin assemblies in Retail; Developer builds compile with live hotload.
 		if ( !Application.IsRetail || Application.IsEditor || Application.IsUnitTest || Application.IsHeadless || !CanLoadFlatAssemblies( ConfigFilePath, Application.IsStandalone ) )
 			return false;
@@ -347,10 +372,12 @@ public partial class Project
 			.Select( d => new CodeArchive.AdditionalFile( d.Description, "surfaces/" + System.IO.Path.ChangeExtension( d.Path, Generator.SurfaceClassWriter.Extension ) ) );
 	}
 
-	static bool IsRetailGameClient => !Application.IsEditor && !Application.IsUnitTest && // f&rtbox: every game client is a retail one, there being no developer build of it: it builds the game optimized, as a retail client does
+	internal static bool IsRetailGameClient => Application.IsRetail && !Application.IsEditor && !Application.IsUnitTest &&
 		!Application.IsHeadless && !Application.IsStandalone;
 
-	internal static string ShippedAssemblyCachePath => EngineFileSystem.Root.GetFullPath( AssemblyCacheLayout.ShippedDirectory );
+	internal const string MenuProject = "addons/menu/.sbproj";
+	internal const string SandboxProject = "addons/sandbox/sandbox.sbproj";
+	internal static readonly IReadOnlyList<string> BundledProjects = [MenuProject, SandboxProject, "addons/benchmark/benchmark.sbproj"];
 
 	internal static void ConfigureAssemblyCache( Compiler compiler )
 	{
@@ -361,16 +388,19 @@ public partial class Project
 		if ( Application.IsRetail && !Application.IsEditor )
 			compiler.UseAbsoluteSourcePaths = false;
 
-		var local = EngineFileSystem.Root.GetFullPath( AssemblyCacheLayout.LocalDirectory );
-		compiler.DiskCache = new AssemblyDiskCache( ShippedAssemblyCachePath, local );
+		var local = EngineFileSystem.Root.GetFullPath( AssemblyDiskCache.LocalDirectory );
+		compiler.DiskCache = new AssemblyDiskCache( local );
+		if ( compiler.Group.IsRuntime ) compiler.TrimBuildMemory = ClosedGameMemory.TrimBuildMemory;
 	}
 
 	internal static bool CanLoadFlatAssemblies( string configFile, bool standalone ) => standalone || !IsBundledProjectPath( configFile );
 
-	internal static bool IsBundledProjectPath( string projectPath )
+	internal static bool IsBundledProjectPath( string projectPath ) => BundledProjectPath( projectPath ) is not null;
+
+	internal static string BundledProjectPath( string projectPath )
 	{
 		var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 		var config = NormalizeConfigFilePath( projectPath );
-		return AssemblyCacheLayout.BundledProjects.Any( path => string.Equals( config, NormalizeConfigFilePath( EngineFileSystem.Root.GetFullPath( path ) ), comparison ) );
+		return BundledProjects.FirstOrDefault( path => string.Equals( config, NormalizeConfigFilePath( EngineFileSystem.Root.GetFullPath( path ) ), comparison ) );
 	}
 }

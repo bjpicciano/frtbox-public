@@ -1,3 +1,4 @@
+using Sdl = Borealis.Sdl.SdlApi;
 using NativeEngine;
 using Sandbox.Engine;
 using System;
@@ -18,35 +19,35 @@ public unsafe class GameWindowModeTests
 	[TestMethod]
 	public void FullscreenExitTimeoutDefersSizingUntilTheDesktopIsRestored()
 	{
-		var sync = Sdl.__N.globalSdl_SyncWindow;
-		var error = Sdl.__N.globalSdl_GetError;
-		var flags = Sdl.__N.globalSdl_GetWindowFlags;
-		var setFullscreen = Sdl.__N.globalSdl_SetWindowFullscreen;
-		var display = Sdl.__N.globalSdl_GetDisplayForWindow;
-		var bounds = Sdl.__N.globalSdl_GetDisplayUsableBounds;
-		var fullscreenMode = Sdl.__N.globalSdl_SetWindowFullscreenMode;
-		var bordered = Sdl.__N.globalSdl_SetWindowBordered;
-		var resizable = Sdl.__N.globalSdl_SetWindowResizable;
-		var setSize = Sdl.__N.globalSdl_SetWindowSize;
-		var setPosition = Sdl.__N.globalSdl_SetWindowPosition;
-		var destroy = Sdl.__N.globalSdl_DestroyWindow;
+		var sync = Sdl.Calls.SyncWindow;
+		var error = Sdl.Calls.GetError;
+		var flags = Sdl.Calls.GetWindowFlags;
+		var setFullscreen = Sdl.Calls.SetWindowFullscreen;
+		var display = Sdl.Calls.GetDisplayForWindow;
+		var bounds = Sdl.Calls.GetDisplayUsableBounds;
+		var fullscreenMode = Sdl.Calls.SetWindowFullscreenMode;
+		var bordered = Sdl.Calls.SetWindowBordered;
+		var resizable = Sdl.Calls.SetWindowResizable;
+		var setSize = Sdl.Calls.SetWindowSize;
+		var setPosition = Sdl.Calls.SetWindowPosition;
+		var destroy = Sdl.Calls.DestroyWindow;
 		var wasMainThread = ThreadSafe.IsMainThread;
 		ThreadSafe.MarkMainThread();
 
 		try
 		{
-			Sdl.__N.globalSdl_SyncWindow = &Sync;
-			Sdl.__N.globalSdl_GetError = &GetError;
-			Sdl.__N.globalSdl_GetWindowFlags = &GetFlags;
-			Sdl.__N.globalSdl_SetWindowFullscreen = &SetFullscreen;
-			Sdl.__N.globalSdl_GetDisplayForWindow = &GetDisplay;
-			Sdl.__N.globalSdl_GetDisplayUsableBounds = &GetBounds;
-			Sdl.__N.globalSdl_SetWindowFullscreenMode = &SetFullscreenMode;
-			Sdl.__N.globalSdl_SetWindowBordered = &SetFlag;
-			Sdl.__N.globalSdl_SetWindowResizable = &SetFlag;
-			Sdl.__N.globalSdl_SetWindowSize = &SetSize;
-			Sdl.__N.globalSdl_SetWindowPosition = &SetPosition;
-			Sdl.__N.globalSdl_DestroyWindow = &Destroy;
+			Sdl.Calls.SyncWindow = &Sync;
+			Sdl.Calls.GetError = &GetError;
+			Sdl.Calls.GetWindowFlags = &GetFlags;
+			Sdl.Calls.SetWindowFullscreen = &SetFullscreen;
+			Sdl.Calls.GetDisplayForWindow = &GetDisplay;
+			Sdl.Calls.GetDisplayUsableBounds = &GetBounds;
+			Sdl.Calls.SetWindowFullscreenMode = &SetFullscreenMode;
+			Sdl.Calls.SetWindowBordered = &SetFlag;
+			Sdl.Calls.SetWindowResizable = &SetFlag;
+			Sdl.Calls.SetWindowSize = &SetSize;
+			Sdl.Calls.SetWindowPosition = &SetPosition;
+			Sdl.Calls.DestroyWindow = &Destroy;
 
 			fullscreen = true;
 			waiting = canComplete = false;
@@ -100,61 +101,72 @@ public unsafe class GameWindowModeTests
 		}
 		finally
 		{
-			Sdl.__N.globalSdl_SyncWindow = sync;
-			Sdl.__N.globalSdl_GetError = error;
-			Sdl.__N.globalSdl_GetWindowFlags = flags;
-			Sdl.__N.globalSdl_SetWindowFullscreen = setFullscreen;
-			Sdl.__N.globalSdl_GetDisplayForWindow = display;
-			Sdl.__N.globalSdl_GetDisplayUsableBounds = bounds;
-			Sdl.__N.globalSdl_SetWindowFullscreenMode = fullscreenMode;
-			Sdl.__N.globalSdl_SetWindowBordered = bordered;
-			Sdl.__N.globalSdl_SetWindowResizable = resizable;
-			Sdl.__N.globalSdl_SetWindowSize = setSize;
-			Sdl.__N.globalSdl_SetWindowPosition = setPosition;
-			Sdl.__N.globalSdl_DestroyWindow = destroy;
+			Sdl.Calls.SyncWindow = sync;
+			Sdl.Calls.GetError = error;
+			Sdl.Calls.GetWindowFlags = flags;
+			Sdl.Calls.SetWindowFullscreen = setFullscreen;
+			Sdl.Calls.GetDisplayForWindow = display;
+			Sdl.Calls.GetDisplayUsableBounds = bounds;
+			Sdl.Calls.SetWindowFullscreenMode = fullscreenMode;
+			Sdl.Calls.SetWindowBordered = bordered;
+			Sdl.Calls.SetWindowResizable = resizable;
+			Sdl.Calls.SetWindowSize = setSize;
+			Sdl.Calls.SetWindowPosition = setPosition;
+			Sdl.Calls.DestroyWindow = destroy;
 			typeof( ThreadSafe ).GetField( "isMainThread", BindingFlags.NonPublic | BindingFlags.Static ).SetValue( null, wasMainThread );
 		}
 	}
 
-	static bool Sync( IntPtr window )
+	[UnmanagedCallersOnly]
+	static byte Sync( nint window )
 	{
-		if ( !waiting ) return true;
-		if ( !canComplete ) return false;
+		if ( !waiting ) return 1;
+		if ( !canComplete ) return 0;
 		waiting = fullscreen = false;
-		return true;
+		return 1;
 	}
 
-	static void Destroy( IntPtr window ) { }
-	static string GetError() => null;
-	static Sdl.WindowFlags GetFlags( IntPtr window ) => fullscreen ? Sdl.WindowFlags.Fullscreen : 0;
-	static bool SetFullscreen( IntPtr window, bool value )
+	[UnmanagedCallersOnly]
+	static void Destroy( nint window ) { }
+	[UnmanagedCallersOnly]
+	static byte* GetError() => default;
+	[UnmanagedCallersOnly]
+	static ulong GetFlags( nint window ) => fullscreen ? (ulong)Sdl.WindowFlags.Fullscreen : 0;
+	[UnmanagedCallersOnly]
+	static byte SetFullscreen( nint window, byte value )
 	{
-		if ( value )
+		if ( value != 0 )
 		{
 			fullscreen = true;
-			return true;
+			return 1;
 		}
 		exitRequests++;
 		waiting = true;
-		return true;
+		return 1;
 	}
-	static uint GetDisplay( IntPtr window ) => 1;
-	static bool GetBounds( uint display, out Sdl.Rect bounds )
+	[UnmanagedCallersOnly]
+	static uint GetDisplay( nint window ) => 1;
+	[UnmanagedCallersOnly]
+	static byte GetBounds( uint display, Sdl.Rect* bounds )
 	{
 		boundsQueries++;
-		bounds = new Sdl.Rect { X = 100, Y = 50, Width = fullscreen ? 1280 : 2560, Height = fullscreen ? 720 : 1440 };
-		return true;
+		*bounds = new Sdl.Rect { X = 100, Y = 50, Width = fullscreen ? 1280 : 2560, Height = fullscreen ? 720 : 1440 };
+		return 1;
 	}
-	static bool SetFullscreenMode( IntPtr window, IntPtr mode ) { displayMode = mode; return true; }
-	static bool SetFlag( IntPtr window, bool value ) => true;
-	static bool SetSize( IntPtr window, int width, int height )
+	[UnmanagedCallersOnly]
+	static byte SetFullscreenMode( nint window, nint mode ) { displayMode = mode; return 1; }
+	[UnmanagedCallersOnly]
+	static byte SetFlag( nint window, byte value ) => 1;
+	[UnmanagedCallersOnly]
+	static byte SetSize( nint window, int width, int height )
 	{
 		size = new Vector2( width, height );
-		return true;
+		return 1;
 	}
-	static bool SetPosition( IntPtr window, int x, int y )
+	[UnmanagedCallersOnly]
+	static byte SetPosition( nint window, int x, int y )
 	{
 		position = new Vector2( x, y );
-		return true;
+		return 1;
 	}
 }

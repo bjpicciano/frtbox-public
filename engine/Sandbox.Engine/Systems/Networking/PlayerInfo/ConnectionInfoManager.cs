@@ -246,8 +246,7 @@ internal sealed class ConnectionInfo
 		if ( manager is null )
 			return;
 
-		// Only the host updates the string table
-		if ( !NetworkSystem.IsHost )
+		if ( !NetworkSystem.IsHost || NetworkSystem.IsDisconnected )
 			return;
 
 		if ( Sandbox.Networking.SharePings )

@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using System;
 using System.Collections.Immutable;
 using System.IO;
+using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 
@@ -15,20 +16,18 @@ namespace CompilingTests;
 public class CodeArchiveCacheKeyTest
 {
 	/// <summary>
-	/// Show the addon short name while keeping its full identity in the 128-bit build hash.
+	/// Assembly names affect identity without becoming filesystem paths.
 	/// </summary>
 	[TestMethod]
-	public void ReadablePortableFileNames()
+	public void PortableFileNames()
 	{
 		static string ForAssembly( string name ) => CodeArchiveCacheKey.Create( [1], name, true, false, false, false, [] );
-		var menu = ForAssembly( "package.local.menu" );
-		Assert.IsTrue( System.Text.RegularExpressions.Regex.IsMatch( menu, @"\Amenu\.[0-9a-f]{32}\z" ) );
-		Assert.AreNotEqual( menu, ForAssembly( "package.other.menu" ) );
+		Assert.AreNotEqual( ForAssembly( "package.local.menu" ), ForAssembly( "package.other.menu" ) );
 		foreach ( var name in new[] { "package.CON", "package.a/b", "package." } )
 		{
 			var key = ForAssembly( name );
-			Assert.IsTrue( key.StartsWith( "addon.", StringComparison.Ordinal ) );
-			Assert.IsTrue( AssemblyCacheLayout.EntryName.IsMatch( $"{key}.dll" ) );
+			Assert.AreEqual( 64, key.Length );
+			Assert.IsTrue( key.All( char.IsAsciiHexDigit ) );
 		}
 	}
 
@@ -51,6 +50,39 @@ public class CodeArchiveCacheKeyTest
 		Assert.AreNotEqual( key, Key( archive, allowUnsafe: true ) );
 		Assert.AreNotEqual( key, Key( archive, hotload: true ) );
 		Assert.AreNotEqual( key, Key( archive, upgrade: true ) );
+	}
+
+	[TestMethod]
+	public async Task ClientOptimizesDebugArchiveWithoutChangingSymbols()
+	{
+		var archive = new CodeArchive { CompilerName = "test", Configuration = new() };
+		archive.References.Add( "Sandbox.System" );
+		archive.References.Add( "Sandbox.Engine" );
+		archive.SyntaxTrees.Add( CSharpSyntaxTree.ParseText( """
+			#if DEBUG
+			public class DebugBranch {}
+			#endif
+			""", path: "Game.cs" ) );
+		var bytes = archive.Serialize();
+
+		async Task<string> Build( bool optimize )
+		{
+			using var group = new CompileGroup( "test" ) { OptimizeArchives = optimize };
+			var compiler = group.GetOrCreateCompiler( archive.CompilerName );
+			compiler.PrepareCacheKey = true;
+			compiler.UpdateFromArchive( new CodeArchive( bytes ), bytes );
+			Assert.IsTrue( await group.BuildAsync(), group.BuildResult.BuildDiagnosticsString() );
+
+			var assembly = System.Reflection.Assembly.Load( compiler.Output.AssemblyData );
+			Assert.IsNotNull( assembly.GetType( "DebugBranch" ) );
+			var debug = assembly.GetCustomAttribute<System.Diagnostics.DebuggableAttribute>();
+			Assert.IsNotNull( debug );
+			Assert.AreEqual( !optimize, debug.IsJITOptimizerDisabled );
+			Assert.IsNotNull( compiler.Output.CacheKey );
+			return compiler.Output.CacheKey;
+		}
+
+		Assert.AreNotEqual( await Build( false ), await Build( true ) );
 	}
 
 	/// <summary>
@@ -120,8 +152,8 @@ public class CodeArchiveCacheKeyTest
 			using var install = new CompileGroup( "Install" );
 			var local = Create( install, "install" );
 			var shipped = root.CreateSubdirectory( "shipped" ).FullName;
-			AssemblyDiskCache.Write( shipped, seed.Output.CacheKey, seed.Output.AssemblyData );
-			local.DiskCache = new AssemblyDiskCache( shipped, null );
+			local.PrecompiledAssemblyPath = Path.Combine( shipped, "package.test.dll" );
+			seed.Output.WritePrecompiled( shipped );
 			Assert.IsTrue( await install.BuildAsync(), install.BuildResult.BuildDiagnosticsString() );
 			CollectionAssert.AreEqual( seed.Output.AssemblyData, local.Output.AssemblyData );
 		}

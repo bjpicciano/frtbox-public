@@ -1,3 +1,4 @@
+using Sdl = Borealis.Sdl.SdlApi;
 using NativeEngine;
 using Sandbox.Engine;
 using Sandbox.UI;
@@ -13,6 +14,18 @@ namespace EngineTests;
 public unsafe class SdlEventsTests
 {
 	static int polls;
+
+	[TestMethod]
+	public void MenuActivityIgnoresWindowEventsAndControllerDrift()
+	{
+		Assert.IsFalse( SdlEvents.IsUserInput( new Sdl.Event { Type = Sdl.EventType.WindowPixelSizeChanged } ) );
+		Assert.IsFalse( SdlEvents.IsUserInput( new Sdl.Event { Type = Sdl.EventType.GamepadAxisMotion, GamepadAxis = { Value = 200 } } ) );
+		Assert.IsTrue( SdlEvents.IsUserInput( new Sdl.Event { Type = Sdl.EventType.GamepadAxisMotion, GamepadAxis = { Value = short.MinValue } } ) );
+		Assert.IsTrue( SdlEvents.IsUserInput( new Sdl.Event { Type = Sdl.EventType.GamepadButtonDown } ) );
+		Assert.IsTrue( SdlEvents.IsUserInput( new Sdl.Event { Type = Sdl.EventType.KeyDown } ) );
+		Assert.IsTrue( SdlEvents.IsUserInput( new Sdl.Event { Type = Sdl.EventType.MouseWheel } ) );
+		Assert.IsTrue( SdlEvents.IsUserInput( new Sdl.Event { Type = Sdl.EventType.MouseMotion } ) );
+	}
 
 	[TestMethod]
 	public void PanelCloseDoesNotQuitTheApplication() => WithEvents( () =>
@@ -122,56 +135,56 @@ public unsafe class SdlEventsTests
 
 	static void WithEvents( Action test )
 	{
-		var poll = Sdl.__N.globalSdl_PollEvent;
-		var window = Sdl.__N.globalSdl_GetWindowFromEvent;
-		var addWatch = Sdl.__N.globalSdl_AddEventWatch;
-		var removeWatch = Sdl.__N.globalSdl_RemoveEventWatch;
-		var startText = Sdl.__N.globalSdl_StartTextInput;
-		var hint = Sdl.__N.globalSdl_SetHint;
-		var dropTarget = Sdl.__N.globalSdl_SetWindowExternalDropTarget;
+		var poll = Sdl.Calls.PollEvent;
+		var window = Sdl.Calls.GetWindowFromEvent;
+		var addWatch = Sdl.Calls.AddEventWatch;
+		var removeWatch = Sdl.Calls.RemoveEventWatch;
+		var startText = Sdl.Calls.StartTextInput;
+		var hint = Sdl.Calls.SetHint;
+		var dropTarget = Sdl.Extensions.SetWindowExternalDropTarget;
 		var wasMainThread = ThreadSafe.IsMainThread;
 		var wantsExit = Application.WantsExit;
 		ThreadSafe.MarkMainThread();
 		try
 		{
-			Sdl.__N.globalSdl_PollEvent = &Poll;
-			Sdl.__N.globalSdl_GetWindowFromEvent = &GetWindow;
-			Sdl.__N.globalSdl_AddEventWatch = &Accept;
-			Sdl.__N.globalSdl_RemoveEventWatch = &RemoveWatch;
-			Sdl.__N.globalSdl_StartTextInput = &StartText;
-			Sdl.__N.globalSdl_SetHint = &AcceptHint;
-			Sdl.__N.globalSdl_SetWindowExternalDropTarget = &Accept;
+			Sdl.Calls.PollEvent = &Poll;
+			Sdl.Calls.GetWindowFromEvent = &GetWindow;
+			Sdl.Calls.AddEventWatch = &Accept;
+			Sdl.Calls.RemoveEventWatch = &RemoveWatch;
+			Sdl.Calls.StartTextInput = &StartText;
+			Sdl.Calls.SetHint = &AcceptHint;
+			Sdl.Extensions.SetWindowExternalDropTarget = &Accept;
 			Application.WantsExit = false;
 			polls = 0;
 			test();
 		}
 		finally
 		{
-			Sdl.__N.globalSdl_PollEvent = poll;
-			Sdl.__N.globalSdl_GetWindowFromEvent = window;
-			Sdl.__N.globalSdl_AddEventWatch = addWatch;
-			Sdl.__N.globalSdl_RemoveEventWatch = removeWatch;
-			Sdl.__N.globalSdl_StartTextInput = startText;
-			Sdl.__N.globalSdl_SetHint = hint;
-			Sdl.__N.globalSdl_SetWindowExternalDropTarget = dropTarget;
+			Sdl.Calls.PollEvent = poll;
+			Sdl.Calls.GetWindowFromEvent = window;
+			Sdl.Calls.AddEventWatch = addWatch;
+			Sdl.Calls.RemoveEventWatch = removeWatch;
+			Sdl.Calls.StartTextInput = startText;
+			Sdl.Calls.SetHint = hint;
+			Sdl.Extensions.SetWindowExternalDropTarget = dropTarget;
 			Application.WantsExit = wantsExit;
 			typeof( ThreadSafe ).GetField( "isMainThread", BindingFlags.NonPublic | BindingFlags.Static ).SetValue( null, wasMainThread );
 		}
 	}
 
-	static bool Poll( out Sdl.Event e )
+	[UnmanagedCallersOnly]
+	static byte Poll( Sdl.Event* e )
 	{
 		polls++;
-		e = default;
-		if ( polls > 1 ) return false;
+		if ( polls > 1 ) return 0;
 		SdlEvents.Poll();
-		e = new Sdl.Event { Type = Sdl.EventType.Quit };
-		return true;
+		*e = new Sdl.Event { Type = Sdl.EventType.Quit };
+		return 1;
 	}
 
-	static IntPtr GetWindow( IntPtr e ) => (IntPtr)1234;
-	static bool Accept( IntPtr first, IntPtr second ) => true;
-	static bool AcceptHint( string name, string value ) => true;
-	static void RemoveWatch( IntPtr filter, IntPtr userdata ) { }
-	static bool StartText( IntPtr window ) => true;
+	[UnmanagedCallersOnly] static nint GetWindow( nint e ) => (IntPtr)1234;
+	[UnmanagedCallersOnly] static byte AcceptHint( byte* name, byte* value ) => 1;
+	[UnmanagedCallersOnly] static byte Accept( nint first, nint second ) => 1;
+	[UnmanagedCallersOnly] static void RemoveWatch( nint filter, nint userdata ) { }
+	[UnmanagedCallersOnly] static byte StartText( nint window ) => 1;
 }

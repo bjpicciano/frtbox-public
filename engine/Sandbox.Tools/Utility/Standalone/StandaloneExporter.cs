@@ -26,8 +26,7 @@ public partial class StandaloneExporter
 	StandaloneExporter( ExportConfig config )
 	{
 		StandaloneManifest = new StandaloneManifest();
-		// Nothing is compiled: resources ship as their sources, and the export imports them ahead of time (PrepareRuntime)
-		PackageManifest = PackageManifest.ForStandaloneExport();
+		PackageManifest = new PackageManifest { IncludeShippedContent = true };
 		_exportConfig = config;
 	}
 
@@ -38,10 +37,8 @@ public partial class StandaloneExporter
 
 	public static async Task<StandaloneExporter> FromConfig( ExportConfig config )
 	{
-		CheckAppId( config.AppId );
 		var p = new StandaloneExporter( config );
 		await p.GenerateAssetManifest();
-		p.CheckShaders();
 		return p;
 	}
 
@@ -94,8 +91,7 @@ public partial class StandaloneExporter
 		Logger.Info( $"Copying files.." );
 		await CopyAllFiles();
 
-		Logger.Info( $"Importing assets.." );
-		await PrepareRuntime();
+		ValidateExportedRuntime();
 
 		Logger.Info( $"Export complete!" );
 	}
@@ -129,7 +125,6 @@ public partial class StandaloneExporter
 		// Build queue
 		QueueAddonFiles( _exportConfig.TargetDir, BuildStep.CopyProjectAssets );
 		QueueBaseFiles( _exportConfig.TargetDir );
-		await QueueMenu( _exportConfig.TargetDir ); // f&rtbox: the menu addon, which upstream's exports don't have
 	}
 
 	private async Task CopyAllFiles()
@@ -181,10 +176,6 @@ public partial class StandaloneExporter
 
 		foreach ( var t in targets )
 		{
-			var meta = t.AbsolutePath is null ? null : t.AbsolutePath + ".meta";
-			if ( meta is not null && File.Exists( meta ) )
-				QueueCopy( meta, Path.Combine( targetDir, t.Name + ".meta" ), type );
-
 			QueueCopyFile( targetDir, t, type );
 		}
 	}
@@ -209,19 +200,21 @@ public partial class StandaloneExporter
 			var coreFiles = GetCoreFiles( engineDir );
 			QueueFrom( coreFiles );
 
-			// Resources the engine loads by name for what the game uses, like surfaces' impact sounds and decals. Beside the
-			// game's assets, so ones it has already are only copied once.
-			var implied = GetImpliedResources( engineDir, coreFiles ).ToList();
-			foreach ( var reference in implied )
+			// Copy surface references beside the game's assets so shared files are only copied once.
+			foreach ( var reference in GetCoreSurfaceReferences( engineDir, coreFiles ) )
 			{
 				QueueCopy( reference.AbsolutePath, Path.Combine( baseDir, Standalone.GamePath, reference.RelativePath ), BuildStep.CopyCoreAssets );
 			}
 
-			var gameSources = PackageManifest.Assets.Select( x => x.AbsolutePath ).Where( x => x is not null );
-			if ( !_exportConfig.DedicatedServer ) QueueFrom( GetShaderCacheFiles( engineDir, coreFiles.Concat( gameSources ).Concat( implied.Select( x => x.AbsolutePath ) ) ) );
-
 			// Fetch all the DLLs we need to run the engine
 			QueueFrom( GetDllFiles( engineDir ) );
+
+			// And the .NET runtime they run on, which the executable looks for in bin/dotnet before an installed one: the
+			// engine's own build, with its licence and notices
+			foreach ( var file in GetRuntimeFiles( engineDir ) )
+			{
+				QueueCopy( file, Path.Combine( baseDir, Path.GetRelativePath( engineDir, file ) ), BuildStep.CopyRuntime );
+			}
 		}
 
 		//

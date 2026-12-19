@@ -346,10 +346,14 @@ public class ProfilerTests
 		foreach ( var thread in threads ) Assert.IsTrue( thread.Join( TimeSpan.FromSeconds( 10 ) ) );
 		Profiler.StopCapture();
 		var capture = task.GetAwaiter().GetResult();
-		Assert.AreEqual( 160, capture.Spans.Length );
-		CollectionAssert.AreEquivalent( Enumerable.Range( 0, 4 ).Select( i => $"Test worker {i}" ).ToArray(), capture.Threads.Select( x => x.Name ).ToArray() );
+		// Runtime GC and other background scopes can appear in a capture too. Count this test's scopes only.
+		var sites = capture.Sites.Where( x => x.Name is "Test.Profiler.Worker" or "Test.Profiler.Child" ).Select( x => x.Id ).ToHashSet();
+		var spans = capture.Spans.Where( x => sites.Contains( x.ScopeId ) ).ToArray();
+		Assert.AreEqual( 160, spans.Length );
+		var threadKeys = spans.Select( x => x.ThreadKey ).ToHashSet();
+		CollectionAssert.AreEquivalent( Enumerable.Range( 0, 4 ).Select( i => $"Test worker {i}" ).ToArray(), capture.Threads.Where( x => threadKeys.Contains( x.Key ) ).Select( x => x.Name ).ToArray() );
 		Assert.AreEqual( 0UL, capture.DroppedEvents );
-		foreach ( var span in capture.Spans.Where( x => x.Parent >= 0 ) )
+		foreach ( var span in spans.Where( x => x.Parent >= 0 ) )
 			Assert.AreEqual( span.ThreadKey, capture.Spans[span.Parent].ThreadKey );
 	}
 
@@ -893,32 +897,50 @@ public class ProfilerTests
 	}
 
 	[TestMethod]
-	public void CompareListsTheScopeThatGrewAsARegression()
+	public void CompareLooksUpCapturesAndRejectsTheSameCapture()
 	{
-		static Profiler.Capture Record( int childMs )
+		static Profiler.Capture Record()
 		{
-			var task = StartCapture( 10 );
-			for ( int i = 0; i < 3; i++ )
-			{
-				using ( ProfileScope_Frame.Start() )
-				using ( Parent.Start() )
-				using ( Child.Start() )
-					Thread.Sleep( childMs );
-			}
+			var task = StartCapture();
+			using ( Parent.Start() ) { }
 			Profiler.StopCapture();
 			return task.GetAwaiter().GetResult();
 		}
 
-		var baseline = Record( 1 );
-		// Well past the system timer's 15.6 ms tick, which a 1 ms sleep can take on a busy machine
-		var candidate = Record( 40 );
+		var baseline = Record();
+		var candidate = Record();
 		var result = Editor.Mcp.PerfTools.ProfilerCompare( baseline.Id, candidate.Id ).GetAwaiter().GetResult();
+		var json = System.Text.Json.JsonSerializer.SerializeToElement( result );
+		Assert.AreEqual( baseline.Id, json.GetProperty( "BaselineId" ).GetInt64() );
+		Assert.AreEqual( candidate.Id, json.GetProperty( "CandidateId" ).GetInt64() );
+
+		var error = Assert.ThrowsException<Editor.Mcp.McpException>( () => Editor.Mcp.PerfTools.ProfilerCompare( baseline.Id, baseline.Id ).GetAwaiter().GetResult() );
+		Assert.AreEqual( "Pick two different captures.", error.Message );
+	}
+
+	[TestMethod]
+	public void CompareListsTheScopeThatGrewAsARegression()
+	{
+		static Profiler.Capture Record( long id, double childMs )
+		{
+			// Compare known durations. Thread.Sleep(1) can outlast Thread.Sleep(8) on a loaded CI runner.
+			return new Profiler.Capture( id, 10, 0, false, 0, [new( 1, 1, "Main" )],
+				[new( 1, Profiler.FrameScopeName, "", 0 ), new( 2, "Test.Profiler.Child", "", 0 )],
+				[new( 0, 1, 1, -1, 0, 0, 10, 10 - childMs, false ), new( 1, 2, 1, 0, 1, 1, 1 + childMs, childMs, false )], [] )
+			{
+				Frames = [new( 0, 0, 0, 10, false )]
+			};
+		}
+
+		var baseline = Record( 1, 1 );
+		var candidate = Record( 2, 8 );
+		var result = Editor.Mcp.PerfTools.CompareCaptures( baseline, candidate );
 		var json = System.Text.Json.JsonSerializer.SerializeToElement( result );
 		Assert.AreEqual( "per frame", json.GetProperty( "Unit" ).GetString() );
 		var regressions = json.GetProperty( "Regressions" );
+		Assert.AreEqual( 1, regressions.GetArrayLength() );
 		Assert.AreEqual( "Test.Profiler.Child", regressions[0].GetProperty( "Name" ).GetString() );
-		Assert.IsTrue( regressions[0].GetProperty( "DeltaSelfMs" ).GetDouble() > 0 );
-		Assert.ThrowsException<Editor.Mcp.McpException>( () => Editor.Mcp.PerfTools.ProfilerCompare( baseline.Id, baseline.Id ).GetAwaiter().GetResult() );
+		Assert.AreEqual( 7d, regressions[0].GetProperty( "DeltaSelfMs" ).GetDouble() );
 	}
 
 	[TestMethod]
@@ -939,10 +961,13 @@ public class ProfilerTests
 		Profiler.Update( frameBoundary: true );
 		using ( ProfileScope_Frame.Start() )
 		{
+			// Keep sampled runtime timestamps clear of both frame boundaries.
+			Thread.Sleep( 10 );
 			var garbage = new List<byte[]>();
 			for ( int i = 0; i < 64; i++ ) garbage.Add( new byte[64 * 1024] );
 			GC.KeepAlive( garbage );
 			GC.Collect( 0, GCCollectionMode.Forced, true );
+			Thread.Sleep( 10 );
 		}
 		Profiler.Update( frameBoundary: true );
 		Profiler.StopCapture();
@@ -965,25 +990,22 @@ public class ProfilerTests
 	[TestMethod]
 	public void AllocationSamplesAreChargedToTheOpenScope()
 	{
-		static void Run( ProfileScope scope, bool allocate )
-		{
-			using var _ = scope.Start();
-			var keep = new List<byte[]>();
-			var timer = System.Diagnostics.Stopwatch.StartNew();
-			while ( timer.ElapsedMilliseconds < 5 )
-			{
-				if ( allocate ) keep.Add( new byte[16 * 1024] );
-			}
-			GC.KeepAlive( keep );
-		}
-
 		var task = StartCapture( 2 );
 		Profiler.Update( frameBoundary: true );
 		using ( ProfileScope_Frame.Start() )
 		{
-			Run( ProfileScope_Quiet, false );
-			Run( ProfileScope_Allocating, true );
-			Run( ProfileScope_Quiet, false );
+			using ( ProfileScope_Quiet.Start() ) Thread.Sleep( 5 );
+			using ( ProfileScope_Allocating.Start() )
+			{
+				// Allocate a fixed amount away from scope boundaries. Runtime allocation
+				// ticks and profiler spans use separately calibrated clocks.
+				Thread.Sleep( 10 );
+				var keep = new byte[512][];
+				for ( int i = 0; i < keep.Length; i++ ) keep[i] = new byte[16 * 1024];
+				GC.KeepAlive( keep );
+				Thread.Sleep( 10 );
+			}
+			using ( ProfileScope_Quiet.Start() ) Thread.Sleep( 5 );
 		}
 		Profiler.Update( frameBoundary: true );
 		Profiler.StopCapture();
@@ -995,6 +1017,77 @@ public class ProfilerTests
 		var charged = arrays.Where( x => x.ScopeId == site.Id ).Sum( x => x.Bytes );
 		var total = arrays.Sum( x => x.Bytes );
 		Assert.IsTrue( total > 0 && charged >= total * 0.9, $"{charged} of {total} bytes charged to the allocating scope" );
+	}
+
+	/// <summary>
+	/// The profiler pairs its clock with the runtime's through the allocation tick of a probe array of about 120 KB, and finds
+	/// the end of a capture's events through another of 110 KB: on either collector, every allocation of 100 KB or more must
+	/// raise a tick that reports it. Satori ticked for only every other one, and samples were then charged to the wrong scope.
+	/// </summary>
+	[TestMethod]
+	public void LargeAllocationsEachRaiseATickThatReportsThem()
+	{
+		using var listener = new AllocationTicks();
+		const int Size = 123_457, Count = 4;
+		for ( int i = 0; i < Count; i++ ) GC.KeepAlive( GC.AllocateUninitializedArray<byte>( Size ) );
+
+		var timer = System.Diagnostics.Stopwatch.StartNew();
+		while ( listener.Reporting( Size ) < Count && timer.ElapsedMilliseconds < 2000 ) Thread.Sleep( 10 );
+		Assert.AreEqual( Count, listener.Reporting( Size ), "allocation ticks that report a probe-sized array" );
+	}
+
+	sealed class AllocationTicks : System.Diagnostics.Tracing.EventListener
+	{
+		readonly List<long> _sizes = new();
+
+		public int Reporting( long size ) { lock ( _sizes ) return _sizes.Count( x => x >= size && x < size + 64 ); }
+
+		protected override void OnEventSourceCreated( System.Diagnostics.Tracing.EventSource source )
+		{
+			if ( source.Name == "Microsoft-Windows-DotNETRuntime" ) EnableEvents( source, System.Diagnostics.Tracing.EventLevel.Verbose, (System.Diagnostics.Tracing.EventKeywords)0x1 );
+		}
+
+		protected override void OnEventWritten( System.Diagnostics.Tracing.EventWrittenEventArgs e )
+		{
+			if ( e.EventSource?.Name != "Microsoft-Windows-DotNETRuntime" || e.EventId != 10 ) return;
+			var index = e.PayloadNames?.IndexOf( "ObjectSize" ) ?? -1;
+			if ( index < 0 ) return;
+			lock ( _sizes ) _sizes.Add( Convert.ToInt64( e.Payload[index] ) );
+		}
+	}
+
+	/// <summary>
+	/// Suspensions become pauses of the kind of collection they belong to. A background GC's pauses, and the pause that starts a
+	/// concurrent collection's marking on Satori (after the GC is triggered, before it starts), are background pauses; a
+	/// suspension for anything else is Runtime.Suspend, even for a GC's preparation outside one.
+	/// </summary>
+	[TestMethod]
+	public void SuspensionsAreChargedToTheirCollection()
+	{
+		const int Gc = 1, GcPrep = 6, Other = 0;
+		const int Background = 3, Suspend = 4;
+		static int Kind( Action<Profiler.GcPauseTracker> events )
+		{
+			var tracker = new Profiler.GcPauseTracker();
+			events( tracker );
+			return tracker.Pauses.Single().Kind;
+		}
+
+		// The stock collector: a blocking gen1, a background gen2's first and later pauses
+		Assert.AreEqual( 1, Kind( t => { t.SuspendBegin( 10, Gc ); t.Triggered(); t.Start( 1, 0 ); t.End( 1 ); t.RestartEnd( 20 ); } ) );
+		Assert.AreEqual( Background, Kind( t => { t.SuspendBegin( 10, Gc ); t.Triggered(); t.Start( 2, 1 ); t.RestartEnd( 20 ); } ) );
+		Assert.AreEqual( Background, Kind( t => { t.SuspendBegin( 1, Gc ); t.Start( 2, 1 ); t.RestartEnd( 2 ); t.SuspendBegin( 10, GcPrep ); t.RestartEnd( 20 ); t.Pauses.RemoveAt( 0 ); } ) );
+
+		// Satori: the concurrent collection's stack marking, then its blocking phase
+		var satori = new Profiler.GcPauseTracker();
+		satori.Triggered();
+		satori.SuspendBegin( 10, GcPrep ); satori.RestartEnd( 12 );
+		satori.SuspendBegin( 30, Gc ); satori.Start( 1, 0 ); satori.End( 1 ); satori.RestartEnd( 35 );
+		CollectionAssert.AreEqual( new[] { Background, 1 }, satori.Pauses.Select( x => x.Kind ).ToArray() );
+
+		// Not a collection's: another reason, or a GC's preparation (Satori's sum of allocated bytes) with no GC under way
+		Assert.AreEqual( Suspend, Kind( t => { t.Triggered(); t.SuspendBegin( 10, Other ); t.RestartEnd( 20 ); } ) );
+		Assert.AreEqual( Suspend, Kind( t => { t.Triggered(); t.SuspendBegin( 1, Gc ); t.Start( 1, 0 ); t.End( 1 ); t.RestartEnd( 2 ); t.SuspendBegin( 10, GcPrep ); t.RestartEnd( 20 ); t.Pauses.RemoveAt( 0 ); } ) );
 	}
 
 	[TestMethod]
