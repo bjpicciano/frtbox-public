@@ -340,7 +340,8 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 		var frameworkTarget = Path.Combine( target, "shared", "Microsoft.NETCore.App", version );
 		if ( File.Exists( Path.Combine( target, muxer ) ) && File.Exists( Path.Combine( frameworkTarget, "System.Private.CoreLib.dll" ) )
 			&& Directory.GetDirectories( Path.Combine( target, "shared", "Microsoft.NETCore.App" ) ).Length == 1
-			&& Directory.Exists( Path.Combine( target, "host", "fxr" ) ) && Directory.GetDirectories( Path.Combine( target, "host", "fxr" ) ).Length == 1 )
+			&& Directory.Exists( Path.Combine( target, "host", "fxr" ) ) && Directory.GetDirectories( Path.Combine( target, "host", "fxr" ) ).Length == 1
+			&& File.Exists( Path.Combine( target, "LICENSE.txt" ) ) )
 		{
 			Log.Info( $"Step 7: .NET {version} runtime in game/bin/dotnet is current" );
 			return true;
@@ -360,9 +361,19 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 			.Select( d => Version.TryParse( Path.GetFileName( d ), out var v ) ? new { Dir = d, Version = v } : null )
 			.Where( x => x is not null ).OrderBy( x => x.Version ).Last().Dir;
 		CopyDirectory( fxr, Path.Combine( target, "host", "fxr", Path.GetFileName( fxr ) ) );
-		foreach ( var file in new[] { muxer, "LICENSE.txt", "ThirdPartyNotices.txt" } )
+		if ( File.Exists( Path.Combine( dotnetRoot, muxer ) ) ) File.Copy( Path.Combine( dotnetRoot, muxer ), Path.Combine( target, muxer ), true );
+
+		// The licence and notices the runtime's licence asks to travel with it, which an export carries in its bin/dotnet (an installer's
+		// ThirdPartyNotices.txt is the runtime's THIRD-PARTY-NOTICES.TXT)
+		foreach ( var names in new[] { new[] { "LICENSE.txt" }, ["ThirdPartyNotices.txt", "THIRD-PARTY-NOTICES.txt"] } )
 		{
-			if ( File.Exists( Path.Combine( dotnetRoot, file ) ) ) File.Copy( Path.Combine( dotnetRoot, file ), Path.Combine( target, file ), true );
+			var notice = Directory.EnumerateFiles( dotnetRoot ).FirstOrDefault( f => names.Contains( Path.GetFileName( f ), StringComparer.OrdinalIgnoreCase ) );
+			if ( notice is null )
+			{
+				Log.Error( $"The .NET install at {dotnetRoot} has no {names[0]}, which an export has to carry with the runtime" );
+				return false;
+			}
+			File.Copy( notice, Path.Combine( target, Path.GetFileName( notice ) ), true );
 		}
 
 		return true;

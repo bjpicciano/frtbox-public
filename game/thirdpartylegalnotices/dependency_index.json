@@ -275,8 +275,8 @@
 		},
 		{
 			"Name": "dotnet",
-			"Ships": [ "bin/managed/coreclr.dll", "bin/managed/System.Private.CoreLib.dll", "bin/managed/Microsoft.CodeAnalysis.dll" ],
-			"Comment": "f&rtbox relies heavily on .NET and the work of the .NET Foundation and contributors. We use the following .NET components (all MIT licensed): Roslyn, Microsoft.CodeAnalysis.Analyzers, Microsoft.Extensions.Caching.Memory, and the .NET Runtime (Base Class Libraries); the build precompiles our own assemblies with the runtime's ReadyToRun compiler, crossgen2 (from NuGet, pinned in engine/Tools/NativeDeps/deps.json). The repository also vendors MIT-licensed .NET Foundation sources: ASP.NET Core Components (engine/Microsoft.AspNetCore.Components) and the Razor compiler (engine/Sandbox.Razor/Microsoft.AspNetCore.Razor.Language); the crash reporter uses Microsoft.Diagnostics.Runtime (ClrMD) and Microsoft.Diagnostics.NETCore.Client.",
+			"Ships": [ "bin/dotnet/shared/Microsoft.NETCore.App/*/coreclr.dll", "bin/dotnet/shared/Microsoft.NETCore.App/*/System.Private.CoreLib.dll", "bin/managed/Microsoft.CodeAnalysis.dll" ],
+			"Comment": "f&rtbox relies heavily on .NET and the work of the .NET Foundation and contributors. We use the following .NET components (all MIT licensed): Roslyn, Microsoft.CodeAnalysis.Analyzers, Microsoft.Extensions.Caching.Memory, and the .NET Runtime (Base Class Libraries), the stock runtime an export ships in its bin/dotnet with the runtime's LICENSE.txt and ThirdPartyNotices.txt; the build precompiles our own assemblies with the runtime's ReadyToRun compiler, crossgen2 (from NuGet, pinned in engine/Tools/NativeDeps/deps.json). The repository also vendors MIT-licensed .NET Foundation sources: ASP.NET Core Components (engine/Microsoft.AspNetCore.Components) and the Razor compiler (engine/Sandbox.Razor/Microsoft.AspNetCore.Razor.Language); the crash reporter uses Microsoft.Diagnostics.Runtime (ClrMD) and Microsoft.Diagnostics.NETCore.Client.",
 			"UsedBy": [
 				"Sandbox.Engine",
 				"Sandbox.System",
