@@ -132,9 +132,17 @@ public class PoseBoundsTests
 		clothing.Enabled = true;
 
 		var count = NativeEngine.ModelAnimationInstance.GetRenderBoneBoxes( HumanModel.native, IntPtr.Zero, 0 );
-		var sharedBoxes = body.SceneModel.RenderBoneBoxes;
-		Assert.IsTrue( sharedBoxes.Length > 0 && sharedBoxes.Length < count, "The human should repeat boxes across its meshes" );
-		Assert.IsTrue( sharedBoxes == clothing.SceneModel.RenderBoneBoxes, "Instances of the same model should share their bone boxes" );
+		var boxes = new AnimationBoneBox[count];
+		unsafe
+		{
+			fixed ( AnimationBoneBox* p = boxes )
+				NativeEngine.ModelAnimationInstance.GetRenderBoneBoxes( HumanModel.native, (IntPtr)p, count );
+		}
+		// f&rtbox: the stand-in human lists one box per bone, repeating none, so repeats are shown on its boxes listed twice
+		var twice = boxes.Concat( boxes ).ToArray();
+		Assert.AreEqual( SceneModel.PoseBoxes( boxes ).Length, SceneModel.PoseBoxes( twice ).Length, "Each repeated box should be kept once" );
+		Assert.IsTrue( SceneModel.PoseBoxes( twice ).Length < twice.Length, "The boxes listed twice should repeat" );
+		Assert.IsTrue( body.SceneModel.RenderBoneBoxes == clothing.SceneModel.RenderBoneBoxes, "Instances of the same model should share their bone boxes" );
 
 		for ( int i = 0; i < 12; i++ )
 		{

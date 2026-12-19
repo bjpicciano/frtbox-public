@@ -29,19 +29,18 @@ internal sealed class GameCategory : ProjectSettingsWindow.Category
 	public string SystemScene { get; set; }
 
 	/// <summary>
-	/// The game's own main menu, for the s&amp;box platform menu. The game opens here, and starts when it changes
-	/// scene.
+	/// The game's own main menu. The game opens here, and starts when it changes scene.
 	/// </summary>
 	[ResourceType( "scene" )]
 	public string MenuScene { get; set; }
 
 	/// <summary>
-	/// Add a Customize Avatar button to the default main menu so players can view and edit their s&amp;box avatar.
+	/// Add a Customize Avatar button to upstream's default main menu. Kept in the project for that menu; f&amp;rtbox has no such menu.
 	/// </summary>
 	public bool ShowAvatar { get; set; }
 
 	/// <summary>
-	/// This game uses the Streamer Api. This will enable the Streamer Mode features in the menu, and allow you to use the Streamer API in your game.
+	/// This game uses the live-streaming API. Kept in the project for upstream's platform menu; f&amp;rtbox has no such menu.
 	/// </summary>
 	public bool UsesStreamerFeatures { get; set; }
 
@@ -70,25 +69,14 @@ internal sealed class GameCategory : ProjectSettingsWindow.Category
 			sheet.AddRow( so.GetProperty( nameof( SystemScene ) ) );
 			sheet.AddRow( so.GetProperty( nameof( LaunchMode ) ) );
 
-			sheet.AddGroup( "Menu", [so.GetProperty( nameof( MenuScene ) ), so.GetProperty( nameof( ShowAvatar ) )] );
-			sheet.AddGroup( "Features", [so.GetProperty( nameof( UsesStreamerFeatures ) )] );
+			sheet.AddGroup( "Menu", [so.GetProperty( nameof( MenuScene ) )] );
 
 			BodyLayout.Add( sheet );
 			ListenForChanges( so );
 		}
 
-		StartSection( "Maps" );
-
-		{
-			maps = WebsiteGameConfig.Maps( project );
-
-			var so = maps.GetSerialized();
-			ListenForChanges( so );
-
-			var sheet = new ControlSheet();
-			sheet.AddObject( so );
-			BodyLayout.Add( sheet );
-		}
+		// f&rtbox: map settings serve upstream's platform menu, which doesn't exist: not shown, and saved back as they were
+		maps = WebsiteGameConfig.Maps( project );
 	}
 
 	public override void OnSave()

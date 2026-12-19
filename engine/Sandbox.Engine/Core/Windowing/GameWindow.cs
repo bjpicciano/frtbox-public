@@ -147,9 +147,9 @@ internal sealed partial class GameWindow : IDisposable
 		AttachSwapChain( startupVideoMode, swapChain );
 		Screen.UpdateFromEngine();
 
-		// An exported game has no menu: its own loading screen takes over from the splash, where the splash's bar left off.
+		// A game shown with no menu (an exported one, and every f&rtbox client): its own loading screen takes over from the splash, where the splash's bar left off.
 		// Otherwise the splash carries on in place of the engine's frames until the menu's shell is usable (Render)
-		if ( Application.IsStandalone )
+		if ( Frtbox.GameClient.ShowsOnlyTheGame )
 		{
 			StandaloneLoadingScreen.TakeOver( splash.ShownProgress );
 			splash.Dispose();

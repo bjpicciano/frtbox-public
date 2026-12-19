@@ -78,7 +78,7 @@ public static partial class Graphics
 				if ( !Application.IsStandalonePanelBuild && scenes )
 				{
 					gameShadersPending = DeferGameShaders;
-					if ( !gameShadersPending ) b.Services.Surfaces.Warm();
+					if ( !gameShadersPending && !Application.IsStandalone ) b.Services.Surfaces.Warm(); // f&rtbox: an export warms none: a game draws few of the default surfaces, each material that loads compiles its own, and the rest would hold the first loading screen
 					// In cooked builds this walks every core archive, including unused game and tool shaders.
 					// The player reads the passes requested by startup pipelines and draws instead.
 					if ( !gameShadersPending || !b.Services.Passes.UseOffline ) b.Services.Passes.Warm();
@@ -140,7 +140,7 @@ public static partial class Graphics
 	}
 
 	static BorealisVulkanRenderBackend CreateDevice( DeviceSettings o, VulkanDeviceRequirements required ) => BorealisVulkanRenderBackend.Create(
-		o.Validation, LogDeviceMessage, presentation: true, frames: true, markers: o.Markers, pipelineCacheFolder: o.PipelineCache,
+		o.Validation, o.Validation ? LogDeviceMessage : Frtbox.DeviceNotes.Log, presentation: true, frames: true, markers: o.Markers, pipelineCacheFolder: o.PipelineCache,
 		gpuAssisted: o.GpuAssisted, syncValidation: o.SyncValidation, gpuAssistedDescriptors: o.GpuAssistedDescriptors,
 		passMarkers: o.PassMarkers, gpuDiagnostics: o.GpuDiagnostics, crashDumpFolder: o.CrashDumpFolder, required: required );
 

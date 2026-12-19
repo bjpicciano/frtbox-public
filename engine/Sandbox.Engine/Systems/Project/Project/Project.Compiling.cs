@@ -372,7 +372,7 @@ public partial class Project
 			.Select( d => new CodeArchive.AdditionalFile( d.Description, "surfaces/" + System.IO.Path.ChangeExtension( d.Path, Generator.SurfaceClassWriter.Extension ) ) );
 	}
 
-	internal static bool IsRetailGameClient => Application.IsRetail && !Application.IsEditor && !Application.IsUnitTest &&
+	internal static bool IsRetailGameClient => !Application.IsEditor && !Application.IsUnitTest && // f&rtbox: every game client is a retail one, there being no developer build of it: it builds the game optimized, as a retail client does
 		!Application.IsHeadless && !Application.IsStandalone;
 
 	internal const string MenuProject = "addons/menu/.sbproj";

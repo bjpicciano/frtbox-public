@@ -156,6 +156,9 @@ public class ProjectConfig
 	[Hide]
 	public Dictionary<string, object> Metadata { get; set; } = new();
 
+	[Hide, JsonExtensionData]
+	public Dictionary<string, JsonElement> UnknownFields { get; set; }
+
 	public override string ToString() => FullIdent;
 
 	internal void Init( string path )

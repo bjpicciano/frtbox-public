@@ -57,7 +57,7 @@ internal static partial class VRSystem
 			return;
 		}
 
-		instance = XRInstance.Create( "s&box", "cfg/fpxr/actions.json", CommandLine.HasSwitch( "-vrdebug" ) );
+		instance = XRInstance.Create( "f&rtbox", "cfg/fpxr/actions.json", CommandLine.HasSwitch( "-vrdebug" ) ); // f&rtbox: our name for the headset's runtime
 		if ( instance is null )
 		{
 			Log.Warning( "Couldn't start OpenXR, VR is off" );

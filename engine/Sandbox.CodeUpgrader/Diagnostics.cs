@@ -15,7 +15,8 @@ static class Diagnostics
 
 	public static DiagnosticDescriptor PanelApi = Warning( "SBOX008", "Update scene and painting panel APIs", "Panel scene properties require an explicit receiver. IPanelDraw and HudPainter.list use PaintCommandList." );
 
-	const string MigrationHelp = "https://sbox.game/dev/doc/networking/host-migration/";
+	// No help link: s&box documents host migration on its own site
+	const string MigrationHelp = null;
 
 	public static DiagnosticDescriptor ConnectionStored = Warning( "SB3002", "Connection stored in a field", "'{0}' holds a Connection that is not synced, so it is lost on host migration. Mark it [Sync], or store Connection.Id and look the connection up when you need it.", "Networking", MigrationHelp );
 	public static DiagnosticDescriptor UnsyncedTimer = Warning( "SB3003", "Timer is not synced", "Host code reads '{0}' but it is not synced, so it resets on host migration. Mark it [Sync].", "Networking", MigrationHelp );

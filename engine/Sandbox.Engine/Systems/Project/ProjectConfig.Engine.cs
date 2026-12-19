@@ -20,6 +20,17 @@ internal static class ProjectConfigEngineExtensions
 	internal static void Initialize()
 	{
 		ProjectDataServices.JsonOptions = static () => Json.options;
-		ProjectDataServices.Serialize = static config => Json.SerializeAsObject( config ).ToJsonString( Json.options );
+		ProjectDataServices.Serialize = static config =>
+		{
+			// f&rtbox: fields this version doesn't know are written back where they were, not under UnknownFields
+			var json = Json.SerializeAsObject( config );
+			json.Remove( nameof( DataModel.ProjectConfig.UnknownFields ) );
+			foreach ( var (key, value) in config.UnknownFields ?? [] )
+			{
+				if ( !json.ContainsKey( key ) ) json[key] = System.Text.Json.Nodes.JsonNode.Parse( value.GetRawText() );
+			}
+
+			return json.ToJsonString( Json.options );
+		};
 	}
 }

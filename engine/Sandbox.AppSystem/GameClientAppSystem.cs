@@ -40,7 +40,7 @@ public class GameClientAppSystem : AppSystem
 	protected void StartClient( string commandLine = null )
 	{
 		CreateMenu();
-		CreateGame();
+		CreateGame( deferPreJit: true );
 
 		var createInfo = new AppSystemCreateInfo()
 		{

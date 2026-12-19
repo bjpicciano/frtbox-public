@@ -304,6 +304,7 @@ internal sealed partial class BorealisVulkanWindow : IDisposable, IDesktopWindow
 		if ( swapChain is null )
 		{
 			Draw( backend, targetAsRenderTarget, background, clear, draw, null );
+			if ( IsOffscreen ) Presented?.Invoke( this ); // f&rtbox: an editor view with no native window
 			return true;
 		}
 
@@ -603,6 +604,8 @@ internal sealed partial class BorealisVulkanWindow : IDisposable, IDesktopWindow
 		else if ( !drawnUnshown ) return false;
 
 		drawnUnshown = false;
+		PresentCount++; // f&rtbox: read from outside the repo
+		if ( IsOffscreen ) Presented?.Invoke( this ); // f&rtbox: an editor view with no native window
 
 		// The oldest pair in flight, the frame TimedFrames - 1 back
 		if ( timestamps is not null )

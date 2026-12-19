@@ -32,8 +32,6 @@
   </Folder>
   <Folder Name="/Borealis/Tools/">
     <Project Path="Tools/ShaderCompiler/ShaderCompiler.csproj" />
-    <Project Path="Launcher/BorealisLab/BorealisLab.csproj" />
-    <Project Path="Launcher/BorealisVulkanSample/BorealisVulkanSample.csproj" />
   </Folder>
   <Folder Name="/Borealis/Tests/">
     <Project Path="Tests/Borealis.Test/Borealis.Test.csproj" />
@@ -106,6 +104,37 @@
     <File Path="CodeGen.Targets" />
     <File Path="CompiledUI.Targets" />
     <File Path="Tools/Sandbox-Tools.slnx" />
+  </Folder>
+  <Folder Name="/Frtbox/">
+    <Project Path="Frtbox.ActionGraphs/Frtbox.ActionGraphs.csproj" />
+    <Project Path="Frtbox.Assets/Frtbox.Assets.csproj" />
+    <Project Path="Frtbox.Audio/Frtbox.Audio.csproj" />
+    <Project Path="Frtbox.Backend/Frtbox.Backend.csproj" />
+    <Project Path="Frtbox.Backend.Animation/Frtbox.Backend.Animation.csproj" />
+    <Project Path="Frtbox.Backend.Borealis/Frtbox.Backend.Borealis.csproj" />
+    <Project Path="Frtbox.Backend.Physics/Frtbox.Backend.Physics.csproj" />
+    <Project Path="Frtbox.Backend.Resources/Frtbox.Backend.Resources.csproj" />
+    <Project Path="Frtbox.Backend.Sdl/Frtbox.Backend.Sdl.csproj" />
+    <Project Path="Frtbox.Backend.Steam/Frtbox.Backend.Steam.csproj" />
+    <Project Path="Frtbox.Backend.Tools/Frtbox.Backend.Tools.csproj" />
+    <Project Path="Frtbox.Box3D/Frtbox.Box3D.csproj" />
+    <Project Path="Frtbox.Import/Frtbox.Import.csproj" />
+    <Project Path="Frtbox.Services.Generator/Frtbox.Services.Generator.csproj" />
+    <Project Path="Launcher/Forwarder/Frtbox.Forwarder.csproj" />
+    <Project Path="Launcher/Forwarder/Frtbox.Forwarder.Console.csproj" />
+    <Project Path="Launcher/SboxStandaloneServer/Sbox-Standalone-Server.csproj" />
+    <Project Path="Tools/FrtboxExport/FrtboxExport.csproj" />
+  </Folder>
+  <Folder Name="/Frtbox/Tests/">
+    <Project Path="Tests/Frtbox.QtGlue.ToolsTest/Frtbox.QtGlue.ToolsTest.csproj" />
+    <Project Path="Tests/Frtbox.Test.Animation/Frtbox.Test.Animation.csproj" />
+    <Project Path="Tests/Frtbox.Test.Audio/Frtbox.Test.Audio.csproj" />
+    <Project Path="Tests/Frtbox.Test.Client/Frtbox.Test.Client.csproj" />
+    <Project Path="Tests/Frtbox.Test.Editor/Frtbox.Test.Editor.csproj" />
+    <Project Path="Tests/Frtbox.Test.RenderSmoke/Frtbox.Test.RenderSmoke.csproj" />
+    <Project Path="Tests/Frtbox.Test.Resources/Frtbox.Test.Resources.csproj" />
+    <Project Path="Tests/Frtbox.Test.Steam/Frtbox.Test.Steam.csproj" />
+    <Project Path="Tests/Fixtures/Frtbox.Forwarder.Echo/Frtbox.Forwarder.Echo.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />

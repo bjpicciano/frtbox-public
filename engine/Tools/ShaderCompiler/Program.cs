@@ -31,7 +31,7 @@ public static partial class Program
 					return 1;
 				}
 
-				return Borealis.Backend.OfflineShaders.CompileGameShadersAsync( game, folder, Console.WriteLine ).GetAwaiter().GetResult() == 0 ? 0 : 1;
+				return Borealis.Backend.OfflineShaders.CompileGameShadersAsync( game, folder, Console.WriteLine, Environment.ProcessorCount ).GetAwaiter().GetResult() == 0 ? 0 : 1;
 			}
 
 			var dump = Array.IndexOf( args, "--dump-spirv" );

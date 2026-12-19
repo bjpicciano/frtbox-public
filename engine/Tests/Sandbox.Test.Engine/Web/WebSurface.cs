@@ -15,7 +15,7 @@ public class WebSurfaceTest
 			return 1;
 		} );
 
-		Assert.AreEqual( "Facepunch Sandbox", userAgent );
+		Assert.AreEqual( "frtbox", userAgent ); // f&rtbox: our product name
 	}
 
 	[TestMethod]

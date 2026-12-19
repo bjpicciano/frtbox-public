@@ -150,7 +150,7 @@ internal abstract partial class KeyedCollectionUpgrader<TItem>( Type genericType
 				upgraded[i] = UpgradeItem( upgraded[i] );
 			}
 
-			if ( ReferenceEquals( oldInstance, newInstance ) && Unchanged( oldItems, upgraded, newWrapped ) ) return 1; // f&rtbox: scenes hold sets and dictionaries of tens of thousands of objects (Frtbox/CollectionWrappers.cs)
+			if ( ReferenceEquals( oldInstance, newInstance ) && Unchanged( upgraded, newWrapped ) ) return 1; // f&rtbox: scenes hold sets and dictionaries of tens of thousands of objects (Frtbox/CollectionWrappers.cs)
 			newWrapped.Clear();
 
 			foreach ( var upgradedItem in upgraded )

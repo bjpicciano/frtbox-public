@@ -182,6 +182,11 @@ public partial class Scene : GameObject
 			//	await Task.DelayRealtime( 100 );
 			//}
 
+			// f&rtbox: the models still importing (Frtbox.PendingResources)
+			if ( this is not PrefabScene ) await Frtbox.PendingResources.WaitAsync( ShouldStop );
+
+			if ( ShouldStop() ) return;
+
 			// The editor compacts here. Game clients collect when the scene is revealed.
 			if ( this is not PrefabScene ) await ClosedGameMemory.CompactAfterLoad( this, contentLoaded: true );
 

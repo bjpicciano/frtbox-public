@@ -439,6 +439,7 @@ partial class Compiler
 
 		// Runs after generators but before emit, so compiler-emitted Unsafe calls aren't mistaken for
 		// user code. No tree is exempt, including the compiler-extra one.
+		using var emittingBeside = EmitBesideAccessCheck( compiler, ilHotloadSupported ); // f&rtbox: the check and emit each bind every method body and neither changes the compilation, so they run side by side (Frtbox/Compiler.AccessReuse.cs); one the build doesn't take is stopped and waited for when it leaves
 		if ( whitelist )
 		{
 			using var scope = Profile?.Invoke( "Compiler.CheckAccess" );
@@ -461,7 +462,7 @@ partial class Compiler
 			var emitOptions = new EmitOptions()
 				.WithDebugInformationFormat( DebugInformationFormat.Embedded );
 
-			var result = compiler.Emit( peStream: peStream, xmlDocumentationStream: xmlStream, options: emitOptions );
+			var result = EmittedBesideAccessCheck( emitOptions, peStream, xmlStream ) ?? compiler.Emit( peStream: peStream, xmlDocumentationStream: xmlStream, options: emitOptions ); // f&rtbox: what was emitted beside the check, once it passed
 			if ( !runtime ) BuildResult = result;
 
 			output.Successful = result.Success;
@@ -482,6 +483,7 @@ partial class Compiler
 			incrementalState.Reset();
 		else
 			incrementalState.Update( archive, inputSyntaxTrees, WithHotloadOriginalTrees( compiler, hotloadOriginalTrees ) );
+		KeepSucceeded( compiler ); // f&rtbox: the access check is kept for the next compile (Frtbox/Compiler.AccessReuse.cs)
 
 		using ( var a_stream = new System.IO.MemoryStream( output.AssemblyData ) )
 		{

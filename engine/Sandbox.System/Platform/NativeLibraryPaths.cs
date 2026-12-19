@@ -13,5 +13,10 @@ internal static class NativeLibraryPaths
 	internal static string Current { get; set; } = Default;
 
 	internal static string GetExecutablePath( string baseName )
-		=> System.IO.Path.Combine( AppContext.BaseDirectory, OperatingSystem.IsWindows() ? $"{baseName}.exe" : baseName );
+	{
+		// f&rtbox: callers name upstream's executables; ours carry our name
+		if ( baseName == "sbox" || baseName.StartsWith( "sbox-", StringComparison.Ordinal ) ) baseName = "frtbox" + baseName["sbox".Length..];
+
+		return System.IO.Path.Combine( AppContext.BaseDirectory, OperatingSystem.IsWindows() ? $"{baseName}.exe" : baseName );
+	}
 }

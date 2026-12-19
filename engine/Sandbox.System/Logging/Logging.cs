@@ -50,8 +50,7 @@ internal static partial class Logging
 		if ( UseSimpleSink )
 		{
 			var appName = Process.GetCurrentProcess().ProcessName.Split( '.' )[0];
-			var gamePath = Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE" )
-				?? Environment.GetEnvironmentVariable( "FACEPUNCH_ENGINE", EnvironmentVariableTarget.User ) ?? AppContext.BaseDirectory;
+			var gamePath = Frtbox.EngineLocation.InProcess() ?? AppContext.BaseDirectory;
 			simpleSink = new FileLogSink( System.IO.Path.Combine( gamePath, "logs", $"{appName}.log" ) );
 			AppDomain.CurrentDomain.ProcessExit += ( _, _ ) => simpleSink.Dispose();
 		}

@@ -8,7 +8,7 @@ namespace Sandbox;
 public abstract partial class GameResource
 {
 	// The editor's LastSavedSourceHash of a resource loaded from its source (ResourceSystem.LoadedSourceHash)
-	internal int LoadedJsonHash => _jsonHash;
+	internal int? LoadedJsonHash => _jsonHash;
 
 	// What ResourcePrefetch parsed of the bytes being loaded, when it parsed them as LoadFromJson would
 	static JsonNode ParsedAhead( JsonNodeOptions nodeOptions, JsonDocumentOptions documentOptions )

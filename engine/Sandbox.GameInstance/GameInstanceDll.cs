@@ -91,6 +91,7 @@ internal partial class GameInstanceDll : Engine.IGameInstanceDll
 	public async Task Initialize()
 	{
 		ResetEnvironment();
+		resetForFirstLoad = Application.IsStandalone; // f&rtbox: TakeResetForFirstLoad
 
 		Networking.StartThread();
 
@@ -819,7 +820,7 @@ internal partial class GameInstanceDll : Engine.IGameInstanceDll
 			using var _ = GlobalContext.GameScope();
 
 			Api.Activity.LoadStage( "reset" );
-			ResetEnvironment();
+			if ( !TakeResetForFirstLoad() ) ResetEnvironment(); // f&rtbox: an export's first load needn't repeat Initialize's
 			gameLoadStarted = true;
 
 			NativeErrorReporter.Breadcrumb( true, "game", $"Loading game package {ident}" );

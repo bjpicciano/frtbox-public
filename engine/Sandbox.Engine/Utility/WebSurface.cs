@@ -93,7 +93,7 @@ public sealed class WebSurface : IDisposable
 	internal static ulong CreateBrowser( Func<string, ulong> createBrowser )
 	{
 		// Steam embeds this product name in its own User-Agent.
-		return createBrowser( "Facepunch Sandbox" );
+		return createBrowser( "frtbox" ); // f&rtbox: our product name
 	}
 
 	async Task CreateAsync()

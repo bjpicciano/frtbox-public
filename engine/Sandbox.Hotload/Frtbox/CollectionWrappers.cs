@@ -23,12 +23,14 @@ static class CollectionWrappers
 internal abstract partial class KeyedCollectionUpgrader<TItem>
 {
 	// A collection upgraded in place whose items all came back as themselves, each still found where it's stored, already holds what refilling it would.
+	// It isn't emptied yet, so it still lists its old items in the order they were snapshotted in.
 	// A struct comes back in the same box with its fields upgraded, which the collection's own copy doesn't see, so only values that can't hold a reference count as unchanged; a null is refilled, which warns of it
-	private static bool Unchanged( IEnumerable<TItem> oldItems, List<TItem> upgraded, ICollectionWrapper collection )
+	private static bool Unchanged( TItem[] upgraded, ICollectionWrapper collection )
 	{
 		var index = 0;
-		foreach ( var oldItem in oldItems )
+		foreach ( var oldItem in collection )
 		{
+			if ( index == upgraded.Length ) return false;
 			var newItem = upgraded[index++];
 			var same = oldItem is DictionaryEntry oldEntry && newItem is DictionaryEntry newEntry
 				? Same( oldEntry.Key, newEntry.Key, allowNull: false ) && Same( oldEntry.Value, newEntry.Value, allowNull: true )
@@ -36,7 +38,7 @@ internal abstract partial class KeyedCollectionUpgrader<TItem>
 			if ( !same || !collection.Contains( newItem ) ) return false;
 		}
 
-		return collection.Count == index;
+		return index == upgraded.Length;
 	}
 
 	private static bool Same( object? oldValue, object? newValue, bool allowNull ) => ReferenceEquals( oldValue, newValue ) && (oldValue is null

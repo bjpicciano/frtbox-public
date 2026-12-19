@@ -20,8 +20,7 @@ namespace Sandbox;
 /// </remarks>
 public static partial class Http
 {
-	internal const string UserAgent = "facepunch-sbox"; // todo: add version?
-	internal const string Referrer = "https://sbox.facepunch.com/"; // todo: link to current gamemode?
+	internal const string UserAgent = "frtbox"; // todo: add version?
 	internal const int MaxBufferedDecodedBytes = 128 * 1024 * 1024;
 
 	private static readonly HttpClient Client;
@@ -149,8 +148,6 @@ public static partial class Http
 		"steampowered.com",
 		"steamcommunity.com",
 		"steamcdn-a.akamaihd.net",
-		"sbox.game",
-		"facepunch.com",
 	];
 
 	private static bool IsTrustedProxiedHost( Uri uri )
@@ -262,7 +259,6 @@ internal sealed class SboxHttpHandler( HttpMessageHandler innerHandler, int maxB
 		request.Headers.TryAddWithoutValidation( "User-Agent", Http.UserAgent );
 
 		request.Headers.Remove( "Referer" );
-		request.Headers.TryAddWithoutValidation( "Referer", Http.Referrer );
 
 		// HEAD sizes must match range offsets, so negotiate encoding per request.
 		request.Headers.Remove( "Accept-Encoding" );

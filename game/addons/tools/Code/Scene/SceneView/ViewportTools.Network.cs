@@ -106,7 +106,7 @@ partial class ViewportTools
 		}
 	}
 
-	static string DedicatedServerPath => System.IO.Path.Combine( Environment.CurrentDirectory, OperatingSystem.IsWindows() ? "sbox-server.exe" : "sbox-server" );
+	static string DedicatedServerPath => System.IO.Path.Combine( Environment.CurrentDirectory, OperatingSystem.IsWindows() ? "frtbox-server.exe" : "frtbox-server" ); // f&rtbox: our server's name
 
 	void SpawnDedicatedServer()
 	{

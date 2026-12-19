@@ -82,7 +82,7 @@ partial class Compiler
 
 		var (result, assembly, documentation) = beside.Take();
 		peStream.Write( assembly );
-		xmlStream.Write( documentation );
+		xmlStream?.Write( documentation );
 		return result;
 	}
 
