@@ -88,7 +88,7 @@ partial class Compiler
 
 	IEnumerable<SyntaxTree> AccessTreesToWalk( CSharpCompilation compilation, CompilerOutput output, ConcurrentBag<Diagnostic> found )
 	{
-		var extra = output.Archive.SyntaxTrees.FirstOrDefault( x => x.FilePath == CompilerExtraPath )?.GetText();
+		var extra = CompilerExtraText( output );
 		var checkedBefore = accessChecked;
 		if ( !accessOnlyBodiesChanged || checkedBefore.Trees is null || extra is null || checkedBefore.Extra is null || !extra.ContentEquals( checkedBefore.Extra ) || !checkedBefore.References.SetEquals( compilation.References ) )
 		{
@@ -128,8 +128,12 @@ partial class Compiler
 			list.Add( diagnostic );
 		}
 
-		accessWalked = (new WeakReference<CSharpCompilation>( compilation ), trees, compilation.References.ToHashSet(), output.Archive.SyntaxTrees.FirstOrDefault( x => x.FilePath == CompilerExtraPath )?.GetText());
+		accessWalked = (new WeakReference<CSharpCompilation>( compilation ), trees, compilation.References.ToHashSet(), CompilerExtraText( output ));
 	}
+
+	// From the archive's sources: asking it for its syntax trees parses and keeps them all, which a runtime build doesn't
+	static Microsoft.CodeAnalysis.Text.SourceText CompilerExtraText( CompilerOutput output ) =>
+		output.Archive.Sources.FirstOrDefault( x => x.FilePath == CompilerExtraPath ).Text is { } text ? Microsoft.CodeAnalysis.Text.SourceText.From( text ) : null;
 
 	// After a compile succeeded. Its check is kept, as the generator compares the next compile with this one
 	void KeepSucceeded( CSharpCompilation succeeded )
