@@ -40,7 +40,7 @@ internal static class NetCore
 		if ( !System.IO.Path.IsPathRooted( NativeDllPath ) )
 			NativeDllPath = System.IO.Path.GetFullPath( System.IO.Path.Combine( gameFolder, NativeDllPath ) ) + System.IO.Path.DirectorySeparatorChar;
 
-		if ( OperatingSystem.IsWindows() ) _ = nativeRuntime.Value;
+		// f&rtbox: no native tier0 to load first: the native engine is our managed backends
 
 		// engine is always initialized
 		Managed.SandboxEngine.NativeInterop.Initialize();
