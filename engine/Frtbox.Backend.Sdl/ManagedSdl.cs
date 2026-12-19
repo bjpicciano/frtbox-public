@@ -13,6 +13,10 @@ internal static unsafe class ManagedSdl
 
 	internal static void Install()
 	{
+		// The table loads SDL3 when first touched, and can't again if it isn't found then: it is told ours first, and left alone where there is none (a dedicated server's export)
+		try { _ = Api.Library; }
+		catch ( DllNotFoundException ) { return; }
+
 		Borealis.Sdl.SdlApi.ExtensionOverride = Extension;
 
 		Calls.CreateWindow = &CreateWindow;
