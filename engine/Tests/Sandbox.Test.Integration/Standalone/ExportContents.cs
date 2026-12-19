@@ -1,7 +1,6 @@
 using Editor;
 using System;
 using System.IO;
-using System.Text.Json.Nodes;
 
 namespace StandaloneTests;
 
@@ -19,8 +18,8 @@ static class ExportContents
 		Assert.IsTrue( Directory.EnumerateFiles( Path.Combine( export, "shadercache" ), "*.slangout", SearchOption.AllDirectories ).Any(), "Export is missing its compiled shaders" );
 		Assert.IsFalse( Directory.EnumerateFiles( Path.Combine( export, "bin", "win64" ), "slang*.dll" ).Any(), "Export shouldn't carry the shader compiler" );
 		Assert.IsTrue( File.Exists( Path.Combine( export, "shadercache", "compiler.txt" ) ), "Export's shader records need compiler.txt to be found without Slang" );
-		Assert.IsTrue( File.Exists( Path.Combine( managed, "hostfxr.dll" ) ) && File.Exists( Path.Combine( managed, "coreclr.dll" ) ), "Export is missing the .NET runtime" );
-		Assert.IsNotNull( JsonNode.Parse( File.ReadAllText( Path.Combine( managed, "frtbox-standalone.runtimeconfig.json" ) ) )["runtimeOptions"]["includedFrameworks"], "The launcher's runtime config should name .NET as included" );
+		var dotnet = Path.Combine( export, "bin", "dotnet" );
+		Assert.IsTrue( Directory.EnumerateFiles( Path.Combine( dotnet, "host" ), "hostfxr.dll", SearchOption.AllDirectories ).Any() && Directory.EnumerateFiles( Path.Combine( dotnet, "shared" ), "coreclr.dll", SearchOption.AllDirectories ).Any(), "Export is missing the .NET runtime" );
 		Assert.IsTrue( File.Exists( Path.Combine( export, "bin", "win64", "steam_api64.dll" ) ), "A game with a Steam App ID ships the Steamworks redistributable" );
 		Assert.IsTrue( File.Exists( Path.Combine( export, StandaloneExporter.LegalNoticesPath, "LICENSE.md" ) ), "Export is missing the engine's licence" );
 		Assert.IsFalse( Directory.EnumerateFiles( managed, "Frtbox.Backend.Tools.dll" ).Any(), "Export shouldn't contain the editor's backend" );

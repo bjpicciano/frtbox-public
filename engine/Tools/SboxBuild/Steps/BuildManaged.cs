@@ -339,7 +339,8 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 		var muxer = OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet";
 		var frameworkTarget = Path.Combine( target, "shared", "Microsoft.NETCore.App", version );
 		if ( File.Exists( Path.Combine( target, muxer ) ) && File.Exists( Path.Combine( frameworkTarget, "System.Private.CoreLib.dll" ) )
-			&& Directory.GetDirectories( Path.Combine( target, "shared", "Microsoft.NETCore.App" ) ).Length == 1 )
+			&& Directory.GetDirectories( Path.Combine( target, "shared", "Microsoft.NETCore.App" ) ).Length == 1
+			&& Directory.Exists( Path.Combine( target, "host", "fxr" ) ) && Directory.GetDirectories( Path.Combine( target, "host", "fxr" ) ).Length == 1 )
 		{
 			Log.Info( $"Step 7: .NET {version} runtime in game/bin/dotnet is current" );
 			return true;
@@ -353,8 +354,12 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 		// App-local ICU is loaded through CoreLib's native search directories, including the
 		// shared framework. This also survives our launcher publish filter (no app deps.json).
 		if ( OperatingSystem.IsLinux() ) CopyDirectory( icuSource, frameworkTarget );
-		// hostfxr, which the apphost loads first and which then finds the framework above.
-		CopyDirectory( Path.Combine( dotnetRoot, "host" ), Path.Combine( target, "host" ) );
+		// hostfxr, which the apphost loads first and which then finds the framework above: the newest, as the muxer takes, and
+		// none of the others the machine's install keeps for older runtimes, which every export would copy
+		var fxr = Directory.GetDirectories( Path.Combine( dotnetRoot, "host", "fxr" ) )
+			.Select( d => Version.TryParse( Path.GetFileName( d ), out var v ) ? new { Dir = d, Version = v } : null )
+			.Where( x => x is not null ).OrderBy( x => x.Version ).Last().Dir;
+		CopyDirectory( fxr, Path.Combine( target, "host", "fxr", Path.GetFileName( fxr ) ) );
 		foreach ( var file in new[] { muxer, "LICENSE.txt", "ThirdPartyNotices.txt" } )
 		{
 			if ( File.Exists( Path.Combine( dotnetRoot, file ) ) ) File.Copy( Path.Combine( dotnetRoot, file ), Path.Combine( target, file ), true );
