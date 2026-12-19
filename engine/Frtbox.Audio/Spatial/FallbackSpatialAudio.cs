@@ -63,18 +63,42 @@ sealed class BandGainEffect : IDirectEffect
 {
 	const double LowCorner = 800, HighCorner = 8000;
 	const int Steps = 8;
-	const float Floor = 1e-4f;
 	const float MaxRatio = 32; // 30 dB
+	// As Steam Audio's direct effect: the gain it's given (distance attenuation, which the C# mixer multiplies by the voice's volume) is interpolated across the buffer, and the per band EQ (air absorption and transmission) moves a quarter of the way each buffer, which the C# mixer counts on before it lets a muffled voice sleep (DirectSoundModel.SkipSilent)
+	const float Smoothing = 0.25f;
+	// Below this the EQ is silent: the C# mixer's own floor is 1e-7
+	const float Silent = 1e-9f;
 	readonly Biquad[] _low = new Biquad[MixFormat.MaxChannels];
 	readonly Biquad[] _high = new Biquad[MixFormat.MaxChannels];
-	float _g0 = -1, _g1, _g2;
+	float _distance = -1, _eq0, _eq1, _eq2;
+
+	static float Eq( in DirectEffectParams p, int band )
+	{
+		var air = band switch { 0 => p.AirAbsorption0, 1 => p.AirAbsorption1, _ => p.AirAbsorption2 };
+		var tx = band switch { 0 => p.Transmission0, 1 => p.Transmission1, _ => p.Transmission2 };
+		return air * (p.Occlusion + (1 - p.Occlusion) * tx);
+	}
+
+	// The buffer's gain change starts and ends level, so a voice muted or let back in has no corner at silence to click
+	static float Ease( float t ) => t * t * (3 - 2 * t);
+
+	static float Toward( float from, float to )
+	{
+		var next = from + (to - from) * Smoothing;
+		return next < Silent && to < Silent ? 0 : next;
+	}
 
 	public void Apply( in DirectEffectParams p, MixBufferSet input, MixBufferSet output )
 	{
-		var g0 = p.BandGain( 0 );
-		var g1 = p.BandGain( 1 );
-		var g2 = p.BandGain( 2 );
-		if ( _g0 < 0 ) { _g0 = g0; _g1 = g1; _g2 = g2; }
+		if ( _distance < 0 ) { _distance = p.DistanceAttenuation; _eq0 = Eq( p, 0 ); _eq1 = Eq( p, 1 ); _eq2 = Eq( p, 2 ); }
+		var distance = p.DistanceAttenuation;
+		var eq0 = Toward( _eq0, Eq( p, 0 ) );
+		var eq1 = Toward( _eq1, Eq( p, 1 ) );
+		var eq2 = Toward( _eq2, Eq( p, 2 ) );
+
+		// Each band's gain at the buffer's start and at its end
+		float s0 = _distance * _eq0, s1 = _distance * _eq1, s2 = _distance * _eq2;
+		float g0 = distance * eq0, g1 = distance * eq1, g2 = distance * eq2;
 		var n = MixFormat.BufferFrames;
 		var block = n / Steps;
 		var channels = Math.Min( input.ChannelCount, output.ChannelCount );
@@ -87,16 +111,14 @@ sealed class BandGainEffect : IDirectEffect
 			// The level carries the mid gain and the shelves the others relative to it. A shelf is only accurate up to
 			// about 30 dB, so the mid level is held within that of the loudest band (a silent mid band then sits 30 dB
 			// down rather than taking the others with it), and the ratios are capped to match.
-			float Mid( float t, float loudest ) => MathF.Max( MathF.Max( Floor, loudest / MaxRatio ), _g1 + (g1 - _g1) * t );
-			var g0m = _g0 + (g0 - _g0) * tm;
-			var g2m = _g2 + (g2 - _g2) * tm;
-			var loudest = MathF.Max( MathF.Max( g0m, g2m ), _g1 + (g1 - _g1) * tm );
-			var level = Mid( t0, loudest );
-			var levelEnd = Mid( t1, loudest );
-			var midM = Mid( tm, loudest );
-			var lowRatio = Math.Clamp( g0m / midM, 1 / MaxRatio, MaxRatio );
-			var highRatio = Math.Clamp( g2m / midM, 1 / MaxRatio, MaxRatio );
-			var step = (levelEnd - level) / block;
+			float Mid( float t, float loudest ) => MathF.Max( loudest / MaxRatio, s1 + (g1 - s1) * t );
+			var em = Ease( tm );
+			var g0m = s0 + (g0 - s0) * em;
+			var g2m = s2 + (g2 - s2) * em;
+			var loudest = MathF.Max( MathF.Max( g0m, g2m ), s1 + (g1 - s1) * em );
+			var midM = Mid( em, loudest );
+			var lowRatio = midM > 0 ? Math.Clamp( g0m / midM, 1 / MaxRatio, MaxRatio ) : 1;
+			var highRatio = midM > 0 ? Math.Clamp( g2m / midM, 1 / MaxRatio, MaxRatio ) : 1;
 
 			for ( var c = 0; c < channels; c++ )
 			{
@@ -109,15 +131,16 @@ sealed class BandGainEffect : IDirectEffect
 				for ( var i = 0; i < block; i++ )
 				{
 					var y = high.Process( low.Process( src[i] ) );
-					dst[i] = y * (level + step * i);
+					dst[i] = y * Mid( Ease( t0 + (t1 - t0) * i / block ), loudest );
 				}
 			}
 		}
 
 		for ( var c = channels; c < output.ChannelCount; c++ ) output.Channel( c ).Clear();
-		_g0 = g0;
-		_g1 = g1;
-		_g2 = g2;
+		_distance = distance;
+		_eq0 = eq0;
+		_eq1 = eq1;
+		_eq2 = eq2;
 	}
 
 	public void Dispose() { }
