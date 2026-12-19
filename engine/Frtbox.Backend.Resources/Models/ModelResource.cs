@@ -386,6 +386,19 @@ internal sealed partial class ModelResource : NativeResource, IIModel, Frtbox.Ba
 
 	int IIModel.NumBones() => data.Bones.Count;
 	int IIModel.FindBoneIndex( string name ) => BoneIndex( name ) ?? -1;
+
+	int IIModel.FindBoneIndexByHash( uint name )
+	{
+		for ( int i = 0; name != 0 && i < data.Bones.Count; i++ )
+			if ( new StringToken( data.Bones[i].Name ).Value == name ) return i;
+		return -1;
+	}
+
+	bool IIModel.GetBoneRenderBounds( string boneName, out Vector3 center, out Vector3 size )
+	{
+		center = size = default;
+		return ((Frtbox.Backend.Animation.IAnimatedModel)this).AnimationData?.TryGetBoneBox( boneName, out center, out size ) ?? false;
+	}
 	string IIModel.boneName( int iBone ) => iBone >= 0 && iBone < data.Bones.Count ? data.Bones[iBone].Name : null;
 	int IIModel.boneParent( int iBone ) => iBone >= 0 && iBone < data.Bones.Count ? data.Bones[iBone].Parent : -1;
 	Transform IIModel.GetBoneTransform( int iBone ) => iBone >= 0 && iBone < data.Bones.Count ? ToTransform( data.Bones[iBone].BindPose ) : Transform.Zero;

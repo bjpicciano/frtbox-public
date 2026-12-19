@@ -22,6 +22,7 @@ internal static class AttachedAnimation
 internal sealed class AnimatedModelData
 {
 	readonly Dictionary<string, int> boneIndex = new( StringComparer.OrdinalIgnoreCase );
+	readonly Dictionary<uint, int> boneToken = [];
 	readonly Dictionary<string, AnimationSequence> sequenceByName = new( StringComparer.OrdinalIgnoreCase );
 	readonly Dictionary<string, ModelAttachmentPoint> attachmentByName = new( StringComparer.OrdinalIgnoreCase );
 
@@ -39,6 +40,7 @@ internal sealed class AnimatedModelData
 			if ( parent >= i ) throw new ArgumentException( $"bone {i} ({Bones[i].Name}) comes before its parent {parent}" );
 			BindModel[i] = parent < 0 ? Bones[i].Local : BindModel[parent].ToWorld( Bones[i].Local );
 			boneIndex.TryAdd( Bones[i].Name ?? "", i );
+			if ( !string.IsNullOrEmpty( Bones[i].Name ) ) boneToken.TryAdd( new Sandbox.StringToken( Bones[i].Name ).Value, i );
 		}
 
 		foreach ( var s in Sequences ) sequenceByName.TryAdd( s.Name ?? "", s );
@@ -65,6 +67,27 @@ internal sealed class AnimatedModelData
 	public string AnimGraph { get; init; }
 
 	public int FindBone( string name ) => name is not null && boneIndex.TryGetValue( name, out var i ) ? i : -1;
+
+	public int FindBone( Sandbox.StringToken name ) => name.Value != 0 && boneToken.TryGetValue( name.Value, out var i ) ? i : -1;
+
+	// The bone's own box, as a render mesh's skeleton keeps it
+	public bool TryGetBoneBox( string name, out Vector3 center, out Vector3 size )
+	{
+		center = default;
+		size = default;
+		var bone = FindBone( name );
+		if ( bone < 0 ) return false;
+
+		foreach ( var box in BoneBoxes )
+		{
+			if ( box.Bone != bone ) continue;
+			center = (box.Mins + box.Maxs) * 0.5f;
+			size = box.Maxs - box.Mins;
+			return true;
+		}
+
+		return false;
+	}
 
 	public AnimationSequence FindSequence( string name ) => name is not null && sequenceByName.TryGetValue( name, out var s ) ? s : null;
 

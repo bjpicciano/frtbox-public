@@ -403,6 +403,24 @@ internal sealed unsafe class ModelAnimationInstance : NativeObject, IModelAnimat
 
 	Transform IModelAnimationInstance.GetWorldSpaceAnimationTransform( int bone ) => Valid( bone ) ? modelToWorld.ToWorld( animationModel[bone] ) : Transform.Zero;
 
+	int Bone( StringToken name ) => data?.FindBone( name ) ?? -1;
+
+	bool IModelAnimationInstance.TryGetWorldSpaceRenderBoneTransform( StringToken name, out Transform tx ) => Found( Bone( name ), world, out tx );
+	bool IModelAnimationInstance.TryGetLocalSpaceRenderBoneTransform( StringToken name, out Transform tx ) => Found( Bone( name ), renderModel, out tx );
+
+	bool IModelAnimationInstance.TryGetWorldSpaceAnimationTransform( StringToken name, out Transform tx )
+	{
+		var bone = Bone( name );
+		tx = Valid( bone ) ? modelToWorld.ToWorld( animationModel[bone] ) : Transform.Zero;
+		return Valid( bone );
+	}
+
+	bool Found( int bone, Transform[] pose, out Transform tx )
+	{
+		tx = Valid( bone ) ? pose[bone] : Transform.Zero;
+		return Valid( bone );
+	}
+
 	void IModelAnimationInstance.GetWorldSpaceRenderBoneTransforms( int count, IntPtr dest ) => Fill( world, count, dest );
 
 	void IModelAnimationInstance.GetWorldSpaceRenderBonePreviousTransforms( int count, IntPtr dest )

@@ -318,6 +318,19 @@ internal sealed partial class RuntimeModel : NativeResource, IIModel, Frtbox.Bac
 
 	int IIModel.NumBones() => bones.Length;
 	int IIModel.FindBoneIndex( string name ) => BoneIndex( name );
+
+	int IIModel.FindBoneIndexByHash( uint name )
+	{
+		for ( int i = 0; name != 0 && i < bones.Length; i++ )
+			if ( new StringToken( bones[i].Name ).Value == name ) return i;
+		return -1;
+	}
+
+	bool IIModel.GetBoneRenderBounds( string boneName, out Vector3 center, out Vector3 size )
+	{
+		center = size = default;
+		return ((Frtbox.Backend.Animation.IAnimatedModel)this).AnimationData?.TryGetBoneBox( boneName, out center, out size ) ?? false;
+	}
 	string IIModel.boneName( int iBone ) => iBone >= 0 && iBone < bones.Length ? bones[iBone].Name : null;
 	int IIModel.boneParent( int iBone ) => iBone >= 0 && iBone < bones.Length ? Array.FindIndex( bones, 0, iBone, x => string.Equals( x.Name, bones[iBone].Parent, StringComparison.OrdinalIgnoreCase ) ) : -1;
 	Transform IIModel.GetBoneTransform( int iBone ) => iBone >= 0 && iBone < bones.Length ? boneModel[iBone] : Transform.Zero;
