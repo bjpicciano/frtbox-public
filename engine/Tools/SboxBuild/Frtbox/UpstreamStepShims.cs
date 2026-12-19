@@ -1,4 +1,5 @@
 using Microsoft.Extensions.FileSystemGlobbing;
+using static Facepunch.Constants;
 
 namespace Facepunch.Steps;
 
@@ -160,5 +161,22 @@ internal static class BorealisRenderTests
 		if ( !string.IsNullOrEmpty( env ) && File.Exists( Path.GetFullPath( env ) ) ) return Path.GetFullPath( env );
 		Log.Error( "Set LAVAPIPE_ICD to an lvp_icd.json to run Borealis.Vulkan.Test on Lavapipe." );
 		return null;
+	}
+}
+
+// Upstream's download of Facepunch's third-party builds, of which upstream code still asks for the runtime and ICU: the stock ones are
+// staged from the SDK running this build instead (BuildManaged.StageRuntime), and nothing is downloaded
+internal static class DownloadThirdParty
+{
+	internal static ExitCode RestoreRuntime() => BuildManaged.StageRuntime( Directory.GetCurrentDirectory() ) ? ExitCode.Success : ExitCode.Failure;
+
+	internal static void CopyLinuxIcu( string destination, string[] except )
+	{
+		var icu = Path.Combine( AppContext.BaseDirectory, "icu", "linux-x64" );
+		foreach ( var file in Directory.EnumerateFiles( icu ) )
+		{
+			if ( except.Contains( Path.GetFileName( file ) ) ) continue;
+			File.Copy( file, Path.Combine( destination, Path.GetFileName( file ) ), true );
+		}
 	}
 }

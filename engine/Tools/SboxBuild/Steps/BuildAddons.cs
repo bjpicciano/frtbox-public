@@ -21,7 +21,7 @@ internal class BuildAddons
 
 			if ( !seedOnly && !BuildSolution( gameDir ) ) return ExitCode.Failure;
 
-			// f&rtbox: no shipped addon cache is seeded: AssemblyCacheLayout.BundledProjects names upstream's sandbox and benchmark addons, which aren't here
+			// f&rtbox: no bundled addon is built ahead (upstream's ProjectBuild --bundled): Project.BundledProjects names upstream's sandbox and benchmark addons, which aren't here
 			Log.Info( seedOnly ? "f&rtbox seeds no bundled addon cache; nothing was built." : "Addons built successfully!" );
 			return ExitCode.Success;
 		}

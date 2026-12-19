@@ -16,7 +16,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-	<Compile Include="..\..\Sandbox.Compiling\CodeArchive\AssemblyCacheLayout.cs" Link="AssemblyCacheLayout.cs" />
 	<Compile Include="..\..\..\src\**\*.build.cs" LinkBase="Modules" />
 	<Compile Include="..\..\Tests\Shared\HardRuleSkip.cs" Link="Frtbox\HardRuleSkip.cs" />
 	<Using Include="Facepunch.Native" />

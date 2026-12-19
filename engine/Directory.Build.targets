@@ -30,6 +30,11 @@
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 	</PropertyGroup>
 
+	<!-- GameDotNet.targets has a tool or launcher look for .NET in game/bin/dotnet alone, where upstream's build restores Facepunch's own runtime build. Ours stages the stock runtime there (SboxBuild's StageRuntime), and an installed .NET stands in until it has: neither sandboxes game code. -->
+	<PropertyGroup Condition="'$(AppHostDotNetSearch)' == 'AppRelative'">
+		<AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch>
+	</PropertyGroup>
+
 	<!-- Sentry's build targets stamp every assembly that references it with its project folder (AssemblyMetadata "Sentry.ProjectDirectory", for Sentry's source context, which nothing here sends); there is no switch for it -->
 	<Target Name="FrtboxDropSentryProjectDirectory" AfterTargets="WriteSentryAttributes" BeforeTargets="CoreCompile" Condition="'$(SentryAttributesFile)' != ''">
 		<ItemGroup>

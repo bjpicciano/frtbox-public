@@ -19,6 +19,12 @@ internal class BuildShaders( bool seed = false )
 		return Compile();
 	}
 
+	// For upstream's BuildContent, which seeds from the shaders Facepunch publishes and verifies the drawing shaders compiled
+	// beside their sources: nothing is downloaded, and the compiles go to the caches (CompileSlang), so only the includes are checked
+	internal static void Seed() => Log.Warning( "--seed: there are no published shaders to start from here, compiling them all." );
+
+	internal static bool Verify( string gameDir ) => CheckShaderIncludes.Check( Directory.GetCurrentDirectory() );
+
 	private ExitCode Compile() => BuildDisplay.Run( "Build shaders", () =>
 	{
 		try

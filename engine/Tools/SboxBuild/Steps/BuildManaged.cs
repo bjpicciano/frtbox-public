@@ -95,14 +95,11 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 					Log.Info( $"Publishing {project}: {stale}" );
 					BuildDisplay.Detail( $"Restore {project}" );
 
-					// Linux has no .NET redistributable the way game/_redist covers Windows, so the
-					// runtime ships in game/bin/dotnet and the apphost is told to look there
-					// relative to itself. Without this it falls through to /usr/share/dotnet and
-					// runs against whatever the machine happens to have, or nothing at all. It
-					// survives PublishSingleFile, though it has to be on the restore too: publish
-					// runs --no-restore, and if only one of the pair sets it the single file
-					// bundler is handed no apphost and fails with "Must specify the host binary".
-					var relativeDotnet = OperatingSystem.IsLinux() ? " -p:AppHostRelativeDotNet=bin/dotnet" : "";
+					// The runtime ships in game/bin/dotnet (StageRuntime) and the apphost is told to look there
+					// relative to itself before an installed .NET. It survives PublishSingleFile, though it has
+					// to be on the restore too: publish runs --no-restore, and if only one of the pair sets it the
+					// single file bundler is handed no apphost and fails with "Must specify the host binary".
+					var relativeDotnet = " -p:AppHostRelativeDotNet=bin/dotnet";
 
 					if ( !Utility.RunDotnetCommand( launcherDir,
 						$"restore {project} -r {launcherRid} -p:Configuration=Release -p:SelfContained=false -p:RestoreRecursive=false{relativeDotnet}" ) )
@@ -139,7 +136,7 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 
 				Directory.Delete( publishRoot, true );
 
-				if ( OperatingSystem.IsLinux() && !StageLinuxRuntime( rootDir ) )
+				if ( !StageRuntime( rootDir ) )
 					return ExitCode.Failure;
 
 				// delete any old .runtimeconfig.json that are hanging around
@@ -283,14 +280,15 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 	}
 
 	/// <summary>
-	/// Lays the shared framework the Linux launchers resolve against into game/bin/dotnet.
+	/// Lays the shared framework the launchers, the tools in game/bin/managed and the test hosts run on into game/bin/dotnet,
+	/// where upstream's build restores its own runtime build (GameDotNet.targets, the exporter, Test).
 	///
 	/// Taken from the SDK running this build rather than downloaded, so what ships is the runtime
 	/// the assemblies were compiled against, and the build needs no network for it. Only
 	/// Microsoft.NETCore.App: every launcher's runtimeconfig.json asks for that alone, and
 	/// Microsoft.AspNetCore.App would add 27MB nothing loads.
 	/// </summary>
-	private static bool StageLinuxRuntime( string rootDir )
+	internal static bool StageRuntime( string rootDir )
 	{
 		// DOTNET_ROOT when something set it, otherwise walk up from the dotnet on PATH, which is
 		// where dotnet-install.sh puts it and how CI reaches it.
@@ -327,8 +325,8 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 		var target = Path.Combine( rootDir, "game", "bin", "dotnet" );
 		var icuSource = Path.Combine( AppContext.BaseDirectory, "icu", "linux-x64" );
 		// ICU is a separate native dependency, not part of Microsoft.NETCore.App. The SDK
-		// container may have it even when the player's Steam runtime does not.
-		foreach ( var library in new[] { "libicudata", "libicuuc", "libicui18n" } )
+		// container may have it even when the player's Steam runtime does not. Windows has its own.
+		foreach ( var library in OperatingSystem.IsLinux() ? new[] { "libicudata", "libicuuc", "libicui18n" } : [] )
 		{
 			if ( !Directory.Exists( icuSource ) || Directory.GetFiles( icuSource, $"{library}.so.*" ).Length == 0 )
 			{
@@ -336,16 +334,32 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 				return false;
 			}
 		}
+
+		// The muxer the test hosts start with (Test's DotnetHost); the licence and notices go with it
+		var muxer = OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet";
+		var frameworkTarget = Path.Combine( target, "shared", "Microsoft.NETCore.App", version );
+		if ( File.Exists( Path.Combine( target, muxer ) ) && File.Exists( Path.Combine( frameworkTarget, "System.Private.CoreLib.dll" ) )
+			&& Directory.GetDirectories( Path.Combine( target, "shared", "Microsoft.NETCore.App" ) ).Length == 1 )
+		{
+			Log.Info( $"Step 7: .NET {version} runtime in game/bin/dotnet is current" );
+			return true;
+		}
+
 		Log.Info( $"Step 7: Stage .NET {version} runtime into game/bin/dotnet" );
 		BuildDisplay.Status( $"Stage .NET {version} runtime" );
 
 		RecreateDirectory( target );
-		CopyDirectory( source, Path.Combine( target, "shared", "Microsoft.NETCore.App", version ) );
+		CopyDirectory( source, frameworkTarget );
 		// App-local ICU is loaded through CoreLib's native search directories, including the
 		// shared framework. This also survives our launcher publish filter (no app deps.json).
-		CopyDirectory( icuSource, Path.Combine( target, "shared", "Microsoft.NETCore.App", version ) );
-		// libhostfxr.so, which the apphost loads first and which then finds the framework above.
+		if ( OperatingSystem.IsLinux() ) CopyDirectory( icuSource, frameworkTarget );
+		// hostfxr, which the apphost loads first and which then finds the framework above.
 		CopyDirectory( Path.Combine( dotnetRoot, "host" ), Path.Combine( target, "host" ) );
+		foreach ( var file in new[] { muxer, "LICENSE.txt", "ThirdPartyNotices.txt" } )
+		{
+			if ( File.Exists( Path.Combine( dotnetRoot, file ) ) ) File.Copy( Path.Combine( dotnetRoot, file ), Path.Combine( target, file ), true );
+		}
+
 		return true;
 	}
 
@@ -356,7 +370,7 @@ internal class BuildManaged( bool clean, BuildConfiguration configuration )
 		foreach ( var dir in (Environment.GetEnvironmentVariable( "PATH" ) ?? "")
 			.Split( Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries ) )
 		{
-			var candidate = Path.Combine( dir, "dotnet" );
+			var candidate = Path.Combine( dir, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet" );
 			if ( !File.Exists( candidate ) ) continue;
 
 			return File.ResolveLinkTarget( candidate, returnFinalTarget: true )?.FullName ?? candidate;
