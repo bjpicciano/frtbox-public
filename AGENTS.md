@@ -38,4 +38,4 @@
 ## Git
 
 - Our own work is linear: rebase or cherry-pick, never merge. Pull requests are squash-merged into `main`.
-- Upstream comes in only as a merge of the commit `strip-upstream upstream/master` prints: upstream's less every path in `RemovedUpstreamPaths` and `ReplacedUpstreamPaths`. Name upstream's commit in the merge message and resolve each conflict by taking a side; `resolve-removed` settles the removed paths. What answers upstream's changes goes in ordinary commits after the merge.
+- Upstream comes in only as a merge of the commit `strip-upstream upstream/master` prints: upstream's less every path in `RemovedUpstreamPaths` and `ReplacedUpstreamPaths`. Name upstream's commit in the merge message and resolve each conflict by taking a side; `resolve-removed` settles the removed paths. What answers upstream's changes goes in ordinary commits after the merge. Its pull request lands by fast-forwarding `main` to its head: a squash or rebase merge would drop the merge commit the next merge needs.
