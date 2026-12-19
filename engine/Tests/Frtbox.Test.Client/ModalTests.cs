@@ -23,7 +23,7 @@ public class ModalTests
 
 		void Key( string name )
 		{
-			var code = Enum.Parse( engine.GetType( "NativeEngine.ButtonCode" ), name );
+			var code = Enum.Parse( Type.GetType( "NativeEngine.ButtonCode, Sandbox.System" ), name );
 			foreach ( var down in new[] { true, false } ) router.GetMethod( "OnKey", flags ).Invoke( null, new object[] { code, code, down, false } );
 		}
 
@@ -31,7 +31,7 @@ public class ModalTests
 		{
 			var at = panel.Box.Rect.Center;
 			router.GetMethod( "OnMousePositionChange", flags ).Invoke( null, new object[] { at.x, at.y, 1f, 1f } );
-			var code = Enum.Parse( engine.GetType( "NativeEngine.ButtonCode" ), "MouseLeft" );
+			var code = Enum.Parse( Type.GetType( "NativeEngine.ButtonCode, Sandbox.System" ), "MouseLeft" );
 			foreach ( var down in new[] { true, false } ) router.GetMethod( "OnMouseButton", flags ).Invoke( null, new object[] { code, down, 1 } );
 		}
 

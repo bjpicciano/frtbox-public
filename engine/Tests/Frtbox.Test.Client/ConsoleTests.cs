@@ -18,7 +18,7 @@ public class ConsoleTests
 
 		void Key( string name )
 		{
-			var code = Enum.Parse( engine.GetType( "NativeEngine.ButtonCode" ), name );
+			var code = Enum.Parse( Type.GetType( "NativeEngine.ButtonCode, Sandbox.System" ), name );
 			foreach ( var down in new[] { true, false } ) router.GetMethod( "OnKey", flags ).Invoke( null, new object[] { code, code, down, false } );
 		}
 

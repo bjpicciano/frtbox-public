@@ -49,7 +49,7 @@ static class Scripts
 
 		// The key goes in where the play view's does, and F2's binding toggles the console
 		var engine = typeof( Sandbox.Game ).Assembly;
-		var f2 = Enum.Parse( engine.GetType( "NativeEngine.ButtonCode" ), "KEY_F2" );
+		var f2 = Enum.Parse( Type.GetType( "NativeEngine.ButtonCode, Sandbox.System" ), "KEY_F2" );
 		var onKey = engine.GetType( "Sandbox.Engine.InputRouter" ).GetMethod( "OnKey", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public );
 		var developerMode = AppDomain.CurrentDomain.GetAssemblies().Select( x => x.GetType( "Sandbox.UI.Dev.DeveloperMode" ) ).FirstOrDefault( x => x is not null )?.GetProperty( "Open" );
 		async Task<bool> F2()
