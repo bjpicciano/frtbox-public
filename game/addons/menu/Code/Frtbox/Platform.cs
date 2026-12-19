@@ -272,7 +272,7 @@ namespace MenuProject.MenuUI.Popups
 	// The platform's card for a player: what upstream's opens on a name in the chat, and on a game's Game.Overlay.ShowPlayerCard
 	public class FriendCard : Panel
 	{
-		public static void ShowFromClick( PanelEvent e, Friend friend ) { }
+		public static FriendCard ShowFromClick( PanelEvent e, Friend friend, Panel owner ) => null;
 
 		public static FriendCard Show( Panel parent, Friend friend, Sandbox.UI.Popup.PositionMode position, float offset, Rect? anchor = null )
 		{
