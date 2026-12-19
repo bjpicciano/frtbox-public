@@ -14,7 +14,7 @@ public sealed partial class PassModules
 	// Reading every core pass module (Warm) keeps a core busy through a standalone game's start, where the stages earlier runs drew with are a few of them. An editor reads them all, for its tools' passes no earlier run drew
 	bool PrewarmFoundStages()
 	{
-		if ( !gpu.StandaloneGame ) return false;
+		if ( gpu is not { StandaloneGame: true } ) return false;
 		Prewarm();
 		return Volatile.Read( ref stagesAhead ) > 0;
 	}
