@@ -7,7 +7,7 @@
 .gitignore	45	0
 AGENTS.md	30	35
 LICENSE.md	2	0
-README.md	54	63
+README.md	56	63
 SECURITY.md	1	1
 Setup.sh	2	4
 engine/Borealis.Backend/BackendContext.GpuDriven.cs	1	0
@@ -106,9 +106,10 @@ engine/Sandbox.Engine/Application.cs	1	1
 engine/Sandbox.Engine/Core/BenchmarkOrchestrator.cs	25	14
 engine/Sandbox.Engine/Core/Bootstrap.cs	5	3
 engine/Sandbox.Engine/Core/Diagnostics/Profiler.Storage.cs	2	1
+engine/Sandbox.Engine/Core/EngineLoop.cs	1	1
 engine/Sandbox.Engine/Core/ErrorReporting/ErrorReporter.cs	1	5
 engine/Sandbox.Engine/Core/ErrorReporting/ManagedExceptionReporting.cs	4	2
-engine/Sandbox.Engine/Core/FramePacer.cs	9	0
+engine/Sandbox.Engine/Core/FramePacer.cs	10	1
 engine/Sandbox.Engine/Core/Interop/CreateInterface.cs	5	0
 engine/Sandbox.Engine/Core/Interop/KeyValues3.Cached.cs	1	1
 engine/Sandbox.Engine/Core/Interop/NetCore.cs	1	1
@@ -213,6 +214,7 @@ engine/Sandbox.Engine/Utility/WebSocket.cs	1	1
 engine/Sandbox.Engine/Utility/WebSurface.cs	1	1
 engine/Sandbox.Filesystem/BaseFileSystem.cs	25	6
 engine/Sandbox.GameInstance/GameInstanceDll.Commands.cs	5	3
+engine/Sandbox.GameInstance/GameInstanceDll.Network.cs	2	0
 engine/Sandbox.GameInstance/GameInstanceDll.cs	2	1
 engine/Sandbox.Generator/Processor.cs	2	0
 engine/Sandbox.Generator/Units/CloudAssetProvider.cs	3	1
@@ -356,7 +358,7 @@ engine/Tools/SboxBuild/SboxBuild.csproj	5	21
 engine/Tools/SboxBuild/Steps/Bootstrap.cs	11	13
 engine/Tools/SboxBuild/Steps/Build.cs	63	59
 engine/Tools/SboxBuild/Steps/BuildAddons.cs	15	17
-engine/Tools/SboxBuild/Steps/BuildManaged.cs	154	69
+engine/Tools/SboxBuild/Steps/BuildManaged.cs	165	69
 engine/Tools/SboxBuild/Steps/BuildShaders.cs	58	17
 engine/Tools/SboxBuild/Steps/FormatAll.cs	0	3
 engine/Tools/SboxBuild/Steps/NvPatch.cs	4	4
